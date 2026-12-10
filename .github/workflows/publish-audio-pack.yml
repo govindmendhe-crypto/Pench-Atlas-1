@@ -58,7 +58,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --legacy-peer-deps
 
       - name: Download existing Voice Pack ZIP for incremental merge (if present)
         env:
