@@ -12,5 +12,6 @@ export {
   type AiSpeechSpeed,
   type AiBriefingMode,
   type AiVoiceSnapshot,
+  type TtsQualityBlockInfo,
   type AudioDiagnosticReport
 } from './universalAudioPlayer';

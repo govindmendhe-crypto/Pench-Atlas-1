@@ -11,6 +11,15 @@ on:
         options:
           - photos-v1
           - photos-update-v1
+      min_photos:
+        description: Minimum verified HD photos per species
+        required: false
+        default: '5'
+        type: choice
+        options:
+          - '5'
+          - '3'
+          - '6'
 
 permissions:
   contents: write
@@ -28,17 +37,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
+
+      - name: Cache npm downloads (lockfile-safe)
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-photos-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            npm-photos-${{ runner.os }}-
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build HD Photos ZIP
         env:
           RELEASE_TAG: ${{ inputs.release_tag || 'photos-v1' }}
+          MIN_PHOTOS: ${{ inputs.min_photos || '5' }}
         run: |
           set -euo pipefail
           case "$RELEASE_TAG" in
@@ -55,7 +73,7 @@ jobs:
           esac
           echo "ASSET_NAME=$ASSET_NAME" >> "$GITHUB_ENV"
           echo "TARGET_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
-          npx tsx scripts/build-photo-pack-zip.ts --out "$ASSET_NAME" --concurrency 4
+          npx tsx scripts/build-photo-pack-zip.ts --out "$ASSET_NAME" --concurrency 4 --min-photos "$MIN_PHOTOS"
           test -s "dist-packs/$ASSET_NAME"
           ls -lh "dist-packs/$ASSET_NAME"
 

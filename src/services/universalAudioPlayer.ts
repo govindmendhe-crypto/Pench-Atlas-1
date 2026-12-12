@@ -53,6 +53,11 @@ import {
   splitIntoFluentParagraphChunks,
   type MelodicPhrase
 } from '../utils/botanicalSpeechHelper';
+import {
+  evaluateDeviceTtsQuality,
+  isLegacyRoboticVoiceName,
+  type TtsQualityBlockReason
+} from '../utils/mobileTtsGuide';
 import { forestSoundscape } from './forestSoundscape';
 
 export type AiVoicePersona = 'Kore' | 'Puck' | 'Charon';
@@ -60,6 +65,16 @@ export type AiVoiceStatus = 'idle' | 'connecting' | 'playing' | 'awaiting_gestur
 export type AiVoiceEngine = 'ai_stream' | 'offline_ai_vault' | 'offline_speech' | null;
 export type AiSpeechSpeed = 0.85 | 1 | 1.15;
 export type AiBriefingMode = 'full' | 'quick';
+
+export interface TtsQualityBlockInfo {
+  reason: TtsQualityBlockReason;
+  lang: Language;
+  detectedEngineLabel: string;
+  googleTtsInstalled: boolean;
+  needsPlayStoreInstall: boolean;
+  needsEngineSwitch: boolean;
+  waitingForInstallResume: boolean;
+}
 
 export interface AiVoiceSnapshot {
   status: AiVoiceStatus;
@@ -74,6 +89,7 @@ export interface AiVoiceSnapshot {
   isCurrentSavedOffline: boolean;
   quotaLimited: boolean;
   errorMessage: string | null;
+  ttsQualityBlock: TtsQualityBlockInfo | null;
 }
 
 export interface AudioDiagnosticReport {
@@ -82,6 +98,8 @@ export interface AudioDiagnosticReport {
   mp3DetailHi: string;
   mp3DetailEn: string;
   ttsEngineOk: boolean;
+  ttsQualityBlocked?: boolean;
+  ttsBlockReason?: TtsQualityBlockReason | null;
   activeEngineLabel: string;
   activeVoiceLabel: string;
   detectedVoiceCount: number;
@@ -268,6 +286,29 @@ class UniversalAudioPlayerService {
     lang: Language;
     voiceName?: AiVoicePersona;
   } | null = null;
+  private pendingAfterTtsUpgrade:
+    | {
+        kind: 'species';
+        args: {
+          speciesId: string;
+          text: string;
+          lang: Language;
+          voiceName?: AiVoicePersona;
+          isQuickMode?: boolean;
+        };
+      }
+    | {
+        kind: 'snippet';
+        args: {
+          snippetId: string;
+          text: string;
+          lang: Language;
+          isBotanicalName?: boolean;
+        };
+      }
+    | null = null;
+  private ttsResumeRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private isCheckingTtsUpgrade = false;
   private gestureHookAttached = false;
   private activeLang: Language | null = null;
   private isNativeTtsSpeaking = false;
@@ -288,7 +329,8 @@ class UniversalAudioPlayerService {
     briefingMode: this.readSavedBriefingMode(),
     isCurrentSavedOffline: false,
     quotaLimited: false,
-    errorMessage: null
+    errorMessage: null,
+    ttsQualityBlock: null
   };
 
   constructor() {
@@ -338,10 +380,18 @@ class UniversalAudioPlayerService {
           clearOfflineVoiceKeyIndex();
           void hydrateOfflineVoiceKeyIndex();
           void this.probeBundledAudioAvailability();
+          if (this.state.ttsQualityBlock) {
+            this.clearTtsQualityBlock();
+          }
         }
       });
 
-      // Smart Auto-Pause when app is backgrounded or screen locks
+      // Native Android Activity.onResume hook (fires when user returns from Play Store / TTS Settings)
+      window.__onPenchAndroidResume = () => {
+        void this.handleReturnFromTtsUpgrade();
+      };
+
+      // Smart Auto-Pause when app is backgrounded or screen locks + Resume TTS re-check
       const handleAppBackground = () => {
         if (this.state.status === 'playing' || this.state.status === 'connecting') {
           this.stop();
@@ -350,6 +400,8 @@ class UniversalAudioPlayerService {
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           handleAppBackground();
+        } else {
+          void this.handleReturnFromTtsUpgrade();
         }
       });
       window.addEventListener('pagehide', handleAppBackground);
@@ -425,8 +477,138 @@ class UniversalAudioPlayerService {
   }
 
   public clearError(): void {
-    if (this.state.errorMessage) {
-      this.setState({ errorMessage: null });
+    if (this.state.errorMessage || this.state.ttsQualityBlock) {
+      this.pendingAfterTtsUpgrade = null;
+      if (this.ttsResumeRetryTimer) {
+        clearTimeout(this.ttsResumeRetryTimer);
+        this.ttsResumeRetryTimer = null;
+      }
+      this.setState({ errorMessage: null, ttsQualityBlock: null });
+    }
+  }
+
+  public clearTtsQualityBlock(): void {
+    this.pendingAfterTtsUpgrade = null;
+    if (this.ttsResumeRetryTimer) {
+      clearTimeout(this.ttsResumeRetryTimer);
+      this.ttsResumeRetryTimer = null;
+    }
+    if (this.state.ttsQualityBlock) {
+      this.setState({ ttsQualityBlock: null });
+    }
+  }
+
+  /**
+   * Called right before opening Google Play Store (or Android TTS Settings) so that
+   * when the user finishes installing/updating "Speech Recognition & Synthesis from Google"
+   * and returns to the app, playback starts automatically.
+   */
+  public markAwaitingPlayStoreInstall(): void {
+    if (!this.state.ttsQualityBlock) return;
+    this.setState({
+      ttsQualityBlock: {
+        ...this.state.ttsQualityBlock,
+        waitingForInstallResume: true
+      }
+    });
+  }
+
+  private async queryFreshDeviceVoices(): Promise<{
+    nativeVoices: NativeTtsVoice[];
+    webVoices: SpeechSynthesisVoice[];
+  }> {
+    this.nativeVoicesCache = null;
+    const nativeTts = getSafeNativeTtsPlugin();
+    let nativeVoices: NativeTtsVoice[] = [];
+    if (nativeTts?.getSupportedVoices) {
+      try {
+        const res = await nativeTts.getSupportedVoices();
+        if (Array.isArray(res?.voices)) {
+          nativeVoices = res.voices;
+          this.nativeVoicesCache = res.voices;
+        }
+      } catch {}
+    }
+    const webVoices = await this.waitForWebSpeechVoices(550);
+    return { nativeVoices, webVoices };
+  }
+
+  private async replayPendingAfterTtsUpgrade(): Promise<void> {
+    const pending = this.pendingAfterTtsUpgrade;
+    this.pendingAfterTtsUpgrade = null;
+    if (this.ttsResumeRetryTimer) {
+      clearTimeout(this.ttsResumeRetryTimer);
+      this.ttsResumeRetryTimer = null;
+    }
+    this.setState({ ttsQualityBlock: null, errorMessage: null });
+    if (!pending) return;
+
+    this.unlockAudio();
+    if (pending.kind === 'species') {
+      await this.speak(pending.args);
+    } else {
+      await this.speakSnippet(pending.args);
+    }
+  }
+
+  /**
+   * Re-checks TTS engine & voice quality after the user returns from Play Store / TTS Settings.
+   * Automatically plays the pending sound as soon as Google Speech Services is installed & ready.
+   */
+  public async retryAfterTtsUpgrade(): Promise<boolean> {
+    const block = this.state.ttsQualityBlock;
+    if (!block) return false;
+    const targetLang = block.lang;
+    const isBotanical =
+      this.pendingAfterTtsUpgrade?.kind === 'snippet' &&
+      Boolean(this.pendingAfterTtsUpgrade.args.isBotanicalName);
+
+    const { nativeVoices, webVoices } = await this.queryFreshDeviceVoices();
+    const verdict = evaluateDeviceTtsQuality({
+      lang: targetLang,
+      isBotanicalName: isBotanical,
+      nativeVoices,
+      webVoices
+    });
+
+    if (verdict.allowed) {
+      await this.replayPendingAfterTtsUpgrade();
+      return true;
+    }
+
+    this.setState({
+      ttsQualityBlock: {
+        reason: verdict.reason || block.reason,
+        lang: targetLang,
+        detectedEngineLabel: verdict.detectedEngineLabel,
+        googleTtsInstalled: verdict.googleTtsInstalled,
+        needsPlayStoreInstall: verdict.needsPlayStoreInstall,
+        needsEngineSwitch: verdict.needsEngineSwitch,
+        waitingForInstallResume: block.waitingForInstallResume
+      }
+    });
+    return false;
+  }
+
+  private async handleReturnFromTtsUpgrade(): Promise<void> {
+    if (this.isCheckingTtsUpgrade) return;
+    if (!this.state.ttsQualityBlock?.waitingForInstallResume) return;
+
+    this.isCheckingTtsUpgrade = true;
+    try {
+      const ok = await this.retryAfterTtsUpgrade();
+      if (!ok && this.state.ttsQualityBlock?.waitingForInstallResume) {
+        // Android TTS service may take ~1s to rebind newly installed Google Speech Services voices
+        if (this.ttsResumeRetryTimer) clearTimeout(this.ttsResumeRetryTimer);
+        this.ttsResumeRetryTimer = setTimeout(() => {
+          this.ttsResumeRetryTimer = null;
+          if (this.state.ttsQualityBlock?.waitingForInstallResume) {
+            void this.retryAfterTtsUpgrade();
+          }
+        }, 1300);
+      }
+    } finally {
+      this.isCheckingTtsUpgrade = false;
     }
   }
 
@@ -1766,12 +1948,9 @@ class UniversalAudioPlayerService {
   }
 
   /**
-   * Smart Cross-Device Web Speech Voice Picker (SM-T220 & All Android Devices):
-   * Priority order:
-   *  1. Exact locale match (`mr-IN` for Marathi, `hi-IN` for Hindi, `en-IN` / `en-US` for English)
-   *  2. Any Hindi / Indian voice (`hi-IN` phonetically reads Devanagari Marathi when Samsung TTS lacks `mr-IN`!)
-   *  3. `en-IN` / any English voice
-   *  4. Default device voice (`voices[0]`) — NEVER returns null when any voice exists.
+   * Strict Quality-Filtered Web Speech Voice Picker:
+   * Only returns a non-robotic voice that matches the requested language
+   * (never falls back to English or legacy eSpeak/Pico/Samsung voices for Marathi/Hindi).
    */
   private pickBestWebVoice(lang: Language, isBotanicalName = false): SpeechSynthesisVoice | null {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -1787,39 +1966,29 @@ class UniversalAudioPlayerService {
 
     for (const v of voices) {
       const vLang = (v.lang || '').toLowerCase().replace('_', '-');
-      const vName = (v.name || '').toLowerCase();
-      let score = 0;
+      const vName = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
+      if (isLegacyRoboticVoiceName(vName)) continue;
 
+      let score = -1;
       if (isBotanicalName) {
-        if (vLang === 'en-in') score += 140;
-        else if (vLang === 'en-us') score += 125;
-        else if (vLang === 'en-gb') score += 120;
-        else if (vLang.startsWith('en')) score += 95;
-        else score += 5;
+        if (vLang === 'en-in') score = 140;
+        else if (vLang === 'en-us') score = 125;
+        else if (vLang === 'en-gb') score = 120;
+        else if (vLang.startsWith('en')) score = 95;
       } else if (effectiveLang === 'mr') {
-        if (vLang === 'mr-in' || vLang === 'mr') score += 160;
-        else if (vLang.startsWith('mr-')) score += 140;
-        // Samsung SM-T220 fallback: hi-IN reads Devanagari Marathi text phonetically!
-        else if (vLang === 'hi-in' || vLang === 'hi') score += 110;
-        else if (vLang.startsWith('hi-')) score += 95;
-        else if (vLang === 'en-in') score += 60;
-        else if (vLang.startsWith('en')) score += 35;
-        else score += 5;
+        if (vLang === 'mr-in' || vLang === 'mr') score = 160;
+        else if (vLang.startsWith('mr-')) score = 140;
       } else if (effectiveLang === 'hi') {
-        if (vLang === 'hi-in' || vLang === 'hi') score += 160;
-        else if (vLang.startsWith('hi-')) score += 140;
-        else if (vLang === 'mr-in') score += 95;
-        else if (vLang === 'en-in') score += 60;
-        else if (vLang.startsWith('en')) score += 35;
-        else score += 5;
+        if (vLang === 'hi-in' || vLang === 'hi') score = 160;
+        else if (vLang.startsWith('hi-')) score = 140;
       } else {
-        if (vLang === targetLocale) score += 150;
-        else if (vLang === 'en-us') score += 135;
-        else if (vLang === 'en-gb') score += 125;
-        else if (vLang.startsWith('en')) score += 105;
-        else if (vLang.includes('-in')) score += 45;
-        else score += 5;
+        if (vLang === targetLocale) score = 150;
+        else if (vLang === 'en-us') score = 135;
+        else if (vLang === 'en-gb') score = 125;
+        else if (vLang.startsWith('en')) score = 105;
       }
+
+      if (score < 0) continue;
 
       const isNetworkOnly = !v.localService && /online|network/.test(vName);
       if (v.localService) {
@@ -1830,25 +1999,25 @@ class UniversalAudioPlayerService {
         score += 42;
       }
 
-      if (/google/.test(vName)) score += 38;
+      if (/google/.test(vName)) score += 45;
       if (/aarohi|swara|neerja|lekha|aditi|veena|heera|kalpana|raveena|female/.test(vName)) {
         score += 22;
       }
-      if (/espeak|festival|pico|robot/.test(vName)) score -= 80;
 
       scored.push({ voice: v, score });
     }
 
     scored.sort((a, b) => b.score - a.score);
-    return scored[0]?.voice || voices[0] || null;
+    return scored[0]?.voice || null;
   }
 
   private buildWebVoiceFallbackChain(
     lang: Language,
     isBotanicalName = false
   ): Array<SpeechSynthesisVoice | null> {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [null];
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
     const voices = window.speechSynthesis.getVoices?.() || [];
+    const effectiveLang: Language = isBotanicalName ? 'en' : lang;
     const primary = this.pickBestWebVoice(lang, isBotanicalName);
     const chain: Array<SpeechSynthesisVoice | null> = [];
     const seen = new Set<string>();
@@ -1862,26 +2031,27 @@ class UniversalAudioPlayerService {
     };
 
     addVoice(primary);
-    // Add local Devanagari / Indian English fallbacks in case the primary voice is network-only or fails
-    const localHi = voices.find(
-      (v) => v.localService && (v.lang || '').toLowerCase().replace('_', '-').startsWith('hi')
-    );
-    const localEn = voices.find(
-      (v) => v.localService && (v.lang || '').toLowerCase().replace('_', '-').startsWith('en')
-    );
-    if (!isBotanicalName && (lang === 'mr' || lang === 'hi')) {
-      addVoice(localHi || null);
+    for (const v of voices) {
+      const vLang = (v.lang || '').toLowerCase().replace('_', '-');
+      const vLabel = `${v.name || ''} ${v.voiceURI || ''}`;
+      if (isLegacyRoboticVoiceName(vLabel)) continue;
+      const matchesTarget =
+        effectiveLang === 'mr'
+          ? vLang === 'mr-in' || vLang === 'mr' || vLang.startsWith('mr-')
+          : effectiveLang === 'hi'
+          ? vLang === 'hi-in' || vLang === 'hi' || vLang.startsWith('hi-')
+          : vLang.startsWith('en');
+      if (matchesTarget && v.localService) {
+        addVoice(v);
+      }
     }
-    addVoice(localEn || null);
-    // Final guaranteed fallback: let the OS/WebView choose its built-in default voice
-    chain.push(null);
     return chain;
   }
 
   private async pickBestNativeVoice(
     lang: Language,
     isBotanicalName = false
-  ): Promise<{ locale: string; voiceIndex?: number; voiceLabel?: string }> {
+  ): Promise<{ locale: string; voiceIndex?: number; voiceLabel?: string; matched: boolean }> {
     const effectiveLang: Language = isBotanicalName ? 'en' : lang;
     const defaultLocale =
       effectiveLang === 'mr' ? 'mr-IN' : effectiveLang === 'hi' ? 'hi-IN' : 'en-IN';
@@ -1894,7 +2064,7 @@ class UniversalAudioPlayerService {
       }
       const voices = this.nativeVoicesCache;
       if (!voices || voices.length === 0) {
-        return { locale: defaultLocale };
+        return { locale: defaultLocale, matched: false };
       }
 
       const targetLocale = defaultLocale.toLowerCase();
@@ -1908,37 +2078,28 @@ class UniversalAudioPlayerService {
         const v = voices[i];
         const vLang = String(v.lang || '').toLowerCase().replace('_', '-');
         const vName = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
-        let score = 0;
+        if (isLegacyRoboticVoiceName(vName)) continue;
 
+        let score = -1;
         if (isBotanicalName) {
-          if (vLang === 'en-in') score += 145;
-          else if (vLang === 'en-us') score += 128;
-          else if (vLang === 'en-gb') score += 120;
-          else if (vLang.startsWith('en')) score += 95;
-          else score += 5;
+          if (vLang === 'en-in') score = 145;
+          else if (vLang === 'en-us') score = 128;
+          else if (vLang === 'en-gb') score = 120;
+          else if (vLang.startsWith('en')) score = 95;
         } else if (effectiveLang === 'mr') {
-          if (vLang === 'mr-in' || vLang === 'mr') score += 160;
-          else if (vLang.startsWith('mr-')) score += 140;
-          // Reliable Devanagari fallback for Samsung SM-T220 lacking mr-IN offline pack
-          else if (vLang === 'hi-in' || vLang === 'hi') score += 110;
-          else if (vLang.startsWith('hi-')) score += 95;
-          else if (vLang === 'en-in') score += 60;
-          else if (vLang.startsWith('en')) score += 35;
-          else score += 5;
+          if (vLang === 'mr-in' || vLang === 'mr') score = 160;
+          else if (vLang.startsWith('mr-')) score = 140;
         } else if (effectiveLang === 'hi') {
-          if (vLang === 'hi-in' || vLang === 'hi') score += 160;
-          else if (vLang.startsWith('hi-')) score += 140;
-          else if (vLang === 'mr-in') score += 95;
-          else if (vLang === 'en-in') score += 60;
-          else if (vLang.startsWith('en')) score += 35;
-          else score += 5;
+          if (vLang === 'hi-in' || vLang === 'hi') score = 160;
+          else if (vLang.startsWith('hi-')) score = 140;
         } else {
-          if (vLang === targetLocale) score += 150;
-          else if (vLang === 'en-us') score += 135;
-          else if (vLang === 'en-gb') score += 125;
-          else if (vLang.startsWith('en')) score += 105;
-          else score += 5;
+          if (vLang === targetLocale) score = 150;
+          else if (vLang === 'en-us') score = 135;
+          else if (vLang === 'en-gb') score = 125;
+          else if (vLang.startsWith('en')) score = 105;
         }
+
+        if (score < 0) continue;
 
         const isNetworkOnly = /network/.test(vName) && !/local/.test(vName);
         if (v.localService || /local/.test(vName)) {
@@ -1947,11 +2108,12 @@ class UniversalAudioPlayerService {
           score -= 110;
         }
 
-        if (/google|neural|natural|wavenet|studio/.test(vName)) score += 38;
+        if (/google|mr-in-x-|hi-in-x-|en-in-x-|neural|natural|wavenet|studio/.test(vName)) {
+          score += 48;
+        }
         if (/(?:mrf|hia|hid|ena|ene|female|aarohi|swara|neerja|aditi|lekha|veena)/.test(vName)) {
           score += 24;
         }
-        if (/espeak|pico|robot|compact/.test(vName)) score -= 90;
 
         if (score > bestScore) {
           bestScore = score;
@@ -1962,24 +2124,17 @@ class UniversalAudioPlayerService {
       }
 
       if (bestIndex !== undefined) {
-        return { locale: bestLocale, voiceIndex: bestIndex, voiceLabel: bestLabel };
-      }
-      // Fallback to first available device voice if none matched above
-      const first = voices[0];
-      if (first) {
-        return {
-          locale: first.lang ? String(first.lang).replace('_', '-') : defaultLocale,
-          voiceIndex: 0,
-          voiceLabel: first.name || first.voiceURI || defaultLocale
-        };
+        return { locale: bestLocale, voiceIndex: bestIndex, voiceLabel: bestLabel, matched: true };
       }
     } catch {}
 
-    return { locale: defaultLocale };
+    return { locale: defaultLocale, matched: false };
   }
 
   /**
-   * Tier 3 — Smart Cross-Device TTS Fallback (Safe Runtime Capacitor Bridge -> Web Speech API)
+   * Tier 3 — Quality-Gated Cross-Device TTS Fallback (Capacitor Native Bridge -> Web Speech API)
+   * NEVER plays robotic/outdated TTS: blocks silently and displays the trilingual upgrade notice
+   * with a direct Play Store Install button for "Speech Recognition & Synthesis from Google".
    */
   private async speakTier3Tts(
     speciesId: string | null,
@@ -1990,7 +2145,9 @@ class UniversalAudioPlayerService {
       snippetId?: string | null;
       isBotanicalName?: boolean;
       isAutoStart?: boolean;
+      isQuickMode?: boolean;
       deferAfterCancel?: boolean;
+      skipPendingSave?: boolean;
     }
   ): Promise<boolean> {
     const isBotanicalName = Boolean(options?.isBotanicalName);
@@ -2005,8 +2162,85 @@ class UniversalAudioPlayerService {
       return false;
     }
 
-    // 3A. Safe runtime Capacitor Native TTS Bridge (Android / iOS)
+    // === STRICT TTS QUALITY GATE (Tier 3 Device TTS ONLY; Tier 1 & Tier 2 Kore Audio are NEVER gated) ===
     const nativeTts = getSafeNativeTtsPlugin();
+    let nativeVoices: NativeTtsVoice[] = [];
+    if (nativeTts?.getSupportedVoices) {
+      try {
+        if (!this.nativeVoicesCache || this.nativeVoicesCache.length === 0) {
+          const res = await nativeTts.getSupportedVoices();
+          this.nativeVoicesCache = Array.isArray(res?.voices) ? res.voices : [];
+        }
+        nativeVoices = this.nativeVoicesCache || [];
+      } catch {}
+    }
+    if (token !== this.playbackToken) return false;
+
+    const webVoices = await this.waitForWebSpeechVoices(500);
+    if (token !== this.playbackToken) return false;
+
+    const qualityVerdict = evaluateDeviceTtsQuality({
+      lang,
+      isBotanicalName,
+      nativeVoices,
+      webVoices
+    });
+
+    if (!qualityVerdict.allowed) {
+      // Save pending playback so installing Google Speech Services & returning auto-plays this sound
+      if (!options?.skipPendingSave) {
+        if (speciesId) {
+          this.pendingAfterTtsUpgrade = {
+            kind: 'species',
+            args: {
+              speciesId,
+              text,
+              lang,
+              voiceName: FAVOURITE_VOICE,
+              isQuickMode: options?.isQuickMode
+            }
+          };
+        } else if (snippetId) {
+          this.pendingAfterTtsUpgrade = {
+            kind: 'snippet',
+            args: {
+              snippetId,
+              text,
+              lang,
+              isBotanicalName
+            }
+          };
+        }
+      }
+
+      // Play ZERO garbled/robotic sound — show trilingual notice + direct Play Store Install button
+      this.setState({
+        status: 'idle',
+        activeSpeciesId: null,
+        activeSnippetId: null,
+        activeParagraphIndex: -1,
+        engine: null,
+        errorMessage: null,
+        ttsQualityBlock: {
+          reason: qualityVerdict.reason || 'outdated_google_tts',
+          lang,
+          detectedEngineLabel: qualityVerdict.detectedEngineLabel,
+          googleTtsInstalled: qualityVerdict.googleTtsInstalled,
+          needsPlayStoreInstall: qualityVerdict.needsPlayStoreInstall,
+          needsEngineSwitch: qualityVerdict.needsEngineSwitch,
+          waitingForInstallResume: false
+        }
+      });
+      return false;
+    }
+
+    // Quality Gate passed — clear any stale block banner before speaking
+    if (this.state.ttsQualityBlock) {
+      this.setState({ ttsQualityBlock: null });
+    }
+    this.pendingAfterTtsUpgrade = null;
+
+    // 3A. Safe runtime Capacitor Native TTS Bridge (Android / iOS)
     if (nativeTts) {
       const paragraphChunks = splitIntoFluentParagraphChunks(
         smoothText,
@@ -2026,124 +2260,109 @@ class UniversalAudioPlayerService {
         const pickedVoice = await this.pickBestNativeVoice(lang, isBotanicalName);
         if (token !== this.playbackToken) return false;
 
-        this.setState({
-          status: 'playing',
-          activeSpeciesId: speciesId,
-          activeSnippetId: snippetId,
-          activeParagraphIndex: paragraphChunks[0]?.paragraphIndex ?? 0,
-          engine: 'offline_speech',
-          isCurrentSavedOffline: false,
-          errorMessage: null
-        });
+        if (pickedVoice.matched) {
+          this.setState({
+            status: 'playing',
+            activeSpeciesId: speciesId,
+            activeSnippetId: snippetId,
+            activeParagraphIndex: paragraphChunks[0]?.paragraphIndex ?? 0,
+            engine: 'offline_speech',
+            isCurrentSavedOffline: false,
+            errorMessage: null,
+            ttsQualityBlock: null
+          });
 
-        this.isNativeTtsSpeaking = true;
-        try {
-          for (let i = 0; i < paragraphChunks.length; i++) {
-            if (token !== this.playbackToken) return true;
-            const chunk = paragraphChunks[i];
-
-            if (chunk.prePauseMs && chunk.prePauseMs > 0) {
-              await new Promise<void>((resolve) => {
-                this.offlinePauseTimer = setTimeout(() => {
-                  this.offlinePauseTimer = null;
-                  resolve();
-                }, chunk.prePauseMs);
-              });
+          this.isNativeTtsSpeaking = true;
+          try {
+            for (let i = 0; i < paragraphChunks.length; i++) {
               if (token !== this.playbackToken) return true;
-            }
+              const chunk = paragraphChunks[i];
 
-            if (this.state.activeParagraphIndex !== chunk.paragraphIndex) {
-              this.setState({ activeParagraphIndex: chunk.paragraphIndex });
-            }
-
-            const speedMult = this.state.speechRateMultiplier || 1;
-            const baseRate = isBotanicalName ? 0.85 : 0.9;
-            const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.94 : 1;
-            const effectiveRate = Math.max(
-              0.65,
-              Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
-            );
-
-            const speakPayload: {
-              text: string;
-              lang: string;
-              rate: number;
-              pitch: number;
-              volume: number;
-              category: string;
-              voice?: number;
-            } = {
-              text: chunk.text,
-              lang: pickedVoice.locale,
-              rate: effectiveRate,
-              pitch: 1.0,
-              volume: 1.0,
-              category: 'ambient'
-            };
-            if (typeof pickedVoice.voiceIndex === 'number') {
-              speakPayload.voice = pickedVoice.voiceIndex;
-            }
-
-            try {
-              await nativeTts.speak(speakPayload);
-            } catch {
-              // Retry chain for Samsung tablets: hi-IN -> en-IN -> en-US
-              const retryLocales =
-                !isBotanicalName && lang === 'mr'
-                  ? ['hi-IN', 'en-IN', 'en-US']
-                  : !isBotanicalName && lang === 'hi'
-                  ? ['hi-IN', 'en-IN', 'en-US']
-                  : ['en-IN', 'en-US'];
-
-              let retryOk = false;
-              for (const loc of retryLocales) {
+              if (chunk.prePauseMs && chunk.prePauseMs > 0) {
+                await new Promise<void>((resolve) => {
+                  this.offlinePauseTimer = setTimeout(() => {
+                    this.offlinePauseTimer = null;
+                    resolve();
+                  }, chunk.prePauseMs);
+                });
                 if (token !== this.playbackToken) return true;
-                try {
-                  await nativeTts.speak({
-                    text: chunk.text,
-                    lang: loc,
-                    rate: effectiveRate,
-                    pitch: 1.0,
-                    volume: 1.0,
-                    category: 'ambient'
-                  });
-                  retryOk = true;
-                  break;
-                } catch {}
               }
-              if (!retryOk) {
-                throw new Error('Native TTS unavailable for all fallback locales');
+
+              if (this.state.activeParagraphIndex !== chunk.paragraphIndex) {
+                this.setState({ activeParagraphIndex: chunk.paragraphIndex });
+              }
+
+              const speedMult = this.state.speechRateMultiplier || 1;
+              const baseRate = isBotanicalName ? 0.85 : 0.9;
+              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.94 : 1;
+              const effectiveRate = Math.max(
+                0.65,
+                Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+              );
+
+              const speakPayload: {
+                text: string;
+                lang: string;
+                rate: number;
+                pitch: number;
+                volume: number;
+                category: string;
+                voice?: number;
+              } = {
+                text: chunk.text,
+                lang: pickedVoice.locale,
+                rate: effectiveRate,
+                pitch: 1.0,
+                volume: 1.0,
+                category: 'ambient'
+              };
+              if (typeof pickedVoice.voiceIndex === 'number') {
+                speakPayload.voice = pickedVoice.voiceIndex;
+              }
+
+              try {
+                await nativeTts.speak(speakPayload);
+              } catch {
+                // Retry once without explicit voice index on the exact same locale only (never cross-language)
+                await nativeTts.speak({
+                  text: chunk.text,
+                  lang: pickedVoice.locale,
+                  rate: effectiveRate,
+                  pitch: 1.0,
+                  volume: 1.0,
+                  category: 'ambient'
+                });
+              }
+
+              if (token !== this.playbackToken) return true;
+              if (i < paragraphChunks.length - 1 && chunk.pauseAfterMs > 0) {
+                await new Promise<void>((resolve) => {
+                  this.offlinePauseTimer = setTimeout(() => {
+                    this.offlinePauseTimer = null;
+                    resolve();
+                  }, chunk.pauseAfterMs);
+                });
               }
             }
 
-            if (token !== this.playbackToken) return true;
-            if (i < paragraphChunks.length - 1 && chunk.pauseAfterMs > 0) {
-              await new Promise<void>((resolve) => {
-                this.offlinePauseTimer = setTimeout(() => {
-                  this.offlinePauseTimer = null;
-                  resolve();
-                }, chunk.pauseAfterMs);
+            if (token === this.playbackToken) {
+              this.isNativeTtsSpeaking = false;
+              this.setState({
+                status: 'idle',
+                activeSpeciesId: null,
+                activeSnippetId: null,
+                activeParagraphIndex: -1,
+                engine: null
               });
             }
-          }
-
-          if (token === this.playbackToken) {
-            this.isNativeTtsSpeaking = false;
-            this.setState({
-              status: 'idle',
-              activeSpeciesId: null,
-              activeSnippetId: null,
-              activeParagraphIndex: -1,
-              engine: null
-            });
-          }
-          return true;
-        } catch {
-          // Seamlessly drop into Web SpeechSynthesis fallback below
-          if (token === this.playbackToken) {
-            this.isNativeTtsSpeaking = false;
-          } else {
             return true;
+          } catch {
+            // Seamlessly drop into quality-filtered Web SpeechSynthesis fallback below
+            if (token === this.playbackToken) {
+              this.isNativeTtsSpeaking = false;
+            } else {
+              return true;
+            }
           }
         }
       }
@@ -2259,6 +2478,16 @@ class UniversalAudioPlayerService {
         ? 'hi-IN'
         : 'en-IN';
       const voiceChain = this.buildWebVoiceFallbackChain(lang, isBotanicalName);
+      if (voiceChain.length === 0) {
+        this.setState({
+          status: 'idle',
+          activeSpeciesId: null,
+          activeSnippetId: null,
+          activeParagraphIndex: -1,
+          engine: null
+        });
+        return false;
+      }
       let voiceChainIdx = 0;
 
       clearTimers();
@@ -2611,7 +2840,8 @@ class UniversalAudioPlayerService {
         activeSpeciesId: null,
         activeSnippetId: params.snippetId,
         engine: 'ai_stream',
-        errorMessage: null
+        errorMessage: null,
+        ttsQualityBlock: null
       });
       const koreText = isBotanicalName ? rawText : expressiveText;
       const streamedOk = await this.streamOrPlayLiveKorePreview({
@@ -2672,19 +2902,11 @@ class UniversalAudioPlayerService {
     const ctx = this.unlockAudio();
     const memKey = `${params.speciesId}_${params.lang}_${voice}`;
 
-    // Quick 15s ID mode speaks concise summary directly via Tier 3 Smart TTS
+    // Quick 15s ID mode speaks concise summary via quality-gated Tier 3 TTS
     if (isQuick) {
-      this.setState({
-        status: 'playing',
-        activeSpeciesId: params.speciesId,
-        activeSnippetId: null,
-        activeParagraphIndex: 0,
-        engine: 'offline_speech',
-        isCurrentSavedOffline: false,
-        errorMessage: null
-      });
       await this.speakTier3Tts(params.speciesId, cleanText, params.lang, token, {
         isAutoStart: params.isAutoStart,
+        isQuickMode: true,
         deferAfterCancel: wasWebSpeechActive
       });
       return;
@@ -2696,7 +2918,8 @@ class UniversalAudioPlayerService {
       activeSpeciesId: params.speciesId,
       activeSnippetId: null,
       engine: 'offline_ai_vault',
-      errorMessage: null
+      errorMessage: null,
+      ttsQualityBlock: null
     });
 
     // === TIER 1A: In-Memory Decoded/Cached Kore Audio (0ms) ===
@@ -2893,6 +3116,14 @@ class UniversalAudioPlayerService {
         labelEn: 'Playing Online MP3 Kore Voice'
       };
     }
+    if (this.state.ttsQualityBlock) {
+      return {
+        source: 'offline_tts',
+        labelMr: 'जुना / डाऊनग्रेड TTS इंजिन आढळल्यामुळे आवाज थांबवला आहे — Google Speech Services इंस्टॉल करा किंवा Kore पॅक डाउनलोड करा',
+        labelHi: 'पुराना / डाउनग्रेड TTS इंजन मिलने के कारण आवाज़ रोकी गई — Google Speech Services इंस्टॉल करें या Kore पैक डाउनलोड करें',
+        labelEn: 'Sound blocked due to outdated TTS engine — install Google Speech Services or download Kore Voice Pack'
+      };
+    }
     return {
       source: 'offline_tts',
       labelMr: 'डिव्हाइस ऑफलाईन TTS आवाज सुरू आहे (AI पॅक डाउनलोड केल्यास Kore आवाज मिळेल)',
@@ -2903,7 +3134,7 @@ class UniversalAudioPlayerService {
 
   /**
    * Comprehensive Settings "Test Audio / ऑडिओ तपासा" Diagnostic:
-   * Tests BOTH HTMLAudio/MP3 playback (via window.__appAudio) AND Device TTS voices
+   * Tests BOTH HTMLAudio/MP3 playback (via window.__appAudio) AND Quality-Gated Device TTS voices
    * (Native Capacitor TTS + Web SpeechSynthesis), reporting active engines & installed languages.
    */
   public async runComprehensiveAudioTest(lang: Language): Promise<AudioDiagnosticReport> {
@@ -2941,18 +3172,7 @@ class UniversalAudioPlayerService {
 
     // 3. Inspect installed TTS voices across Native Capacitor TTS Bridge + Web SpeechSynthesis
     const nativeTts = getSafeNativeTtsPlugin();
-    let nativeVoices: NativeTtsVoice[] = [];
-    if (nativeTts?.getSupportedVoices) {
-      try {
-        const res = await nativeTts.getSupportedVoices();
-        if (Array.isArray(res?.voices)) {
-          nativeVoices = res.voices;
-          this.nativeVoicesCache = res.voices;
-        }
-      } catch {}
-    }
-
-    const webVoices = await this.waitForWebSpeechVoices(500);
+    const { nativeVoices, webVoices } = await this.queryFreshDeviceVoices();
     const allVoiceLangs = [
       ...nativeVoices.map((v) => String(v.lang || '').toLowerCase().replace('_', '-')),
       ...webVoices.map((v) => String(v.lang || '').toLowerCase().replace('_', '-'))
@@ -2963,20 +3183,29 @@ class UniversalAudioPlayerService {
     const hasEnglishVoice = allVoiceLangs.some((l) => l.startsWith('en'));
     const detectedVoiceCount = Math.max(nativeVoices.length, webVoices.length);
 
-    let activeEngineLabel = 'Web SpeechSynthesis';
-    let activeVoiceLabel = 'Device Default';
-    if (nativeTts) {
-      activeEngineLabel = 'Native Android TTS Bridge';
-      const picked = await this.pickBestNativeVoice(lang, false);
-      activeVoiceLabel = picked.voiceLabel || picked.locale;
-    } else {
-      const picked = this.pickBestWebVoice(lang, false);
-      if (picked) {
-        activeVoiceLabel = `${picked.name} (${picked.lang})`;
+    const qualityVerdict = evaluateDeviceTtsQuality({
+      lang,
+      isBotanicalName: false,
+      nativeVoices,
+      webVoices
+    });
+
+    let activeEngineLabel = qualityVerdict.detectedEngineLabel || 'Web SpeechSynthesis';
+    let activeVoiceLabel = 'Unavailable / Blocked';
+    if (qualityVerdict.allowed) {
+      if (nativeTts) {
+        activeEngineLabel = qualityVerdict.detectedEngineLabel || 'Native Android TTS Bridge';
+        const picked = await this.pickBestNativeVoice(lang, false);
+        activeVoiceLabel = picked.voiceLabel || picked.locale;
+      } else {
+        const picked = this.pickBestWebVoice(lang, false);
+        if (picked) {
+          activeVoiceLabel = `${picked.name} (${picked.lang})`;
+        }
       }
     }
 
-    // 4. Play a live test voice phrase through Tier 3 TTS so the user hears confirmation immediately
+    // 4. Play a live test voice phrase through Quality-Gated Tier 3 TTS (plays zero audio if blocked!)
     const testPhrase =
       lang === 'mr'
         ? 'नमस्कार! पेंच वनस्पती मार्गदर्शकाचा ऑडिओ आणि आवाज योग्य प्रकारे सुरू आहे.'
@@ -2987,9 +3216,12 @@ class UniversalAudioPlayerService {
     let ttsEngineOk = false;
     if (token === this.playbackToken) {
       ttsEngineOk = await this.speakTier3Tts(null, testPhrase, lang, token, {
-        snippetId: 'settings_audio_test_tts'
+        snippetId: 'settings_audio_test_tts',
+        skipPendingSave: false
       });
     }
+
+    const ttsQualityBlocked = !qualityVerdict.allowed;
 
     const packTextMr =
       offlinePackSource === 'extracted_pack'
@@ -3016,6 +3248,8 @@ class UniversalAudioPlayerService {
       mp3DetailHi: mp3EngineOk ? `MP3/ऑडियो प्लेयर सक्रिय (${packTextHi})` : 'MP3 प्लेयर अवरुद्ध है',
       mp3DetailEn: mp3EngineOk ? `HTMLAudio / MP3 OK (${packTextEn})` : 'HTMLAudio / MP3 Blocked',
       ttsEngineOk,
+      ttsQualityBlocked,
+      ttsBlockReason: qualityVerdict.reason,
       activeEngineLabel,
       activeVoiceLabel,
       detectedVoiceCount,
@@ -3023,18 +3257,21 @@ class UniversalAudioPlayerService {
       hasHindiVoice,
       hasEnglishVoice,
       offlinePackSource,
-      summaryMr:
-        mp3EngineOk || ttsEngineOk
-          ? `इंजिन: ${activeEngineLabel} • आवाज: ${activeVoiceLabel}`
-          : getLocalizedAudioError('mr'),
-      summaryHi:
-        mp3EngineOk || ttsEngineOk
-          ? `इंजन: ${activeEngineLabel} • आवाज़: ${activeVoiceLabel}`
-          : getLocalizedAudioError('hi'),
-      summaryEn:
-        mp3EngineOk || ttsEngineOk
-          ? `Engine: ${activeEngineLabel} • Voice: ${activeVoiceLabel}`
-          : getLocalizedAudioError('en')
+      summaryMr: ttsQualityBlocked
+        ? `जुना / डाऊनग्रेड TTS (${activeEngineLabel}) — आवाज बंद ठेवला आहे. Google Speech Services डाउनलोड करा.`
+        : mp3EngineOk || ttsEngineOk
+        ? `इंजिन: ${activeEngineLabel} • आवाज: ${activeVoiceLabel}`
+        : getLocalizedAudioError('mr'),
+      summaryHi: ttsQualityBlocked
+        ? `पुराना / डाउनग्रेड TTS (${activeEngineLabel}) — आवाज़ बंद रखी गई है। Google Speech Services डाउनलोड करें।`
+        : mp3EngineOk || ttsEngineOk
+        ? `इंजन: ${activeEngineLabel} • आवाज़: ${activeVoiceLabel}`
+        : getLocalizedAudioError('hi'),
+      summaryEn: ttsQualityBlocked
+        ? `Outdated TTS (${activeEngineLabel}) — sound muted to prevent poor voice. Install Google Speech Services.`
+        : mp3EngineOk || ttsEngineOk
+        ? `Engine: ${activeEngineLabel} • Voice: ${activeVoiceLabel}`
+        : getLocalizedAudioError('en')
     };
   }
 }

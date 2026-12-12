@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
+  Download,
   ExternalLink,
   Smartphone,
   Volume2,
@@ -15,9 +16,14 @@ import {
   DetectedDeviceInfo,
   detectMobileDevice,
   DeviceTtsCheckResult,
+  formatTtsEnginePackageName,
+  getAndroidNativeTtsEngineInfo,
   getGuideStepsForLang,
+  GOOGLE_TTS_PLAY_STORE_URL,
   openDeviceTtsInstaller,
-  PhoneBrandId
+  openGoogleSpeechPlayStore,
+  PhoneBrandId,
+  type AndroidNativeTtsEngineInfo
 } from '../utils/mobileTtsGuide';
 import { aiVoicePlayer } from '../services/aiVoicePlayer';
 
@@ -47,11 +53,13 @@ export const TtsSetupGuideModal: React.FC<TtsSetupGuideModalProps> = ({
     englishReady: false,
     checked: false
   });
+  const [nativeEngineInfo, setNativeEngineInfo] = useState<AndroidNativeTtsEngineInfo | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState('');
 
   useEffect(() => {
     let active = true;
+    setNativeEngineInfo(getAndroidNativeTtsEngineInfo());
     void detectMobileDevice().then((info) => {
       if (!active) return;
       setDevice(info);
@@ -238,51 +246,125 @@ export const TtsSetupGuideModal: React.FC<TtsSetupGuideModalProps> = ({
               : 'Tip: Downloading the Offline Voice Pack ZIP in Settings plays your Kore AI voice directly without relying on phone TTS.'}
           </p>
 
+          {/* Detected Android TTS Engine Status (when running inside Android APK) */}
+          {nativeEngineInfo && (
+            <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-100/80 border-t border-white/10 pt-2.5">
+              <span>
+                {currentLang === 'mr'
+                  ? 'सक्रिय TTS इंजिन:'
+                  : currentLang === 'hi'
+                  ? 'सक्रिय TTS इंजन:'
+                  : 'Active TTS Engine:'}
+              </span>
+              <span
+                className={`font-semibold truncate ${
+                  nativeEngineInfo.googleTtsInstalled &&
+                  nativeEngineInfo.googleTtsEnabled &&
+                  (!nativeEngineInfo.defaultEnginePackage ||
+                    nativeEngineInfo.defaultEnginePackage === 'com.google.android.tts')
+                    ? 'text-emerald-300'
+                    : 'text-amber-300'
+                }`}
+              >
+                {nativeEngineInfo.googleTtsInstalled
+                  ? formatTtsEnginePackageName(
+                      nativeEngineInfo.defaultEnginePackage || 'com.google.android.tts'
+                    )
+                  : currentLang === 'mr'
+                  ? 'Google Speech Services नाही'
+                  : currentLang === 'hi'
+                  ? 'Google Speech Services नहीं है'
+                  : 'Google Speech Services Missing'}
+              </span>
+            </div>
+          )}
+
           {testResult && (
             <p className="text-xs text-emerald-200 font-medium">{testResult}</p>
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 pt-1">
-            {device?.isNativeAndroid && (
-              <button
-                type="button"
-                onClick={handleOpenSystemTts}
-                className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#041E11] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <ExternalLink className="w-4 h-4 shrink-0" />
-                <span className="truncate">
-                  {currentLang === 'mr'
-                    ? 'TTS सेटिंग्ज उघडा'
-                    : currentLang === 'hi'
-                    ? 'TTS सेटिंग्स खोलें'
-                    : 'Open TTS Settings'}
-                </span>
-              </button>
+          <div className="space-y-2 pt-1">
+            {device?.brand !== 'ios' && (
+              device?.isNativeAndroid ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    aiVoicePlayer.markAwaitingPlayStoreInstall();
+                    openGoogleSpeechPlayStore();
+                  }}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#041E11] font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span className="truncate">
+                    {currentLang === 'mr'
+                      ? 'Google Speech Services डाउनलोड / अपडेट करा (Play Store)'
+                      : currentLang === 'hi'
+                      ? 'Google Speech Services डाउनलोड / अपडेट करें (Play Store)'
+                      : 'Install / Update Speech Recognition & Synthesis (Play Store)'}
+                  </span>
+                </button>
+              ) : (
+                <a
+                  href={GOOGLE_TTS_PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => aiVoicePlayer.markAwaitingPlayStoreInstall()}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#041E11] font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span className="truncate">
+                    {currentLang === 'mr'
+                      ? 'Google Speech Services डाउनलोड / अपडेट करा (Play Store)'
+                      : currentLang === 'hi'
+                      ? 'Google Speech Services डाउनलोड / अपडेट करें (Play Store)'
+                      : 'Install / Update Speech Recognition & Synthesis (Play Store)'}
+                  </span>
+                </a>
+              )
             )}
 
-            <button
-              type="button"
-              onClick={handleTestVoice}
-              className={`${
-                device?.isNativeAndroid ? 'px-3.5' : 'flex-1 px-4'
-              } min-h-[44px] rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-white/14 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer`}
-            >
-              {isTesting ? (
-                <Square className="w-3.5 h-3.5 fill-current text-rose-300" />
-              ) : (
-                <Volume2 className="w-4 h-4 text-amber-300" />
+            <div className="flex items-center gap-2">
+              {device?.isNativeAndroid && (
+                <button
+                  type="button"
+                  onClick={handleOpenSystemTts}
+                  className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-white/14 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <ExternalLink className="w-4 h-4 shrink-0 text-emerald-300" />
+                  <span className="truncate">
+                    {currentLang === 'mr'
+                      ? 'TTS सेटिंग्ज उघडा'
+                      : currentLang === 'hi'
+                      ? 'TTS सेटिंग्स खोलें'
+                      : 'Open TTS Settings'}
+                  </span>
+                </button>
               )}
-              <span>
-                {isTesting
-                  ? currentLang === 'mr' ? 'थांबवा' : 'Stop'
-                  : currentLang === 'mr'
-                  ? 'आवाज चाचणी'
-                  : currentLang === 'hi'
-                  ? 'आवाज़ जांचें'
-                  : 'Test Voice'}
-              </span>
-            </button>
+
+              <button
+                type="button"
+                onClick={handleTestVoice}
+                className={`${
+                  device?.isNativeAndroid ? 'px-3.5' : 'flex-1 px-4'
+                } min-h-[44px] rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-white/14 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer`}
+              >
+                {isTesting ? (
+                  <Square className="w-3.5 h-3.5 fill-current text-rose-300" />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-amber-300" />
+                )}
+                <span>
+                  {isTesting
+                    ? currentLang === 'mr' ? 'थांबवा' : 'Stop'
+                    : currentLang === 'mr'
+                    ? 'आवाज चाचणी'
+                    : currentLang === 'hi'
+                    ? 'आवाज़ जांचें'
+                    : 'Test Voice'}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

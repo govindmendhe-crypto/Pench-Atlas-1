@@ -86,12 +86,19 @@ function writeMainActivity() {
 
   const mainActivityJava = `package ${APP_ID};
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -108,12 +115,15 @@ import com.getcapacitor.BridgeActivity;
  * Edge-to-Edge WindowInsets Intelligence & 60 FPS WebView Host for Flora and Grassland (Pench).
  *
  * Bridges live Android system bar, display cutout, 3-button/gesture navigation mode, and IME
- * metrics directly into the WebView via window.__updateNativeInsets(...) and delegates the
- * Android hardware Back button through window.__onAndroidHardwareBack().
+ * metrics directly into the WebView via window.__updateNativeInsets(...), delegates the
+ * Android hardware Back button through window.__onAndroidHardwareBack(), and exposes
+ * window.PenchAndroidTts for Google Speech Services detection & direct Play Store launch.
  */
 public class MainActivity extends BridgeActivity {
 
+    private static final String GOOGLE_TTS_PACKAGE = "com.google.android.tts";
     private String lastInsetsJs = null;
+    private boolean hasResumedOnce = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -121,6 +131,7 @@ public class MainActivity extends BridgeActivity {
 
         configureEdgeToEdgeWindow();
         configureWebViewPerformance();
+        attachAndroidTtsBridge();
         attachWindowInsetsBridge();
         attachHardwareBackNavigation();
     }
@@ -133,6 +144,10 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.requestApplyInsets(decorView);
             decorView.postDelayed(this::dispatchCachedInsetsToWebView, 180L);
         }
+        if (hasResumedOnce) {
+            notifyWebViewResume();
+        }
+        hasResumedOnce = true;
     }
 
     @Override
@@ -200,6 +215,133 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Throwable ignored) {
             // Safe fallback if WebView settings cannot be customized on older ROMs
+        }
+    }
+
+    private void attachAndroidTtsBridge() {
+        try {
+            if (getBridge() == null) return;
+            WebView webView = getBridge().getWebView();
+            if (webView == null) return;
+            webView.addJavascriptInterface(new AndroidTtsBridge(), "PenchAndroidTts");
+        } catch (Throwable ignored) {
+            // Safe fallback if JavascriptInterface cannot be attached
+        }
+    }
+
+    private void notifyWebViewResume() {
+        try {
+            if (getBridge() == null) return;
+            WebView webView = getBridge().getWebView();
+            if (webView == null) return;
+            webView.postDelayed(() -> {
+                try {
+                    webView.evaluateJavascript(
+                        "(function(){try{if(typeof window.__onPenchAndroidResume==='function'){window.__onPenchAndroidResume();}}catch(e){}})();",
+                        null
+                    );
+                } catch (Throwable ignored) {}
+            }, 350L);
+        } catch (Throwable ignored) {}
+    }
+
+    private final class AndroidTtsBridge {
+        @JavascriptInterface
+        public String getTtsEngineInfo() {
+            boolean googleInstalled = false;
+            boolean googleEnabled = false;
+            long googleVersionCode = 0L;
+            String defaultEngine = "";
+
+            try {
+                PackageManager pm = getPackageManager();
+                PackageInfo info = pm.getPackageInfo(GOOGLE_TTS_PACKAGE, 0);
+                if (info != null) {
+                    googleInstalled = true;
+                    googleEnabled = info.applicationInfo == null || info.applicationInfo.enabled;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        googleVersionCode = info.getLongVersionCode();
+                    } else {
+                        googleVersionCode = info.versionCode;
+                    }
+                }
+            } catch (Throwable ignored) {
+                googleInstalled = false;
+            }
+
+            try {
+                String synth = Settings.Secure.getString(getContentResolver(), "tts_default_synth");
+                if (synth != null) {
+                    defaultEngine = synth.trim();
+                }
+            } catch (Throwable ignored) {}
+
+            String safeDefault = defaultEngine.replace("\\\\", "\\\\\\\\").replace("\\"", "\\\\\\"");
+            return String.format(
+                java.util.Locale.US,
+                "{\\"googleTtsInstalled\\":%b,\\"googleTtsEnabled\\":%b,\\"googleTtsVersionCode\\":%d,\\"defaultEnginePackage\\":\\"%s\\",\\"androidSdkInt\\":%d}",
+                googleInstalled,
+                googleEnabled,
+                googleVersionCode,
+                safeDefault,
+                Build.VERSION.SDK_INT
+            );
+        }
+
+        @JavascriptInterface
+        public boolean openGoogleTtsPlayStore() {
+            final boolean[] launched = new boolean[] { false };
+            runOnUiThread(() -> {
+                try {
+                    Intent playIntent = new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("market://details?id=" + GOOGLE_TTS_PACKAGE)
+                    );
+                    playIntent.setPackage("com.android.vending");
+                    playIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(playIntent);
+                    launched[0] = true;
+                } catch (ActivityNotFoundException ignored) {
+                    try {
+                        Intent marketIntent = new Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("market://details?id=" + GOOGLE_TTS_PACKAGE)
+                        );
+                        marketIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(marketIntent);
+                        launched[0] = true;
+                    } catch (Throwable ignored2) {
+                        try {
+                            Intent webIntent = new Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://play.google.com/store/apps/details?id=" + GOOGLE_TTS_PACKAGE)
+                            );
+                            webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(webIntent);
+                            launched[0] = true;
+                        } catch (Throwable ignored3) {}
+                    }
+                } catch (Throwable ignored) {}
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean openAndroidTtsSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent ttsIntent = new Intent("com.android.settings.TTS_SETTINGS");
+                    ttsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(ttsIntent);
+                } catch (Throwable ignored) {
+                    try {
+                        Intent accIntent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                        accIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(accIntent);
+                    } catch (Throwable ignored2) {}
+                }
+            });
+            return true;
         }
     }
 
@@ -373,6 +515,20 @@ function updateAndroidManifest() {
         `    <uses-permission android:name="${perm}" />\n\n    <application`
       );
     }
+  }
+
+  // Android 11+ (API 30+) package visibility queries so the app can check whether
+  // Speech Recognition & Synthesis from Google (com.google.android.tts) is installed
+  // and open its Google Play Store install page directly.
+  if (!xml.includes('com.google.android.tts')) {
+    const queriesBlock = `    <queries>
+        <package android:name="com.google.android.tts" />
+        <package android:name="com.android.vending" />
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>\n\n    <application`;
+    xml = xml.replace('<application', queriesBlock);
   }
 
   // Harden <application> attributes

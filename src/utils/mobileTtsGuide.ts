@@ -10,6 +10,46 @@ import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Language } from '../types';
 
+declare global {
+  interface Window {
+    PenchAndroidTts?: {
+      getTtsEngineInfo: () => string;
+      openGoogleTtsPlayStore: () => boolean;
+      openAndroidTtsSettings: () => boolean;
+    };
+    __onPenchAndroidResume?: () => void;
+  }
+}
+
+export const GOOGLE_TTS_PACKAGE_NAME = 'com.google.android.tts';
+export const GOOGLE_TTS_PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.google.android.tts';
+
+export interface AndroidNativeTtsEngineInfo {
+  googleTtsInstalled: boolean;
+  googleTtsEnabled: boolean;
+  googleTtsVersionCode: number;
+  defaultEnginePackage: string;
+  androidSdkInt: number;
+}
+
+export type TtsQualityBlockReason =
+  | 'google_tts_missing'
+  | 'non_google_engine'
+  | 'outdated_google_tts'
+  | 'missing_language_voice'
+  | 'legacy_robotic_voice'
+  | 'no_voices';
+
+export interface TtsQualityVerdict {
+  allowed: boolean;
+  reason: TtsQualityBlockReason | null;
+  detectedEngineLabel: string;
+  googleTtsInstalled: boolean;
+  needsPlayStoreInstall: boolean;
+  needsEngineSwitch: boolean;
+}
+
 export type PhoneBrandId =
   | 'samsung'
   | 'xiaomi'
@@ -351,9 +391,66 @@ export async function checkDeviceTtsSupport(): Promise<DeviceTtsCheckResult> {
 }
 
 /**
- * On Native Android APK, directly opens Android's system Text-to-Speech voice data installer.
+ * Reads native Android TTS engine details from MainActivity's `window.PenchAndroidTts` bridge.
+ * Returns null on Web browsers / iOS.
+ */
+export function getAndroidNativeTtsEngineInfo(): AndroidNativeTtsEngineInfo | null {
+  try {
+    const bridge = typeof window !== 'undefined' ? window.PenchAndroidTts : undefined;
+    if (!bridge || typeof bridge.getTtsEngineInfo !== 'function') return null;
+    const raw = bridge.getTtsEngineInfo();
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AndroidNativeTtsEngineInfo>;
+    return {
+      googleTtsInstalled: Boolean(parsed.googleTtsInstalled),
+      googleTtsEnabled: Boolean(parsed.googleTtsEnabled),
+      googleTtsVersionCode: Number(parsed.googleTtsVersionCode) || 0,
+      defaultEnginePackage: String(parsed.defaultEnginePackage || ''),
+      androidSdkInt: Number(parsed.androidSdkInt) || 0
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function formatTtsEnginePackageName(pkg: string): string {
+  const lower = String(pkg || '').toLowerCase();
+  if (!lower) return 'System TTS';
+  if (lower === GOOGLE_TTS_PACKAGE_NAME) return 'Speech Recognition & Synthesis from Google';
+  if (lower.includes('samsung') || lower.includes('smt')) return 'Samsung Text-to-Speech';
+  if (lower.includes('pico') || lower.includes('svox')) return 'Legacy Pico TTS';
+  if (lower.includes('espeak')) return 'Legacy eSpeak TTS';
+  if (lower.includes('xiaomi') || lower.includes('miui')) return 'Xiaomi Legacy TTS';
+  if (lower.includes('huawei') || lower.includes('iflytek')) return 'Legacy Device TTS';
+  return pkg;
+}
+
+/**
+ * Opens Google Play Store directly to the "Speech Recognition & Synthesis from Google"
+ * Install/Update tab (`market://details?id=com.google.android.tts`) on Native Android APK.
+ * Returns true if launched natively; web UI buttons pair this with an <a href={GOOGLE_TTS_PLAY_STORE_URL}>.
+ */
+export function openGoogleSpeechPlayStore(): boolean {
+  try {
+    const bridge = typeof window !== 'undefined' ? window.PenchAndroidTts : undefined;
+    if (bridge && typeof bridge.openGoogleTtsPlayStore === 'function') {
+      return Boolean(bridge.openGoogleTtsPlayStore());
+    }
+  } catch {}
+  return false;
+}
+
+/**
+ * On Native Android APK, directly opens Android's system Text-to-Speech settings / voice installer.
  */
 export async function openDeviceTtsInstaller(): Promise<boolean> {
+  try {
+    const bridge = typeof window !== 'undefined' ? window.PenchAndroidTts : undefined;
+    if (bridge && typeof bridge.openAndroidTtsSettings === 'function') {
+      const ok = Boolean(bridge.openAndroidTtsSettings());
+      if (ok) return true;
+    }
+  } catch {}
   try {
     if (Capacitor.isNativePlatform()) {
       await TextToSpeech.openInstall();
@@ -361,6 +458,177 @@ export async function openDeviceTtsInstaller(): Promise<boolean> {
     }
   } catch {}
   return false;
+}
+
+export function isLegacyRoboticVoiceName(nameOrUri: string): boolean {
+  const lower = String(nameOrUri || '').toLowerCase();
+  return /(espeak|pico|svox|festival|flite|samsung|\bsmt\b|robot|compact)/i.test(lower);
+}
+
+export function isHighQualityGoogleVoiceName(nameOrUri: string): boolean {
+  const lower = String(nameOrUri || '').toLowerCase();
+  if (isLegacyRoboticVoiceName(lower)) return false;
+  return /(google|mr-in-x-|hi-in-x-|en-in-x-|en-us-x-|en-gb-x-|neural|natural|wavenet|studio)/i.test(
+    lower
+  );
+}
+
+function voiceMatchesLanguage(rawLang: string, target: Language): boolean {
+  const vLang = String(rawLang || '').toLowerCase().replace('_', '-');
+  if (target === 'mr') {
+    return vLang === 'mr-in' || vLang === 'mr' || vLang.startsWith('mr-');
+  }
+  if (target === 'hi') {
+    return vLang === 'hi-in' || vLang === 'hi' || vLang.startsWith('hi-');
+  }
+  return vLang === 'en-in' || vLang === 'en-us' || vLang === 'en-gb' || vLang === 'en' || vLang.startsWith('en-');
+}
+
+/**
+ * Strict TTS Quality Gate (Tier 3 Device TTS ONLY — never affects Tier 1/2 Kore MP3/WAV packs):
+ * Prevents old/downgraded Android TTS engines (missing Google Speech Services, legacy Samsung/Pico/eSpeak,
+ * pre-2020 outdated Google TTS, or missing Marathi/Hindi voice packs) from playing garbled robotic audio.
+ */
+export function evaluateDeviceTtsQuality(params: {
+  lang: Language;
+  isBotanicalName?: boolean;
+  nativeVoices?: Array<{ name?: string; voiceURI?: string; lang?: string; localService?: boolean }>;
+  webVoices?: SpeechSynthesisVoice[];
+}): TtsQualityVerdict {
+  const effectiveLang: Language = params.isBotanicalName ? 'en' : params.lang;
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  let isNativeAndroid = false;
+  try {
+    isNativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  } catch {}
+  const isAndroid = isNativeAndroid || /Android/i.test(ua);
+
+  const nativeInfo = getAndroidNativeTtsEngineInfo();
+  const googleInstalled = nativeInfo
+    ? nativeInfo.googleTtsInstalled && nativeInfo.googleTtsEnabled
+    : false;
+  const defaultPkg = nativeInfo?.defaultEnginePackage || '';
+  const detectedEngineLabel = nativeInfo
+    ? formatTtsEnginePackageName(defaultPkg || (googleInstalled ? GOOGLE_TTS_PACKAGE_NAME : ''))
+    : isAndroid
+    ? 'Android System TTS'
+    : 'Browser TTS';
+
+  // Step 1: On Native Android APK, enforce Google Speech Recognition & Synthesis directly
+  if (nativeInfo) {
+    if (!nativeInfo.googleTtsInstalled || !nativeInfo.googleTtsEnabled) {
+      return {
+        allowed: false,
+        reason: 'google_tts_missing',
+        detectedEngineLabel,
+        googleTtsInstalled: false,
+        needsPlayStoreInstall: true,
+        needsEngineSwitch: false
+      };
+    }
+
+    if (defaultPkg && defaultPkg !== GOOGLE_TTS_PACKAGE_NAME) {
+      return {
+        allowed: false,
+        reason: 'non_google_engine',
+        detectedEngineLabel,
+        googleTtsInstalled: true,
+        needsPlayStoreInstall: false,
+        needsEngineSwitch: true
+      };
+    }
+
+    // Pre-2020 legacy Google TTS builds (versionCode < 210000000) lack modern neural/HQ Indian voices
+    if (nativeInfo.googleTtsVersionCode > 0 && nativeInfo.googleTtsVersionCode < 210000000) {
+      return {
+        allowed: false,
+        reason: 'outdated_google_tts',
+        detectedEngineLabel: 'Outdated Google TTS',
+        googleTtsInstalled: true,
+        needsPlayStoreInstall: true,
+        needsEngineSwitch: false
+      };
+    }
+  }
+
+  // Step 2: Inspect installed voice inventory for the requested language
+  const normalizedVoices: Array<{ lang: string; label: string }> = [];
+  if (Array.isArray(params.nativeVoices) && params.nativeVoices.length > 0) {
+    for (const v of params.nativeVoices) {
+      normalizedVoices.push({
+        lang: String(v.lang || ''),
+        label: `${v.name || ''} ${v.voiceURI || ''}`.trim()
+      });
+    }
+  } else if (Array.isArray(params.webVoices) && params.webVoices.length > 0) {
+    for (const v of params.webVoices) {
+      normalizedVoices.push({
+        lang: String(v.lang || ''),
+        label: `${v.name || ''} ${v.voiceURI || ''}`.trim()
+      });
+    }
+  }
+
+  if (normalizedVoices.length === 0) {
+    return {
+      allowed: false,
+      reason: 'no_voices',
+      detectedEngineLabel,
+      googleTtsInstalled: googleInstalled,
+      needsPlayStoreInstall: isAndroid && !googleInstalled,
+      needsEngineSwitch: isAndroid && googleInstalled && Boolean(defaultPkg && defaultPkg !== GOOGLE_TTS_PACKAGE_NAME)
+    };
+  }
+
+  const langMatched = normalizedVoices.filter((v) => voiceMatchesLanguage(v.lang, effectiveLang));
+  if (langMatched.length === 0) {
+    return {
+      allowed: false,
+      reason: 'missing_language_voice',
+      detectedEngineLabel,
+      googleTtsInstalled: googleInstalled,
+      needsPlayStoreInstall: isAndroid && !googleInstalled,
+      needsEngineSwitch: isAndroid && googleInstalled && Boolean(defaultPkg && defaultPkg !== GOOGLE_TTS_PACKAGE_NAME)
+    };
+  }
+
+  const cleanVoices = langMatched.filter((v) => !isLegacyRoboticVoiceName(v.label));
+  if (cleanVoices.length === 0) {
+    return {
+      allowed: false,
+      reason: 'legacy_robotic_voice',
+      detectedEngineLabel,
+      googleTtsInstalled: googleInstalled,
+      needsPlayStoreInstall: isAndroid,
+      needsEngineSwitch: isAndroid && googleInstalled
+    };
+  }
+
+  // On Android devices, confirm voices belong to modern Google Speech Services (or neural engine)
+  if (isAndroid) {
+    const isGoogleDefaultVerified =
+      Boolean(nativeInfo && googleInstalled && (!defaultPkg || defaultPkg === GOOGLE_TTS_PACKAGE_NAME));
+    const hasGoogleOrNeuralVoice = cleanVoices.some((v) => isHighQualityGoogleVoiceName(v.label));
+    if (!isGoogleDefaultVerified && !hasGoogleOrNeuralVoice) {
+      return {
+        allowed: false,
+        reason: 'outdated_google_tts',
+        detectedEngineLabel,
+        googleTtsInstalled: googleInstalled,
+        needsPlayStoreInstall: true,
+        needsEngineSwitch: googleInstalled
+      };
+    }
+  }
+
+  return {
+    allowed: true,
+    reason: null,
+    detectedEngineLabel,
+    googleTtsInstalled: googleInstalled,
+    needsPlayStoreInstall: false,
+    needsEngineSwitch: false
+  };
 }
 
 export function getGuideStepsForLang(guide: BrandTtsGuide, lang: Language): { path: string; steps: string[] } {

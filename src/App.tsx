@@ -66,6 +66,7 @@ import { ForestAmbienceBackdrop } from './components/ForestAmbienceBackdrop';
 import { forestSoundscape } from './services/forestSoundscape';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AudioStatusToast } from './components/AudioStatusToast';
+import { TtsSetupGuideModal } from './components/TtsSetupGuideModal';
 import { initializeAppWorkspace, triggerHaptic } from './services/mobileAppCapabilities';
 import { initializeNativeFolders } from './services/nativeStorage';
 import { isStandaloneApkMode } from './config/offlineMediaConfig';
@@ -136,6 +137,7 @@ export default function App() {
   const [showOfflineDownloadModal, setShowOfflineDownloadModal] = useState(false);
   const [isFirstTimeOfflinePrompt, setIsFirstTimeOfflinePrompt] = useState(false);
   const [showTranslatorModal, setShowTranslatorModal] = useState(false);
+  const [showTtsGuideModal, setShowTtsGuideModal] = useState(false);
   const [isDownloadingOffline, setIsDownloadingOffline] = useState(false);
   const [offlineProgress, setOfflineProgress] = useState(0);
   const [dataUpdatedAt, setDataUpdatedAt] = useState<number>(() => offlineCacheService.getLastUpdatedAtSync());
@@ -817,8 +819,16 @@ export default function App() {
       {/* Offline Connectivity Banner for Deep Forest Field Use */}
       <OfflineIndicator currentLang={settings.language} />
 
-      {/* Actionable Audio Error Toast (never fails silently on muted/older Android devices) */}
-      <AudioStatusToast />
+      {/* Actionable Audio Error & Trilingual TTS Quality Gate Notice */}
+      <AudioStatusToast
+        currentLang={settings.language}
+        onOpenVoicePackSettings={() => {
+          setInspectedSpecies(null);
+          setActiveTab('settings');
+          scrollAppViewportTo(0, 'instant');
+        }}
+        onOpenTtsGuide={() => setShowTtsGuideModal(true)}
+      />
 
       {/* Pench Teak Plus Tree Woodland Backdrop */}
       <ForestAmbienceBackdrop />
@@ -1150,6 +1160,14 @@ export default function App() {
             aiVoicePlayer.stop();
             setShowTranslatorModal(false);
           }}
+        />
+      )}
+
+      {/* Mobile TTS Setup Guide Modal (triggered from downgraded-TTS notice) */}
+      {showTtsGuideModal && (
+        <TtsSetupGuideModal
+          currentLang={settings.language}
+          onClose={() => setShowTtsGuideModal(false)}
         />
       )}
 
