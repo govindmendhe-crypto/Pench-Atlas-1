@@ -20,10 +20,10 @@ import {
   BannerAdSize,
   type AdMobBannerSize
 } from '@capacitor-community/admob';
-import { viewportLayoutService } from './viewportLayoutService';
 import { setAdBannerHeight } from './deviceAndLayoutService';
 
-export const DEFAULT_ANDROID_BANNER_HEIGHT_PX = 60;
+export const DEFAULT_ANDROID_BANNER_HEIGHT_PX = 64;
+const BANNER_TOP_CUSHION_PX = 4;
 const FALLBACK_ADMOB_BANNER_ID = 'ca-app-pub-1956942894913079/6255553514';
 
 export function isNativeAndroidPlatform(): boolean {
@@ -93,13 +93,13 @@ async function queryLiveBannerHeightPx(): Promise<number> {
     if (typeof admobAny.getBannerSize === 'function') {
       const size = await admobAny.getBannerSize();
       if (size && typeof size.height === 'number' && size.height > 0) {
-        return Math.ceil(size.height);
+        return Math.ceil(size.height) + BANNER_TOP_CUSHION_PX;
       }
     }
     if (typeof admobAny.getAdaptiveBannerSize === 'function') {
       const size = await admobAny.getAdaptiveBannerSize();
       if (size && typeof size.height === 'number' && size.height > 0) {
-        return Math.ceil(size.height);
+        return Math.ceil(size.height) + BANNER_TOP_CUSHION_PX;
       }
     }
   } catch {
@@ -231,16 +231,14 @@ export function initAndroidAdaptiveBanner(
 
       if (disposed) return;
 
-      const navBarBottomDp = Math.max(
-        0,
-        Math.round(viewportLayoutService.getSnapshot().safeBottom || 0)
-      );
-
+      // @capacitor-community/admob v8 automatically offsets BOTTOM_CENTER by Android's
+      // WindowInsetsCompat systemBars().bottom (3-button or gesture nav bar height).
+      // Passing margin: 0 anchors the banner flush above the Android nav bar with 0px gap.
       await AdMob.showBanner({
         adId: resolveAdMobBannerId(),
         adSize: BannerAdSize.ADAPTIVE_BANNER,
         position: BannerAdPosition.BOTTOM_CENTER,
-        margin: navBarBottomDp,
+        margin: 0,
         isTesting: false
       });
       bannerActive = true;
@@ -321,7 +319,7 @@ export function initAndroidAdaptiveBanner(
           if (disposed) return;
           const nextHeight =
             size && typeof size.height === 'number' && size.height > 0
-              ? Math.ceil(size.height)
+              ? Math.ceil(size.height) + BANNER_TOP_CUSHION_PX
               : 0;
           lastKnownBannerHeight = nextHeight;
           applyAdHeight(nextHeight);

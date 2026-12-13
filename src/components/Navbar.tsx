@@ -46,32 +46,32 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
   return (
     <header className="shrink-0 w-full max-w-full z-40 print:hidden bg-[#061810] text-white border-b border-white/12 shadow-[0_2px_8px_rgba(0,0,0,0.28)] app-top-navbar">
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 min-w-0">
+      <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-5 h-13 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
         {/* Left: App Logo + Title */}
         <button
           type="button"
           onClick={onGoHome}
           data-no-dom-translate="true"
-          className="flex items-center gap-2 min-w-0 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-xl py-1 active:scale-[0.98] transition-transform"
+          className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-xl py-1 active:scale-[0.98] transition-transform"
         >
           <PenchTigerReserveLogo
-            size={30}
+            size={28}
             className="shrink-0"
           />
-          <span className="font-display-atlas text-sm sm:text-[15px] font-bold tracking-tight text-white truncate">
-            Flora and Grassland (Pench)
+          <span className="font-display-atlas text-[13px] sm:text-[15px] font-bold tracking-tight text-white truncate leading-tight">
+            Flora &amp; Grassland (Pench)
           </span>
         </button>
 
         {/* Right: Info Button + Compact Language Pill */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {onOpenAbout && (
             <button
               type="button"
               onClick={onOpenAbout}
               aria-label={optimisticLang === 'mr' ? 'माहिती' : optimisticLang === 'hi' ? 'परिचय' : 'About'}
               title={optimisticLang === 'mr' ? 'अ‍ॅप माहिती' : optimisticLang === 'hi' ? 'ऐप परिचय' : 'About'}
-              className="h-9 px-2.5 rounded-full bg-white/10 hover:bg-white/18 active:scale-95 border border-white/15 text-white inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-transform cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-full bg-white/10 hover:bg-white/18 active:scale-95 border border-white/15 text-white inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-transform cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <Info className="w-4 h-4 text-emerald-300 shrink-0" />
               <span className="hidden sm:inline">

@@ -5341,10 +5341,10 @@ function extractInlineAudioBase64(responseOrChunk: any): string | undefined {
 
 const ORIGINAL_MADHUCA_STYLE_PROMPT = (lang: string): string =>
   lang === 'mr'
-    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Marathi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
+    ? 'Sweet, gentle, warmly melodic Indian female wildlife storyteller guiding a visitor along a sunlit Pench forest trail in 100% pure, fluent Marathi—soft affectionate toning, graceful rising-and-falling natural intonation, smooth unhurried cadence (neither slow nor rushed), crisp pleasant pronunciation, and gentle breathing pauses between thoughts'
     : lang === 'hi'
-    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Hindi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
-    : 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in clear, engaging documentary English—smooth, natural conversational pacing (neither slow nor rushed) with crisp pronunciation and brief natural breaths between paragraphs';
+    ? 'Sweet, gentle, warmly melodic Indian female wildlife storyteller guiding a visitor along a sunlit Pench forest trail in 100% pure, fluent Hindi—soft affectionate toning, graceful rising-and-falling natural intonation, smooth unhurried cadence (neither slow nor rushed), crisp pleasant pronunciation, and gentle breathing pauses between thoughts'
+    : 'Sweet, gentle, warmly melodic Indian female wildlife documentary narrator guiding a visitor along a sunlit Pench forest trail in clear, expressive English—soft affectionate toning, graceful natural intonation, smooth unhurried cadence (neither slow nor rushed), and gentle breathing pauses between thoughts';
 
 app.post('/api/encyclopedia/speak', async (req, res) => {
   try {

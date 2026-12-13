@@ -180,8 +180,8 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         View decorView = getWindow() != null ? getWindow().getDecorView() : null;
         if (decorView != null) {
-            ViewCompat.requestApplyInsets(decorView);
-            decorView.postDelayed(this::dispatchCachedInsetsToWebView, 180L);
+            decorView.post(this::refreshWindowInsetsSnapshot);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 200L);
         }
         if (hasResumedOnce) {
             notifyWebViewResume();
@@ -211,8 +211,8 @@ public class MainActivity extends BridgeActivity {
         if (!hasFocus) return;
         View decorView = getWindow() != null ? getWindow().getDecorView() : null;
         if (decorView != null) {
-            ViewCompat.requestApplyInsets(decorView);
-            decorView.postDelayed(this::dispatchCachedInsetsToWebView, 160L);
+            decorView.post(this::refreshWindowInsetsSnapshot);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 180L);
         }
     }
 
@@ -402,6 +402,14 @@ public class MainActivity extends BridgeActivity {
                 else if (v.getQuality() >= Voice.QUALITY_NORMAL) score += 40;
                 String nameLower = v.getName() != null ? v.getName().toLowerCase(Locale.US) : "";
                 if (nameLower.contains("local") || nameLower.contains("language")) score += 35;
+                // Prefer sweet, smooth Google neural female narrators for warm documentary tone
+                if (nameLower.contains("mrf") || nameLower.contains("hia") || nameLower.contains("hid")
+                    || nameLower.contains("ena") || nameLower.contains("ene") || nameLower.contains("female")) {
+                    score += 65;
+                }
+                if (nameLower.contains("mrm") || nameLower.contains("hid-m") || nameLower.contains("male")) {
+                    score -= 25;
+                }
                 if (nameLower.contains("espeak") || nameLower.contains("pico")) score -= 300;
                 if (score > bestScore) {
                     bestScore = score;
@@ -658,6 +666,27 @@ public class MainActivity extends BridgeActivity {
             return true;
         }
 
+        @JavascriptInterface
+        public boolean openAppSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Throwable ignored) {
+                    try {
+                        Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(fallback);
+                    } catch (Throwable ignored2) {}
+                }
+            });
+            return true;
+        }
+
         /**
          * Synthesizes narration text offline using the phone's Google TTS neural voice (0 AI tokens)
          * and compresses it to compact 24 kbps mono AAC (.m4a) inside GrassFieldNotebook/<outputRelBasePath>.m4a
@@ -690,9 +719,10 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     selectBestLocalVoice(tts, localeTag);
-                    float safeRate = Math.max(0.75f, Math.min(1.35f, rate > 0f ? rate : 1.0f));
+                    float safeRate = Math.max(0.82f, Math.min(1.22f, rate > 0f ? rate : 0.97f));
                     tts.setSpeechRate(safeRate);
-                    tts.setPitch(1.0f);
+                    // Gentle +0.04 pitch warmth gives Google neural voices a sweeter storytelling tone
+                    tts.setPitch(1.04f);
 
                     String cleanBase = outputRelBasePath.replaceAll("\\\\.(m4a|wav|mp3)$", "");
                     File targetM4a = resolveConfinedAppDataFile(cleanBase + ".m4a");
@@ -1351,6 +1381,106 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private int getSystemDimenDp(String dimenName, float density) {
+        try {
+            int resId = getResources().getIdentifier(dimenName, "dimen", "android");
+            if (resId > 0) {
+                int px = getResources().getDimensionPixelSize(resId);
+                if (px > 0) {
+                    return Math.round(px / Math.max(density, 1f));
+                }
+            }
+        } catch (Throwable ignored) {}
+        return 0;
+    }
+
+    /**
+     * Reads Android WindowInsetsCompat passively from decorView.getRootWindowInsets()
+     * WITHOUT replacing decorView's OnApplyWindowInsetsListener, preserving Capacitor 8's
+     * SystemBars plugin and @capacitor-community/admob bottom inset handling cleanly.
+     */
+    private void refreshWindowInsetsSnapshot() {
+        try {
+            Window window = getWindow();
+            if (window == null) return;
+            View decorView = window.getDecorView();
+            if (decorView == null) return;
+
+            float density = getResources().getDisplayMetrics().density;
+            if (density <= 0f) density = 1f;
+
+            int topDp = 0;
+            int bottomDp = 0;
+            int leftDp = 0;
+            int rightDp = 0;
+            int imeBottomDp = 0;
+            int navBottomDp = 0;
+            int tappableBottomDp = 0;
+
+            WindowInsetsCompat windowInsets = ViewCompat.getRootWindowInsets(decorView);
+            if (windowInsets != null) {
+                Insets sysAndCutout = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout()
+                );
+                Insets navInsets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.navigationBars()
+                );
+                Insets tappableInsets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.tappableElement()
+                );
+                Insets imeInsets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.ime()
+                );
+
+                topDp = Math.round(sysAndCutout.top / density);
+                bottomDp = Math.round(sysAndCutout.bottom / density);
+                leftDp = Math.round(sysAndCutout.left / density);
+                rightDp = Math.round(sysAndCutout.right / density);
+
+                int imeRawDp = Math.round(imeInsets.bottom / density);
+                imeBottomDp = Math.max(0, imeRawDp - bottomDp);
+
+                navBottomDp = Math.round(navInsets.bottom / density);
+                tappableBottomDp = Math.round(tappableInsets.bottom / density);
+            }
+
+            // Fallback to Android system status_bar_height dimen if rootWindowInsets top is 0
+            if (topDp <= 0) {
+                topDp = Math.max(28, getSystemDimenDp("status_bar_height", density));
+            }
+            if (bottomDp <= 0 && windowInsets == null) {
+                bottomDp = getSystemDimenDp("navigation_bar_height", density);
+                navBottomDp = bottomDp;
+            }
+
+            String navMode = (tappableBottomDp >= 28 || navBottomDp >= 34)
+                ? "three-button"
+                : "gesture";
+
+            String js = String.format(
+                Locale.US,
+                "(function(){try{"
+                    + "var p={statusBarTop:%d,navBarBottom:%d,leftInset:%d,rightInset:%d,imeBottom:%d,navMode:'%s'};"
+                    + "window.__penchPendingNativeInsets=p;"
+                    + "if(typeof window.__updateNativeInsets==='function'){window.__updateNativeInsets(p);}"
+                    + "else{var s=document.documentElement.style;"
+                    + "s.setProperty('--native-safe-top','%dpx');"
+                    + "s.setProperty('--native-safe-bottom','%dpx');"
+                    + "s.setProperty('--native-safe-left','%dpx');"
+                    + "s.setProperty('--native-safe-right','%dpx');"
+                    + "s.setProperty('--native-ime-bottom','%dpx');"
+                    + "document.documentElement.setAttribute('data-nav-mode','%s');}"
+                    + "}catch(e){}})();",
+                topDp, bottomDp, leftDp, rightDp, imeBottomDp, navMode,
+                topDp, bottomDp, leftDp, rightDp, imeBottomDp, navMode
+            );
+
+            lastInsetsJs = js;
+            dispatchCachedInsetsToWebView();
+        } catch (Throwable ignored) {}
+    }
+
     private void attachWindowInsetsBridge() {
         try {
             Window window = getWindow();
@@ -1358,67 +1488,17 @@ public class MainActivity extends BridgeActivity {
             View decorView = window.getDecorView();
             if (decorView == null) return;
 
-            ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, windowInsets) -> {
-                try {
-                    float density = getResources().getDisplayMetrics().density;
-                    if (density <= 0f) density = 1f;
-
-                    Insets sysAndCutout = windowInsets.getInsets(
-                        WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout()
-                    );
-                    Insets navInsets = windowInsets.getInsets(
-                        WindowInsetsCompat.Type.navigationBars()
-                    );
-                    Insets tappableInsets = windowInsets.getInsets(
-                        WindowInsetsCompat.Type.tappableElement()
-                    );
-                    Insets imeInsets = windowInsets.getInsets(
-                        WindowInsetsCompat.Type.ime()
-                    );
-
-                    int topDp = Math.round(sysAndCutout.top / density);
-                    int bottomDp = Math.round(sysAndCutout.bottom / density);
-                    int leftDp = Math.round(sysAndCutout.left / density);
-                    int rightDp = Math.round(sysAndCutout.right / density);
-
-                    int imeRawDp = Math.round(imeInsets.bottom / density);
-                    int imeBottomDp = Math.max(0, imeRawDp - bottomDp);
-
-                    int navBottomDp = Math.round(navInsets.bottom / density);
-                    int tappableBottomDp = Math.round(tappableInsets.bottom / density);
-                    String navMode = (tappableBottomDp >= 28 || navBottomDp >= 34)
-                        ? "three-button"
-                        : "gesture";
-
-                    String js = String.format(
-                        Locale.US,
-                        "(function(){try{"
-                            + "var p={statusBarTop:%d,navBarBottom:%d,leftInset:%d,rightInset:%d,imeBottom:%d,navMode:'%s'};"
-                            + "window.__penchPendingNativeInsets=p;"
-                            + "if(typeof window.__updateNativeInsets==='function'){window.__updateNativeInsets(p);}"
-                            + "else{var s=document.documentElement.style;"
-                            + "s.setProperty('--native-safe-top','%dpx');"
-                            + "s.setProperty('--native-safe-bottom','%dpx');"
-                            + "s.setProperty('--native-safe-left','%dpx');"
-                            + "s.setProperty('--native-safe-right','%dpx');"
-                            + "s.setProperty('--native-ime-bottom','%dpx');"
-                            + "document.documentElement.setAttribute('data-nav-mode','%s');}"
-                            + "}catch(e){}})();",
-                        topDp, bottomDp, leftDp, rightDp, imeBottomDp, navMode,
-                        topDp, bottomDp, leftDp, rightDp, imeBottomDp, navMode
-                    );
-
-                    lastInsetsJs = js;
-                    dispatchCachedInsetsToWebView();
-                } catch (Throwable ignored) {}
-                return windowInsets;
+            decorView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+                    v.post(this::refreshWindowInsetsSnapshot);
+                }
             });
 
-            ViewCompat.requestApplyInsets(decorView);
-            decorView.postDelayed(this::dispatchCachedInsetsToWebView, 350L);
-            decorView.postDelayed(this::dispatchCachedInsetsToWebView, 1100L);
-            decorView.postDelayed(this::dispatchCachedInsetsToWebView, 2200L);
+            decorView.post(this::refreshWindowInsetsSnapshot);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 180L);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 550L);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 1200L);
+            decorView.postDelayed(this::refreshWindowInsetsSnapshot, 2400L);
         } catch (Throwable ignored) {}
     }
 

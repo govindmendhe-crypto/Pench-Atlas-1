@@ -29,10 +29,11 @@
   --native-safe-left: 0px;
   --native-safe-right: 0px;
   --native-ime-bottom: 0px;
+  --sat-floor: 0px;
   --sab-floor: 0px;
 
   /* Self-Adapting Safe-Area Insets (Native WindowInsetsCompat -> Capacitor SystemBars -> CSS env()) */
-  --safe-top: max(var(--native-safe-top, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --safe-top: max(var(--native-safe-top, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), var(--sat-floor, 0px));
   --safe-bottom: max(var(--native-safe-bottom, 0px), var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px), var(--sab-floor, 0px));
   --safe-left: max(var(--native-safe-left, 0px), var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
   --safe-right: max(var(--native-safe-right, 0px), var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px));
@@ -56,6 +57,11 @@
   --app-safe-left: var(--safe-left);
   --app-safe-right: var(--safe-right);
   --app-bottom-chrome-offset: calc(var(--app-nav-height) + var(--safe-bottom) + var(--admob-banner-height));
+}
+
+/* Android status-bar floor prevents header crowding against clock, punch-hole, and 5G signal icons */
+html[data-device-platform="android"] {
+  --sat-floor: 32px;
 }
 
 /* Collapse bottom safe-area floor while soft keyboard is open so no dead strip floats above keys */
@@ -129,6 +135,10 @@ body,
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   background-color: #061810;
+}
+
+html[data-device-platform="android"] .app-top-navbar {
+  padding-top: calc(var(--safe-top) + 4px);
 }
 
 /* ONLY Scrollable Central Content Viewport (reserves App Nav + Live AdMob Banner + Android Nav Bar) */

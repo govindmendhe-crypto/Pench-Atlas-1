@@ -72,8 +72,12 @@ import {
 import {
   OnlineEncyclopediaPhoto,
   getCachedEncyclopediaGallery,
-  buildOfflineEncyclopediaGallery
+  buildOfflineEncyclopediaGallery,
+  cleanPureDevanagariUiText,
+  hasLeakedEnglishProse
 } from '../services/encyclopediaCache';
+import { getSpeciesEnhancedProfile, pickLangText } from '../utils/speciesIntelligenceHelper';
+import { getSpeciesWildlifeProfile } from '../utils/wildlifeDependencyHelper';
 import { aiVoicePlayer, AiBriefingMode, AiSpeechSpeed, AiVoiceSnapshot } from '../services/aiVoicePlayer';
 import {
   isNativeAndroidPlatform,
@@ -3873,17 +3877,67 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                 <span>{currentLang === 'mr' ? 'आढळ, परिसर व पर्यावरणीय महत्त्व' : currentLang === 'hi' ? 'आवास, वितरण व पारिस्थितिक भूमिका' : 'Habitat, Distribution & Ecological Role'}</span>
               </h4>
 
+              {(() => {
+                const enhancedBio = currentLang === 'en' ? null : getSpeciesEnhancedProfile(species);
+                const wildlifeBio = currentLang === 'en' ? null : getSpeciesWildlifeProfile(species);
+
+                const resolvePureLocalizedBio = (
+                  rawEn: string | undefined,
+                  pureFallbackMrHi: string
+                ): string => {
+                  if (currentLang === 'en') return rawEn || '';
+                  const quickTranslated = translateOfflineTextQuick(rawEn || '', currentLang).translated;
+                  if (quickTranslated && !hasLeakedEnglishProse(quickTranslated)) {
+                    const cleaned = cleanPureDevanagariUiText(quickTranslated, currentLang);
+                    return currentLang === 'mr' ? toMarathiNumerals(cleaned) : cleaned;
+                  }
+                  const fallbackCleaned = cleanPureDevanagariUiText(pureFallbackMrHi, currentLang);
+                  return currentLang === 'mr' ? toMarathiNumerals(fallbackCleaned) : fallbackCleaned;
+                };
+
+                const habitatPureFallback = enhancedBio
+                  ? pickLangText(enhancedBio.soilAndLight, currentLang)
+                  : '';
+                const distributionPureFallback = enhancedBio
+                  ? pickLangText(enhancedBio.penchMicroHabitats, currentLang)
+                  : '';
+                const habitPureFallback =
+                  currentLang === 'mr'
+                    ? species.plantType === 'tree'
+                      ? 'पेंच वनपरिसरातील नैसर्गिक जंगली वृक्ष.'
+                      : species.plantType === 'medicinal'
+                      ? 'पेंच वनपरिसरातील नैसर्गिक औषधी वनस्पती.'
+                      : species.plantType === 'legume'
+                      ? 'पेंच परिसरातील नैसर्गिक शेंगवर्गीय वनस्पती.'
+                      : species.plantType === 'weed'
+                      ? 'अतिक्रमणकारी तण प्रजाती.'
+                      : 'पेंच गवताळ कुरणांतील नैसर्गिक गवत प्रजाती.'
+                    : species.plantType === 'tree'
+                    ? 'पेंच वन क्षेत्र का प्राकृतिक जंगली वृक्ष।'
+                    : species.plantType === 'medicinal'
+                    ? 'पेंच वन क्षेत्र की प्राकृतिक औषधीय वनस्पति।'
+                    : species.plantType === 'legume'
+                    ? 'पेंच क्षेत्र की प्राकृतिक फलीदार वनस्पति।'
+                    : species.plantType === 'weed'
+                    ? 'आक्रामक खरपतवार प्रजाति।'
+                    : 'पेंच घास के मैदानों की प्राकृतिक घास प्रजाति।';
+                const nutritivePureFallback = enhancedBio
+                  ? pickLangText(enhancedBio.grazingResponse, currentLang)
+                  : '';
+                const ecologicalPureFallback = wildlifeBio
+                  ? (currentLang === 'mr' ? wildlifeBio.howUsefulMr : wildlifeBio.howUsefulHi)
+                  : '';
+
+                return (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm pt-1">
                 <div className="space-y-3.5 divide-y divide-white/10">
                   <div className="space-y-1">
                     <span className="text-xs font-bold uppercase tracking-wide text-emerald-200/85 block">{uiSectionLabels.habitatTitle[currentLang]}</span>
                     <ReadableBulletList
                       text={
-                        currentLang === 'en' || !isOfflineTranslateMode
+                        currentLang === 'en'
                           ? species.habitat
-                          : currentLang === 'mr'
-                          ? toMarathiNumerals(translateOfflineTextQuick(species.habitat, 'mr').translated)
-                          : translateOfflineTextQuick(species.habitat, currentLang).translated
+                          : resolvePureLocalizedBio(species.habitat, habitatPureFallback)
                       }
                       currentLang={currentLang}
                       tone="dark"
@@ -3895,11 +3949,9 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                     <span className="text-xs font-bold uppercase tracking-wide text-emerald-200/85 block">{uiSectionLabels.distributionTitle[currentLang]}</span>
                     <ReadableBulletList
                       text={
-                        currentLang === 'en' || !isOfflineTranslateMode
+                        currentLang === 'en'
                           ? species.distributionInMH
-                          : currentLang === 'mr'
-                          ? toMarathiNumerals(translateOfflineTextQuick(species.distributionInMH, 'mr').translated)
-                          : translateOfflineTextQuick(species.distributionInMH, currentLang).translated
+                          : resolvePureLocalizedBio(species.distributionInMH, distributionPureFallback)
                       }
                       currentLang={currentLang}
                       tone="dark"
@@ -3929,13 +3981,10 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                       const heightSuffix = species.heightRange?.trim()
                         ? ` (${formatBotanicalHeight(species.heightRange, currentLang)})`
                         : '';
-                      if (currentLang === 'en' || !isOfflineTranslateMode) {
+                      if (currentLang === 'en') {
                         return `${species.habit}${heightSuffix}`;
                       }
-                      if (currentLang === 'mr') {
-                        return `${toMarathiNumerals(translateOfflineTextQuick(species.habit, 'mr').translated)}${heightSuffix}`;
-                      }
-                      return `${translateOfflineTextQuick(species.habit, currentLang).translated}${heightSuffix}`;
+                      return `${resolvePureLocalizedBio(species.habit, habitPureFallback)}${heightSuffix}`;
                     })()}
                     currentLang={currentLang}
                     tone="dark"
@@ -3946,15 +3995,22 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                 {isMedicinal ? (
                   <div className="pt-3 space-y-1">
                     <span className="text-xs font-bold uppercase tracking-wide text-teal-300 block">
-                      {currentLang === 'mr' ? 'औषधी गुणधर्म व घटक' : 'Therapeutic & Botanical Properties'}
+                      {currentLang === 'mr'
+                        ? 'औषधी गुणधर्म व घटक'
+                        : currentLang === 'hi'
+                        ? 'औषधीय गुण व घटक'
+                        : 'Therapeutic & Botanical Properties'}
                     </span>
                     <ReadableBulletList
                       text={
-                        currentLang === 'en' || !isOfflineTranslateMode
+                        currentLang === 'en'
                           ? species.nutritiveValue
-                          : currentLang === 'mr'
-                          ? toMarathiNumerals(translateOfflineTextQuick(species.nutritiveValue, 'mr').translated)
-                          : translateOfflineTextQuick(species.nutritiveValue, currentLang).translated
+                          : resolvePureLocalizedBio(
+                              species.nutritiveValue,
+                              species.medicinalUsesMr && !hasLeakedEnglishProse(species.medicinalUsesMr)
+                                ? species.medicinalUsesMr
+                                : nutritivePureFallback
+                            )
                       }
                       currentLang={currentLang}
                       tone="dark"
@@ -3965,15 +4021,22 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                 ) : isWeed ? (
                   <div className="pt-3 space-y-1">
                     <span className="text-xs font-bold uppercase tracking-wide text-rose-300 block">
-                      {currentLang === 'mr' ? 'विषारीपणा व जैव-रासायनिक माहिती' : 'Toxicity & Allelopathic Profile'}
+                      {currentLang === 'mr'
+                        ? 'विषारीपणा व जैव-रासायनिक माहिती'
+                        : currentLang === 'hi'
+                        ? 'विषाक्तता व जैव-रासायनिक जानकारी'
+                        : 'Toxicity & Allelopathic Profile'}
                     </span>
                     <ReadableBulletList
                       text={
-                        currentLang === 'en' || !isOfflineTranslateMode
+                        currentLang === 'en'
                           ? species.nutritiveValue
-                          : currentLang === 'mr'
-                          ? toMarathiNumerals(translateOfflineTextQuick(species.nutritiveValue, 'mr').translated)
-                          : translateOfflineTextQuick(species.nutritiveValue, currentLang).translated
+                          : resolvePureLocalizedBio(
+                              species.nutritiveValue,
+                              species.weedControlMr && !hasLeakedEnglishProse(species.weedControlMr)
+                                ? species.weedControlMr
+                                : nutritivePureFallback
+                            )
                       }
                       currentLang={currentLang}
                       tone="dark"
@@ -3986,11 +4049,9 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                     <span className="text-xs font-bold uppercase tracking-wide text-emerald-200/80 block">{uiSectionLabels.nutritiveTitle[currentLang]}</span>
                     <ReadableBulletList
                       text={
-                        currentLang === 'en' || !isOfflineTranslateMode
+                        currentLang === 'en'
                           ? species.nutritiveValue
-                          : currentLang === 'mr'
-                          ? toMarathiNumerals(translateOfflineTextQuick(species.nutritiveValue, 'mr').translated)
-                          : translateOfflineTextQuick(species.nutritiveValue, currentLang).translated
+                          : resolvePureLocalizedBio(species.nutritiveValue, nutritivePureFallback)
                       }
                       currentLang={currentLang}
                       tone="dark"
@@ -4003,11 +4064,9 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                   <span className="text-xs font-bold uppercase tracking-wide text-emerald-200/85 block">{uiSectionLabels.ecologicalTitle[currentLang]}</span>
                   <ReadableBulletList
                     text={
-                      currentLang === 'en' || !isOfflineTranslateMode
+                      currentLang === 'en'
                         ? species.ecologicalRole
-                        : currentLang === 'mr'
-                        ? toMarathiNumerals(translateOfflineTextQuick(species.ecologicalRole, 'mr').translated)
-                        : translateOfflineTextQuick(species.ecologicalRole, currentLang).translated
+                        : resolvePureLocalizedBio(species.ecologicalRole, ecologicalPureFallback)
                     }
                     currentLang={currentLang}
                     tone="dark"
@@ -4017,6 +4076,8 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                 </div>
               </div>
             </div>
+                );
+              })()}
             </div>
           </div>
         )}

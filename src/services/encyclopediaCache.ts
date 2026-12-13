@@ -21,6 +21,8 @@ import {
 import { VIDARBHA_TREE_VISUALS } from '../data/forestTreeVisuals';
 import { toPlainBotanicalLanguage, simplifyEnglishBotanicalJargon } from '../utils/plainLanguageSimplifier';
 import { getSureShotIdProfile } from '../utils/sureShotIdHelper';
+import { getSpeciesEnhancedProfile, pickLangText } from '../utils/speciesIntelligenceHelper';
+import { getSpeciesWildlifeProfile } from '../utils/wildlifeDependencyHelper';
 import { formatTextForNarration } from '../utils/narrationFormatter';
 
 export type EncyclopediaPhotoCategory =
@@ -89,10 +91,58 @@ export interface OnlineWondersPayload {
 }
 
 const GALLERY_PREFIX = 'pench_enc_gallery_v2_';
-const WONDERS_PREFIX = 'pench_enc_wonders_v3_';
+const WONDERS_PREFIX = 'pench_enc_wonders_v5_';
 const PINNED_SPECIES_KEY = 'pench_enc_pinned_offline_v2';
 const ALL_SPECIES_OFFLINE_KEY = 'pench_enc_all_offline_v2';
 const SAVED_PHOTO_COUNT_PREFIX = 'pench_enc_photo_blobs_v2_';
+
+/**
+ * Returns true when a Marathi or Hindi text string still contains noticeable English prose
+ * (e.g. untranslated English words mixed into a Devanagari paragraph).
+ */
+export function hasLeakedEnglishProse(text: string | undefined | null): boolean {
+  const s = (text || '').trim();
+  if (!s) return false;
+  const withoutParens = s.replace(/\([^)]*[A-Za-z][^)]*\)/g, ' ');
+  const latinWords = withoutParens.match(/\b[A-Za-z]{3,}\b/g) || [];
+  const hasDevanagari = /[\u0900-\u097F]/.test(withoutParens);
+  if (!hasDevanagari) return latinWords.length >= 1;
+  return latinWords.length >= 2;
+}
+
+/**
+ * Ensures Marathi and Hindi display paragraphs remain 100% pure Devanagari:
+ * removes English parenthetical glosses like "(Decreaser)" or "(Bark Gecko)",
+ * strips stray untranslated English words, and tidies punctuation cleanly.
+ */
+export function cleanPureDevanagariUiText(
+  text: string | undefined | null,
+  lang: Language
+): string {
+  const raw = (text || '').trim();
+  if (!raw) return '';
+  if (lang === 'en') return simplifyEnglishBotanicalJargon(raw);
+
+  let out = toPlainBotanicalLanguage(raw, lang);
+
+  // Strip English-only parentheticals e.g. "(Decreaser)", "(Twisted awns)", "(Chital)"
+  out = out.replace(/\s*\([A-Za-z0-9\s,.;:'"\/&\-–—+%°]+\)/g, '');
+  // Strip trailing English after a slash inside a Devanagari phrase e.g. "गिरगिट / Chameleon"
+  out = out.replace(/\s*\/\s*[A-Za-z][A-Za-z0-9\s\-']*/g, '');
+  // Strip any remaining standalone English words (>=2 letters) if Devanagari content is present
+  if (/[\u0900-\u097F]/.test(out)) {
+    out = out.replace(/\b[A-Za-z][A-Za-z0-9''\-]*\b/g, ' ');
+  }
+
+  return out
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+([,.;:!?\u0964])/g, '$1')
+    .replace(/([,;|/])\s*([,;|/])+/g, '$1')
+    .replace(/^\s*[,;|/:\-–—]+\s*/g, '')
+    .replace(/\s*[,;|/:\-–—]+\s*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
 export function getCachedEncyclopediaGallery(speciesId: string): OnlineGalleryPayload | null {
   try {
@@ -469,69 +519,166 @@ export function buildOfflineEncyclopediaGallery(
 /**
  * Build rich offline Forest Wonders directly from the verified offline botanical dataset
  * so zero-internet users still get fascinating plain-language notes and voice reading.
+ * In Marathi and Hindi, pulls exclusively from verified pure-Devanagari profiles so zero
+ * English words ever leak into Marathi/Hindi paragraphs.
  */
 export function buildOfflineEncyclopediaWonders(
   species: GrassSpecies,
   lang: Language
 ): OnlineWondersPayload {
   const sureShot = getSureShotIdProfile(species);
+  const enhanced = getSpeciesEnhancedProfile(species);
+  const wildlife = getSpeciesWildlifeProfile(species);
+
   const clean = (txt: string | undefined | null) =>
     lang === 'en'
       ? simplifyEnglishBotanicalJargon(txt || '')
-      : toPlainBotanicalLanguage(txt || '', lang);
+      : cleanPureDevanagariUiText(txt || '', lang);
 
-  const headlineFact =
+  const headlineFact = clean(
     lang === 'mr'
       ? sureShot.sureShotMr
       : lang === 'hi'
       ? sureShot.sureShotHi
-      : sureShot.sureShotEn;
+      : sureShot.sureShotEn
+  );
 
   const wonderFacts: string[] = [];
-  if (species.ecologicalRole) wonderFacts.push(clean(species.ecologicalRole));
-  if (species.seedCharacteristics) wonderFacts.push(clean(species.seedCharacteristics));
-  if (species.chewingFieldDiagnostic) wonderFacts.push(clean(species.chewingFieldDiagnostic));
-  if (species.nutritiveValue && wonderFacts.length < 3) wonderFacts.push(clean(species.nutritiveValue));
-
   const wildlifeStories: string[] = [];
-  if (species.treeWildlife) {
-    const how = lang === 'en' ? species.treeWildlife.howUsefulToAnimalsEn : species.treeWildlife.howUsefulToAnimalsMr;
-    if (how) wildlifeStories.push(clean(how));
-    const birds = lang === 'en' ? species.treeWildlife.birdsEn : species.treeWildlife.birdsMr;
-    if (birds?.length) {
-      const birdList = birds.slice(0, 4).join(', ');
+  const villageWisdom: string[] = [];
+
+  if (lang === 'en') {
+    if (species.ecologicalRole) wonderFacts.push(clean(species.ecologicalRole));
+    if (species.seedCharacteristics) wonderFacts.push(clean(species.seedCharacteristics));
+    if (species.chewingFieldDiagnostic) wonderFacts.push(clean(species.chewingFieldDiagnostic));
+    if (species.nutritiveValue && wonderFacts.length < 3) wonderFacts.push(clean(species.nutritiveValue));
+
+    if (species.treeWildlife) {
+      if (species.treeWildlife.howUsefulToAnimalsEn) {
+        wildlifeStories.push(clean(species.treeWildlife.howUsefulToAnimalsEn));
+      }
+      if (species.treeWildlife.birdsEn?.length) {
+        const birdList = species.treeWildlife.birdsEn.slice(0, 4).join(', ');
+        wildlifeStories.push(
+          `Birds such as ${birdList} regularly visit this species for food, nectar, and nesting.`
+        );
+      }
+      if (species.treeWildlife.insectsPollinatorsEn) {
+        wildlifeStories.push(clean(species.treeWildlife.insectsPollinatorsEn));
+      }
+    } else {
+      if (wildlife.howUsefulEn) wildlifeStories.push(clean(wildlife.howUsefulEn));
+      if (species.nutritiveValue) wildlifeStories.push(clean(species.nutritiveValue));
+    }
+
+    if (species.plantType === 'medicinal') {
+      if (species.medicinalUses) villageWisdom.push(clean(species.medicinalUses));
+      if (species.preparationMethod) villageWisdom.push(clean(species.preparationMethod));
+    } else if (species.plantType === 'weed') {
+      if (species.weedControlEn) villageWisdom.push(clean(species.weedControlEn));
+    } else {
+      if (species.habitat) villageWisdom.push(clean(species.habitat));
+      if (species.distributionInMH) villageWisdom.push(clean(species.distributionInMH));
+    }
+  } else {
+    // 100% Pure Marathi / Hindi synthesis from verified Devanagari botanical & wildlife engines
+    const pushUniqueDevanagari = (target: string[], candidate: string | undefined | null) => {
+      if (!candidate) return;
+      const cleaned = cleanPureDevanagariUiText(candidate, lang);
+      if (!cleaned || cleaned.length < 12) return;
+      if (!/[\u0900-\u097F]/.test(cleaned)) return;
+      if (target.some((existing) => existing === cleaned)) return;
+      target.push(cleaned);
+    };
+
+    // 1. Notable Botanical Traits (प्रमुख वैज्ञानिक वैशिष्ट्ये)
+    const grazingTxt = pickLangText(enhanced.grazingResponse, lang);
+    const seedWinTxt = pickLangText(enhanced.seedCollectionWindow, lang);
+    const germTipTxt = pickLangText(enhanced.germinationTip, lang);
+    const fireTxt = pickLangText(enhanced.fireResponse, lang);
+    const soilTxt = pickLangText(enhanced.soilAndLight, lang);
+
+    pushUniqueDevanagari(wonderFacts, grazingTxt);
+    if (seedWinTxt && germTipTxt) {
+      pushUniqueDevanagari(
+        wonderFacts,
+        lang === 'mr'
+          ? `बियाणे संकलन काळ: ${seedWinTxt}. ${germTipTxt}`
+          : `बीज संग्रहण समय: ${seedWinTxt}। ${germTipTxt}`
+      );
+    } else {
+      pushUniqueDevanagari(wonderFacts, seedWinTxt || germTipTxt);
+    }
+    if (species.chewingFieldDiagnostic && !hasLeakedEnglishProse(species.chewingFieldDiagnostic)) {
+      pushUniqueDevanagari(wonderFacts, species.chewingFieldDiagnostic);
+    }
+    if (wonderFacts.length < 3) {
+      pushUniqueDevanagari(wonderFacts, fireTxt);
+    }
+    if (wonderFacts.length < 3) {
+      pushUniqueDevanagari(wonderFacts, soilTxt);
+    }
+    if (wonderFacts.length < 3 && enhanced.quickSpotterClues?.length) {
+      pushUniqueDevanagari(wonderFacts, pickLangText(enhanced.quickSpotterClues[0], lang));
+    }
+
+    // 2. Wildlife & Ecological Relationships (वन्यजीव व परिसंस्था संबंध)
+    const wildlifeHow = lang === 'mr' ? wildlife.howUsefulMr : wildlife.howUsefulHi;
+    pushUniqueDevanagari(wildlifeStories, wildlifeHow);
+
+    const birdsList = (lang === 'mr' ? wildlife.birdsMr : wildlife.birdsHi)
+      .map((b) => cleanPureDevanagariUiText(b, lang))
+      .filter(Boolean)
+      .slice(0, 4);
+    if (birdsList.length > 0) {
       wildlifeStories.push(
         lang === 'mr'
-          ? `${birdList} यांसारखे पक्षी फळे, मध आणि घरट्यासाठी या झाडावर नियमित येतात.`
-          : lang === 'hi'
-          ? `${birdList} जैसे पक्षी फल, पराग और घोंसले के लिए इस पेड़ पर नियमित आते हैं।`
-          : `Birds such as ${birdList} regularly visit this species for food, nectar, and nesting.`
+          ? `${birdsList.join(', ')} यांसारखे पक्षी अन्न, बियाणे आणि सुरक्षित निवाऱ्यासाठी या प्रजातीच्या परिसरात नियमित वावरतात.`
+          : `${birdsList.join(', ')} जैसे पक्षी भोजन, बीज और सुरक्षित आश्रय के लिए इस प्रजाति के क्षेत्र में नियमित आते हैं।`
       );
     }
-    const pol = lang === 'en' ? species.treeWildlife.insectsPollinatorsEn : species.treeWildlife.insectsPollinatorsMr;
-    if (pol) wildlifeStories.push(clean(pol));
-  } else {
-    if (species.nutritiveValue) wildlifeStories.push(clean(species.nutritiveValue));
-    if (species.ecologicalRole) wildlifeStories.push(clean(species.ecologicalRole));
+
+    const animalsList = (lang === 'mr' ? wildlife.animalsMr : wildlife.animalsHi)
+      .map((a) => cleanPureDevanagariUiText(a, lang))
+      .filter(Boolean)
+      .slice(0, 4);
+    if (animalsList.length > 0 && wildlifeStories.length < 3) {
+      wildlifeStories.push(
+        lang === 'mr'
+          ? `${animalsList.join(', ')} या वन्यजीवांसाठी ही वनस्पती महत्त्वाचा अधिवास व नैसर्गिक आधार देते.`
+          : `${animalsList.join(', ')} जैसे वन्यजीवों के लिए यह वनस्पति महत्वपूर्ण आवास और प्राकृतिक सहारा देती है।`
+      );
+    }
+
+    if (wildlifeStories.length < 3) {
+      pushUniqueDevanagari(wildlifeStories, pickLangText(enhanced.herbivoreAndButterflyNote, lang));
+    }
+
+    // 3. Traditional Regional Knowledge & Habitat Wisdom (पारंपरिक क्षेत्रीय ज्ञान व उपयोग)
+    if (species.plantType === 'medicinal') {
+      if (species.medicinalUsesMr && !hasLeakedEnglishProse(species.medicinalUsesMr)) {
+        pushUniqueDevanagari(villageWisdom, species.medicinalUsesMr);
+      }
+      if (species.preparationMethodMr && !hasLeakedEnglishProse(species.preparationMethodMr)) {
+        pushUniqueDevanagari(villageWisdom, species.preparationMethodMr);
+      }
+    } else if (species.plantType === 'weed') {
+      if (species.weedControlMr && !hasLeakedEnglishProse(species.weedControlMr)) {
+        pushUniqueDevanagari(villageWisdom, species.weedControlMr);
+      }
+    }
+    if (villageWisdom.length < 2) {
+      pushUniqueDevanagari(villageWisdom, pickLangText(enhanced.penchMicroHabitats, lang));
+    }
+    if (villageWisdom.length < 2) {
+      pushUniqueDevanagari(villageWisdom, pickLangText(enhanced.propagationMethod, lang));
+    }
   }
 
-  const villageWisdom: string[] = [];
-  if (species.plantType === 'medicinal') {
-    const med = lang === 'en' ? species.medicinalUses : species.medicinalUsesMr || species.medicinalUses;
-    if (med) villageWisdom.push(clean(med));
-    const prep = lang === 'en' ? species.preparationMethod : species.preparationMethodMr || species.preparationMethod;
-    if (prep) villageWisdom.push(clean(prep));
-  } else if (species.plantType === 'weed') {
-    const ctrl = lang === 'en' ? species.weedControlEn : species.weedControlMr || species.weedControlEn;
-    if (ctrl) villageWisdom.push(clean(ctrl));
-  } else {
-    if (species.habitat) villageWisdom.push(clean(species.habitat));
-    if (species.distributionInMH) villageWisdom.push(clean(species.distributionInMH));
-  }
-
-  const name = lang === 'en' ? species.englishName : species.marathiName;
-  const fieldTestText =
-    lang === 'mr' ? sureShot.fieldTestMr : lang === 'hi' ? sureShot.fieldTestHi : sureShot.fieldTestEn;
+  const name = lang === 'en' ? species.englishName : cleanPureDevanagariUiText(species.marathiName, lang) || species.marathiName;
+  const fieldTestText = clean(
+    lang === 'mr' ? sureShot.fieldTestMr : lang === 'hi' ? sureShot.fieldTestHi : sureShot.fieldTestEn
+  );
   const rawAudioStory = [
     headlineFact && headlineFact.toLowerCase().includes((name || '').toLowerCase())
       ? headlineFact
@@ -550,6 +697,26 @@ export function buildOfflineEncyclopediaWonders(
     speciesTitle: name
   });
 
+  const spotlightBirdName =
+    lang === 'en'
+      ? species.treeWildlife?.birdsEn?.[0] || wildlife.birdsEn?.[0] || ''
+      : cleanPureDevanagariUiText(
+          (lang === 'mr'
+            ? species.treeWildlife?.birdsMr?.[0] || wildlife.birdsMr?.[0]
+            : wildlife.birdsHi?.[0] || species.treeWildlife?.birdsMr?.[0]) || '',
+          lang
+        );
+
+  const spotlightWhyAttracted =
+    lang === 'en'
+      ? clean(species.treeWildlife?.howUsefulToAnimalsEn || wildlife.howUsefulEn)
+      : cleanPureDevanagariUiText(
+          (lang === 'mr' ? wildlife.howUsefulMr : wildlife.howUsefulHi) ||
+            species.treeWildlife?.howUsefulToAnimalsMr ||
+            '',
+          lang
+        );
+
   return {
     speciesId: species.id,
     scientificName: species.scientificName,
@@ -558,15 +725,15 @@ export function buildOfflineEncyclopediaWonders(
     wonderFacts: wonderFacts.filter(Boolean).slice(0, 3),
     wildlifeStories: wildlifeStories.filter(Boolean).slice(0, 3),
     villageWisdom: villageWisdom.filter(Boolean).slice(0, 2),
-    birdSoundSpotlight: species.treeWildlife?.birdsEn?.length
+    birdSoundSpotlight: spotlightBirdName
       ? {
-          birdName: lang === 'en' ? species.treeWildlife.birdsEn[0] : (species.treeWildlife.birdsMr[0] || species.treeWildlife.birdsEn[0]),
-          whyAttracted: clean(lang === 'en' ? species.treeWildlife.howUsefulToAnimalsEn : species.treeWildlife.howUsefulToAnimalsMr),
+          birdName: spotlightBirdName,
+          whyAttracted: spotlightWhyAttracted,
           callDescription:
             lang === 'mr'
-              ? 'सकाळी कोवळ्या उन्हात या झाडाच्या शेंड्यावरून या पक्ष्यांचा मंजुळ आवाज ऐकू येतो.'
+              ? 'सकाळी कोवळ्या उन्हात या वनस्पतीच्या परिसरात या पक्ष्यांचा मंजुळ किलबिलाट ऐकू येतो.'
               : lang === 'hi'
-              ? 'सुबह की हल्की धूप में इस पेड़ की चोटी से इन पक्षियों की मीठी आवाज़ सुनाई देती है।'
+              ? 'सुबह की हल्की धूप में इस वनस्पति के आसपास इन पक्षियों की मीठी चहचहाहट सुनाई देती है।'
               : 'Listen near the sunlit upper canopy at dawn for active foraging calls around this species.'
         }
       : null,

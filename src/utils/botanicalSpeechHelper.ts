@@ -128,8 +128,8 @@ export function splitIntoFluentParagraphChunks(
   // while letting full paragraphs flow smoothly without choppy pauses.
   const maxChunkChars = mode === 'native_paragraph' ? 680 : 320;
   const maxSingleSentenceChars = mode === 'native_paragraph' ? 640 : 300;
-  const interSentencePauseMs = mode === 'native_paragraph' ? 55 : 45;
-  const interParagraphPauseMs = mode === 'native_paragraph' ? 180 : 200;
+  const interSentencePauseMs = mode === 'native_paragraph' ? 95 : 85;
+  const interParagraphPauseMs = mode === 'native_paragraph' ? 240 : 260;
 
   const paragraphs = clean
     .split(/\n\s*\n+/)

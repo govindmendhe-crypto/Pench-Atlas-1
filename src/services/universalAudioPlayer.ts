@@ -1993,8 +1993,11 @@ class UniversalAudioPlayerService {
       }
 
       if (/google/.test(vName)) score += 45;
-      if (/aarohi|swara|neerja|lekha|aditi|veena|heera|kalpana|raveena|female/.test(vName)) {
-        score += 22;
+      if (/(?:mrf|hia|hid|ena|ene|aarohi|swara|neerja|lekha|aditi|veena|heera|kalpana|raveena|kore|female)/.test(vName)) {
+        score += 55;
+      }
+      if (/(?:\bmrm\b|\bprabhat\b|\bmadhur\b|\bmale\b)/.test(vName)) {
+        score -= 18;
       }
 
       scored.push({ voice: v, score });
@@ -2104,8 +2107,11 @@ class UniversalAudioPlayerService {
         if (/google|mr-in-x-|hi-in-x-|en-in-x-|neural|natural|wavenet|studio/.test(vName)) {
           score += 48;
         }
-        if (/(?:mrf|hia|hid|ena|ene|female|aarohi|swara|neerja|aditi|lekha|veena)/.test(vName)) {
-          score += 24;
+        if (/(?:mrf|hia|hid|ena|ene|female|aarohi|swara|neerja|aditi|lekha|veena|kore)/.test(vName)) {
+          score += 55;
+        }
+        if (/(?:mrm|hid-m|\bmale\b)/.test(vName)) {
+          score -= 18;
         }
 
         if (score > bestScore) {
@@ -2286,12 +2292,18 @@ class UniversalAudioPlayerService {
               }
 
               const speedMult = this.state.speechRateMultiplier || 1;
-              const baseRate = isBotanicalName ? 0.96 : 1.0;
-              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.98 : 1;
+              const baseRate = isBotanicalName ? 0.94 : 0.97;
+              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.96 : 1;
               const effectiveRate = Math.max(
-                0.75,
-                Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+                0.78,
+                Math.min(1.35, Number((baseRate * speedMult * alertFactor).toFixed(2)))
               );
+              // Gentle +0.04 warmth creates a sweeter, softer storytelling tone; 0.98 adds calm authority for alerts
+              const expressivePitch = isBotanicalName
+                ? 1.0
+                : chunk.isSafetyAlert
+                ? 0.98
+                : 1.04;
 
               const speakPayload: {
                 text: string;
@@ -2305,7 +2317,7 @@ class UniversalAudioPlayerService {
                 text: chunk.text,
                 lang: pickedVoice.locale,
                 rate: effectiveRate,
-                pitch: 1.0,
+                pitch: expressivePitch,
                 volume: 1.0,
                 category: 'ambient'
               };
@@ -2321,7 +2333,7 @@ class UniversalAudioPlayerService {
                   text: chunk.text,
                   lang: pickedVoice.locale,
                   rate: effectiveRate,
-                  pitch: 1.0,
+                  pitch: expressivePitch,
                   volume: 1.0,
                   category: 'ambient'
                 });
@@ -2532,18 +2544,23 @@ class UniversalAudioPlayerService {
           }
 
           const speedMult = this.state.speechRateMultiplier || 1;
-          const baseRate = isBotanicalName ? 0.96 : 1.0;
-          const alertFactor = !isBotanicalName && currentPhrase.isSafetyAlert ? 0.98 : 1;
+          const baseRate = isBotanicalName ? 0.94 : 0.97;
+          const alertFactor = !isBotanicalName && currentPhrase.isSafetyAlert ? 0.96 : 1;
           const effectiveRate = Math.max(
-            0.75,
-            Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+            0.78,
+            Math.min(1.35, Number((baseRate * speedMult * alertFactor).toFixed(2)))
           );
+          const expressivePitch = isBotanicalName
+            ? 1.0
+            : currentPhrase.isSafetyAlert
+            ? 0.98
+            : 1.04;
 
           const chosenVoice = voiceChain[Math.min(voiceChainIdx, voiceChain.length - 1)] || null;
           const utter = new SpeechSynthesisUtterance(currentPhrase.text);
           utter.lang = chosenVoice?.lang || targetLocale;
           utter.rate = effectiveRate;
-          utter.pitch = 1.0;
+          utter.pitch = expressivePitch;
           utter.volume = 1.0;
           if (chosenVoice) utter.voice = chosenVoice;
 

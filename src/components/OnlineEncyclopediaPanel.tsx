@@ -33,7 +33,8 @@ import {
   cacheSingleEncyclopediaPhotoOffline,
   isSpeciesPinnedOffline,
   buildOfflineEncyclopediaGallery,
-  buildOfflineEncyclopediaWonders
+  buildOfflineEncyclopediaWonders,
+  cleanPureDevanagariUiText
 } from '../services/encyclopediaCache';
 import { findClosestLookAlikes } from '../utils/lookAlikeHelper';
 import { healthMonitor } from '../services/healthMonitor';
@@ -42,7 +43,6 @@ import { toMarathiNumerals } from '../utils/translationEngine';
 import { aiVoicePlayer, AiVoiceSnapshot } from '../services/aiVoicePlayer';
 import { buildDetailedSpeciesVoiceScript } from '../utils/speciesVoiceScript';
 import { ReadableBulletList } from './ReadableBulletList';
-import { toPlainBotanicalLanguage } from '../utils/plainLanguageSimplifier';
 
 interface OnlineEncyclopediaPanelProps {
   species: GrassSpecies;
@@ -652,7 +652,7 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                   </span>
                 </div>
                 <ReadableBulletList
-                  text={toPlainBotanicalLanguage(wonders.headlineFact, currentLang)}
+                  text={cleanPureDevanagariUiText(wonders.headlineFact, currentLang)}
                   currentLang={currentLang}
                   tone="dark"
                   forceBullets
@@ -683,7 +683,7 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                         <span className="mt-0.5 w-5 h-5 rounded-md bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">
                           {formatNum(idx + 1)}
                         </span>
-                        <span>{toPlainBotanicalLanguage(fact, currentLang)}</span>
+                        <span>{cleanPureDevanagariUiText(fact, currentLang)}</span>
                       </li>
                     ))}
                   </ul>
@@ -707,7 +707,7 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                     {wonders.wildlifeStories.map((story, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-sm text-emerald-50/95 leading-snug">
                         <span className="mt-1.5 w-2 h-2 rounded-full bg-teal-300 shrink-0" />
-                        <span>{toPlainBotanicalLanguage(story, currentLang)}</span>
+                        <span>{cleanPureDevanagariUiText(story, currentLang)}</span>
                       </li>
                     ))}
                   </ul>
@@ -723,14 +723,14 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                     <Volume2 className="w-4 h-4 text-sky-300 shrink-0" />
                     <span>
                       {currentLang === 'mr'
-                        ? `संबंधित पक्षी व कीटक नोंद: ${toPlainBotanicalLanguage(wonders.birdSoundSpotlight.birdName, currentLang)}`
+                        ? `संबंधित पक्षी व कीटक नोंद: ${cleanPureDevanagariUiText(wonders.birdSoundSpotlight.birdName, currentLang)}`
                         : currentLang === 'hi'
-                        ? `संबंधित पक्षी व कीट नोंद: ${toPlainBotanicalLanguage(wonders.birdSoundSpotlight.birdName, currentLang)}`
+                        ? `संबंधित पक्षी व कीट नोंद: ${cleanPureDevanagariUiText(wonders.birdSoundSpotlight.birdName, currentLang)}`
                         : `Associated Fauna: ${wonders.birdSoundSpotlight.birdName}`}
                     </span>
                   </h4>
                   <ReadableBulletList
-                    text={toPlainBotanicalLanguage(wonders.birdSoundSpotlight.whyAttracted, currentLang)}
+                    text={cleanPureDevanagariUiText(wonders.birdSoundSpotlight.whyAttracted, currentLang)}
                     currentLang={currentLang}
                     tone="dark"
                     compact
@@ -741,7 +741,7 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                   {wonders.birdSoundSpotlight.callDescription && (
                     <div className="text-xs sm:text-sm text-sky-200/90 bg-black/25 rounded-xl px-3 py-2 border border-sky-300/20">
                       <ReadableBulletList
-                        text={toPlainBotanicalLanguage(wonders.birdSoundSpotlight.callDescription, currentLang)}
+                        text={cleanPureDevanagariUiText(wonders.birdSoundSpotlight.callDescription, currentLang)}
                         currentLang={currentLang}
                         tone="dark"
                         compact
@@ -769,7 +769,7 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
                     {wonders.villageWisdom.map((tip, idx) => (
                       <li key={idx} className="text-sm text-amber-50/95 leading-snug flex items-start gap-2">
                         <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0" />
-                        <span>{toPlainBotanicalLanguage(tip, currentLang)}</span>
+                        <span>{cleanPureDevanagariUiText(tip, currentLang)}</span>
                       </li>
                     ))}
                   </ul>
