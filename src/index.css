@@ -44,6 +44,7 @@
   --sal: var(--safe-left);
   --sar: var(--safe-right);
   --app-nav-height: 60px;
+  --species-audio-bar-height: 0px;
   --admob-banner-height: 0px; /* 0px when offline/failed/hidden; live AdMob height when visible */
   --banner-height: var(--admob-banner-height);
   --ad-height: var(--admob-banner-height);
@@ -56,7 +57,12 @@
   --app-safe-bottom: var(--safe-bottom);
   --app-safe-left: var(--safe-left);
   --app-safe-right: var(--safe-right);
-  --app-bottom-chrome-offset: calc(var(--app-nav-height) + var(--safe-bottom) + var(--admob-banner-height));
+  --app-bottom-chrome-offset: calc(var(--app-nav-height) + var(--species-audio-bar-height) + var(--safe-bottom) + var(--admob-banner-height));
+}
+
+/* Reserve exact slim audio control bar clearance when Species Detail is open */
+html[data-species-audio-bar="true"] {
+  --species-audio-bar-height: 44px;
 }
 
 /* Android status-bar floor prevents header crowding against clock, punch-hole, and 5G signal icons */
@@ -155,7 +161,7 @@ html[data-device-platform="android"] .app-top-navbar {
   overscroll-behavior-x: none;
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-  padding-bottom: calc(var(--app-nav-height) + var(--safe-bottom) + var(--admob-banner-height) + 12px);
+  padding-bottom: calc(var(--app-nav-height) + var(--species-audio-bar-height) + var(--safe-bottom) + var(--admob-banner-height) + 12px);
 }
 
 /* Unified Bottom Stack: sits flush above Android 3-button / gesture nav bar with 0px gap */
@@ -210,6 +216,53 @@ html[data-device-platform="android"] .app-top-navbar {
 
 html[data-banner-active="true"] .ad-slot {
   border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* Ultra-slim Species Detail audio control bar & interactive progress track */
+.slim-audio-bar {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.slim-audio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.14);
+  accent-color: #34D399;
+  outline: none;
+}
+
+.slim-audio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #34D399;
+  border: 1px solid #061810;
+  cursor: pointer;
+}
+
+.slim-audio-range:disabled::-webkit-slider-thumb {
+  width: 0;
+  height: 0;
+  border: none;
+}
+
+.slim-audio-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #34D399;
+  border: 1px solid #061810;
+  cursor: pointer;
+}
+
+.slim-audio-range::-moz-range-progress {
+  background: #34D399;
+  height: 3px;
 }
 
 /* Fullscreen lightboxes / overlays stay clear of status bar, display cutouts, and bottom nav */

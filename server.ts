@@ -5341,10 +5341,10 @@ function extractInlineAudioBase64(responseOrChunk: any): string | undefined {
 
 const ORIGINAL_MADHUCA_STYLE_PROMPT = (lang: string): string =>
   lang === 'mr'
-    ? 'Sweet, gentle, warmly melodic Indian female wildlife storyteller guiding a visitor along a sunlit Pench forest trail in 100% pure, fluent Marathi—soft affectionate toning, graceful rising-and-falling natural intonation, smooth unhurried cadence (neither slow nor rushed), crisp pleasant pronunciation, and gentle breathing pauses between thoughts'
+    ? 'Sweet, warm, natural Indian female wildlife narrator guiding a visitor along a Pench forest trail in 100% pure, fluent Marathi—speak at a calm, normal, unhurried human speaking pace (around 125–135 words per minute, never fast or rushed), with crystal-clear proper pronunciation of every word and syllable, soft natural intonation, and gentle human breaths between sentences'
     : lang === 'hi'
-    ? 'Sweet, gentle, warmly melodic Indian female wildlife storyteller guiding a visitor along a sunlit Pench forest trail in 100% pure, fluent Hindi—soft affectionate toning, graceful rising-and-falling natural intonation, smooth unhurried cadence (neither slow nor rushed), crisp pleasant pronunciation, and gentle breathing pauses between thoughts'
-    : 'Sweet, gentle, warmly melodic Indian female wildlife documentary narrator guiding a visitor along a sunlit Pench forest trail in clear, expressive English—soft affectionate toning, graceful natural intonation, smooth unhurried cadence (neither slow nor rushed), and gentle breathing pauses between thoughts';
+    ? 'Sweet, warm, natural Indian female wildlife narrator guiding a visitor along a Pench forest trail in 100% pure, fluent Hindi—speak at a calm, normal, unhurried human speaking pace (around 125–135 words per minute, never fast or rushed), with crystal-clear proper pronunciation of every word and syllable, soft natural intonation, and gentle human breaths between sentences'
+    : 'Sweet, warm, natural Indian female wildlife documentary narrator guiding a visitor along a Pench forest trail in clear English—speak at a calm, normal, unhurried human speaking pace (around 125–135 words per minute, never fast or rushed), with crystal-clear proper pronunciation of every botanical and common name, soft natural intonation, and gentle human breaths between sentences';
 
 app.post('/api/encyclopedia/speak', async (req, res) => {
   try {

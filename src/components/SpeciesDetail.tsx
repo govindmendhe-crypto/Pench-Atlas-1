@@ -65,6 +65,7 @@ import { SpeciesQrTagModal } from './SpeciesQrTagModal';
 import { OnlineEncyclopediaPanel } from './OnlineEncyclopediaPanel';
 import { SpeciesSafetyBanner } from './SpeciesSafetyBanner';
 import { ReportSpeciesImageModal } from './ReportSpeciesImageModal';
+import { SpeciesAudioControlBar } from './SpeciesAudioControlBar';
 import {
   SpeciesFieldSpotterStrip,
   SpeciesManagementAndReferencesSection
@@ -377,21 +378,24 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
     });
   }, [species.id, currentLang, detailedVoiceBriefing.fullScript, detailedVoiceBriefing.quickScript]);
 
-  // Stop voice cleanly only when leaving the species detail screen entirely
+  // Reserve exact slim audio control bar height while SpeciesDetail is open & stop voice on exit
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-species-audio-bar', 'true');
+    }
     return () => {
+      if (typeof document !== 'undefined') {
+        document.documentElement.removeAttribute('data-species-audio-bar');
+      }
       aiVoicePlayer.stop();
     };
   }, []);
 
   const isVoicePlaying = voiceSnap.activeSpeciesId === species.id && voiceSnap.status === 'playing';
+  const isVoicePaused = voiceSnap.activeSpeciesId === species.id && voiceSnap.status === 'paused';
   const isVoiceConnecting = voiceSnap.activeSpeciesId === species.id && voiceSnap.status === 'connecting';
 
-  const handleToggleTopVoice = () => {
-    if (isVoicePlaying || isVoiceConnecting) {
-      aiVoicePlayer.stop();
-      return;
-    }
+  const startSpeciesVoicePlayback = () => {
     aiVoicePlayer.unlockAudio();
     const snap = aiVoicePlayer.getSnapshot();
     const quickMode = snap.briefingMode === 'quick';
@@ -405,6 +409,18 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
     });
   };
 
+  const handleToggleTopVoice = () => {
+    if (isVoicePlaying || isVoiceConnecting) {
+      aiVoicePlayer.stop();
+      return;
+    }
+    if (isVoicePaused) {
+      aiVoicePlayer.resume();
+      return;
+    }
+    startSpeciesVoicePlayback();
+  };
+
   const handleChangeVoiceSpeed = (speed: AiSpeechSpeed) => {
     if (voiceSnap.speechRateMultiplier === speed) return;
     const wasPlayingThis = isVoicePlaying || isVoiceConnecting;
@@ -412,16 +428,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
     aiVoicePlayer.setSpeechRateMultiplier(speed);
     // For native Android/Web TTS engines, restart smoothly so the new rate applies immediately
     if (wasPlayingThis && (prevEngine === 'offline_speech' || prevEngine === null)) {
-      const snap = aiVoicePlayer.getSnapshot();
-      const quickMode = snap.briefingMode === 'quick';
-      void aiVoicePlayer.speak({
-        speciesId: species.id,
-        text: quickMode ? detailedVoiceBriefing.quickScript : detailedVoiceBriefing.fullScript,
-        lang: currentLang,
-        voiceName: snap.voicePersona,
-        isAutoStart: false,
-        isQuickMode: quickMode
-      });
+      startSpeciesVoicePlayback();
     }
   };
 
@@ -4220,86 +4227,106 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
         />
       )}
 
-      {/* Restored 4-Action Bottom Navigation Bar (Back + Audio + Compare + Share, docked above 60px Banner Ad Slot) */}
+      {/* Slim Audio Control Bar + 4-Action Bottom Species Navigation Bar (docked above AdMob Banner Slot) */}
       {(() => {
         const actionBarEl = (
-          <nav
-            aria-label={currentLang === 'mr' ? 'प्रजाती कृती पट्टी' : currentLang === 'hi' ? 'प्रजाति एक्शन बार' : 'Species actions'}
-            className="app-bottom-nav print:hidden bg-[#061810]/96 border-t border-white/12 py-1 shadow-[0_-4px_14px_rgba(0,0,0,0.36)]"
-          >
-            <div className="w-full max-w-4xl mx-auto grid grid-cols-4 gap-1.5">
-              {/* 1. Back Button (Restored) */}
-              <button
-                type="button"
-                onClick={() => {
-                  aiVoicePlayer.stop();
-                  onBack();
-                }}
-                className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-white/15 text-[var(--text-primary)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0"
-                aria-label={currentLang === 'mr' ? 'मागे जा' : currentLang === 'hi' ? 'वापस जाएँ' : 'Back'}
-              >
-                <ArrowLeft className="w-[18px] h-[18px] text-emerald-300 shrink-0" />
-                <span className="truncate max-w-full">
-                  {currentLang === 'mr' ? 'मागे' : currentLang === 'hi' ? 'वापस' : 'Back'}
-                </span>
-              </button>
+          <div className="w-full max-w-full flex flex-col print:hidden">
+            <SpeciesAudioControlBar
+              speciesId={species.id}
+              currentLang={currentLang}
+              voiceSnap={voiceSnap}
+              onPlayStart={startSpeciesVoicePlayback}
+              onPause={() => aiVoicePlayer.pause()}
+              onResume={() => aiVoicePlayer.resume()}
+              onStop={() => aiVoicePlayer.stop()}
+              onSeekBy={(delta) => aiVoicePlayer.seekBy(delta)}
+              onSeekTo={(sec) => aiVoicePlayer.seekTo(sec)}
+              onChangeSpeed={handleChangeVoiceSpeed}
+            />
+            <nav
+              aria-label={currentLang === 'mr' ? 'प्रजाती कृती पट्टी' : currentLang === 'hi' ? 'प्रजाति एक्शन बार' : 'Species actions'}
+              className="app-bottom-nav print:hidden bg-[#061810]/96 border-t border-white/12 py-1 shadow-[0_-4px_14px_rgba(0,0,0,0.36)]"
+            >
+              <div className="w-full max-w-4xl mx-auto grid grid-cols-4 gap-1.5">
+                {/* 1. Back Button (Restored) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    aiVoicePlayer.stop();
+                    onBack();
+                  }}
+                  className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-white/15 text-[var(--text-primary)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0"
+                  aria-label={currentLang === 'mr' ? 'मागे जा' : currentLang === 'hi' ? 'वापस जाएँ' : 'Back'}
+                >
+                  <ArrowLeft className="w-[18px] h-[18px] text-emerald-300 shrink-0" />
+                  <span className="truncate max-w-full">
+                    {currentLang === 'mr' ? 'मागे' : currentLang === 'hi' ? 'वापस' : 'Back'}
+                  </span>
+                </button>
 
-              {/* 2. Audio (Play / Stop) */}
-              <button
-                type="button"
-                onClick={handleToggleTopVoice}
-                className={`min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-extrabold text-[11px] sm:text-sm shadow-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0 ${
-                  isVoicePlaying || isVoiceConnecting
-                    ? 'bg-[var(--brand-accent)] text-[#1A1202]'
-                    : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[#041B0F]'
-                }`}
-                aria-label={
-                  isVoicePlaying || isVoiceConnecting
-                    ? currentLang === 'mr' ? 'आवाज थांबवा' : 'Stop voice'
-                    : currentLang === 'mr' ? 'माहिती ऐका' : 'Listen'
-                }
-              >
-                {isVoiceConnecting ? (
-                  <Loader2 className="w-[18px] h-[18px] animate-spin shrink-0" />
-                ) : isVoicePlaying ? (
-                  <Square className="w-4 h-4 fill-current shrink-0" />
-                ) : (
-                  <Volume2 className="w-[18px] h-[18px] shrink-0" />
-                )}
-                <span className="truncate max-w-full">
-                  {isVoicePlaying || isVoiceConnecting
-                    ? currentLang === 'mr' ? 'थांबवा' : currentLang === 'hi' ? 'रोकें' : 'Stop'
-                    : currentLang === 'mr' ? 'ऐका' : currentLang === 'hi' ? 'सुनें' : 'Listen'}
-                </span>
-              </button>
+                {/* 2. Audio (Play / Resume / Stop) */}
+                <button
+                  type="button"
+                  onClick={handleToggleTopVoice}
+                  className={`min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-extrabold text-[11px] sm:text-sm shadow-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0 ${
+                    isVoicePlaying || isVoiceConnecting
+                      ? 'bg-[var(--brand-accent)] text-[#1A1202]'
+                      : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[#041B0F]'
+                  }`}
+                  aria-label={
+                    isVoicePlaying || isVoiceConnecting
+                      ? currentLang === 'mr' ? 'आवाज थांबवा' : 'Stop voice'
+                      : isVoicePaused
+                      ? currentLang === 'mr' ? 'पुन्हा सुरू करा' : 'Resume voice'
+                      : currentLang === 'mr' ? 'माहिती ऐका' : 'Listen'
+                  }
+                >
+                  {isVoiceConnecting ? (
+                    <Loader2 className="w-[18px] h-[18px] animate-spin shrink-0" />
+                  ) : isVoicePlaying ? (
+                    <Square className="w-4 h-4 fill-current shrink-0" />
+                  ) : isVoicePaused ? (
+                    <Play className="w-4 h-4 fill-current shrink-0" />
+                  ) : (
+                    <Volume2 className="w-[18px] h-[18px] shrink-0" />
+                  )}
+                  <span className="truncate max-w-full">
+                    {isVoicePlaying || isVoiceConnecting
+                      ? currentLang === 'mr' ? 'थांबवा' : currentLang === 'hi' ? 'रोकें' : 'Stop'
+                      : isVoicePaused
+                      ? currentLang === 'mr' ? 'सुरू' : currentLang === 'hi' ? 'चलाएँ' : 'Resume'
+                      : currentLang === 'mr' ? 'ऐका' : currentLang === 'hi' ? 'सुनें' : 'Listen'}
+                  </span>
+                </button>
 
-              {/* 3. Compare */}
-              <button
-                type="button"
-                onClick={() => onCompareWith(species)}
-                className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-[var(--brand-primary-soft)] text-[var(--text-primary)] hover:text-[var(--brand-primary)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0"
-                aria-label={t('compareWith', currentLang)}
-              >
-                <GitCompare className="w-[18px] h-[18px] text-[var(--brand-primary)] shrink-0" />
-                <span className="truncate max-w-full">
-                  {currentLang === 'mr' ? 'तुलना' : currentLang === 'hi' ? 'तुलना' : 'Compare'}
-                </span>
-              </button>
+                {/* 3. Compare */}
+                <button
+                  type="button"
+                  onClick={() => onCompareWith(species)}
+                  className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-[var(--brand-primary-soft)] text-[var(--text-primary)] hover:text-[var(--brand-primary)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] min-w-0"
+                  aria-label={t('compareWith', currentLang)}
+                >
+                  <GitCompare className="w-[18px] h-[18px] text-[var(--brand-primary)] shrink-0" />
+                  <span className="truncate max-w-full">
+                    {currentLang === 'mr' ? 'तुलना' : currentLang === 'hi' ? 'तुलना' : 'Compare'}
+                  </span>
+                </button>
 
-              {/* 4. Share */}
-              <button
-                type="button"
-                onClick={handleShareSpecies}
-                className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-[var(--brand-accent-soft)] text-[var(--text-primary)] hover:text-[var(--brand-accent)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)] min-w-0"
-                aria-label={currentLang === 'mr' ? 'शेअर करा' : currentLang === 'hi' ? 'शेयर करें' : 'Share'}
-              >
-                <Share2 className="w-[18px] h-[18px] text-[var(--brand-accent)] shrink-0" />
-                <span className="truncate max-w-full">
-                  {currentLang === 'mr' ? 'शेअर' : currentLang === 'hi' ? 'शेयर' : 'Share'}
-                </span>
-              </button>
-            </div>
-          </nav>
+                {/* 4. Share */}
+                <button
+                  type="button"
+                  onClick={handleShareSpecies}
+                  className="min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-[var(--bg-surface-muted)] hover:bg-[var(--brand-accent-soft)] text-[var(--text-primary)] hover:text-[var(--brand-accent)] border border-[var(--border-subtle)] font-bold text-[11px] sm:text-sm active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)] min-w-0"
+                  aria-label={currentLang === 'mr' ? 'शेअर करा' : currentLang === 'hi' ? 'शेयर करें' : 'Share'}
+                >
+                  <Share2 className="w-[18px] h-[18px] text-[var(--brand-accent)] shrink-0" />
+                  <span className="truncate max-w-full">
+                    {currentLang === 'mr' ? 'शेअर' : currentLang === 'hi' ? 'शेयर' : 'Share'}
+                  </span>
+                </button>
+              </div>
+            </nav>
+          </div>
         );
         const slot =
           typeof document !== 'undefined'

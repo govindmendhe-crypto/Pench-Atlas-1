@@ -61,7 +61,7 @@ import {
 import { forestSoundscape } from './forestSoundscape';
 
 export type AiVoicePersona = 'Kore' | 'Puck' | 'Charon';
-export type AiVoiceStatus = 'idle' | 'connecting' | 'playing' | 'awaiting_gesture';
+export type AiVoiceStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'awaiting_gesture';
 export type AiVoiceEngine = 'ai_stream' | 'offline_ai_vault' | 'offline_speech' | null;
 export type AiSpeechSpeed = 0.85 | 1 | 1.15;
 export type AiBriefingMode = 'full' | 'quick';
@@ -90,6 +90,9 @@ export interface AiVoiceSnapshot {
   quotaLimited: boolean;
   errorMessage: string | null;
   ttsQualityBlock: TtsQualityBlockInfo | null;
+  currentTimeSec: number;
+  durationSec: number;
+  canSeek: boolean;
 }
 
 export interface AudioDiagnosticReport {
@@ -148,6 +151,8 @@ const SPEECH_SPEED_KEY = 'pench_voice_speed_mult_v1';
 const BRIEFING_MODE_KEY = 'pench_voice_briefing_mode_v1';
 const PCM_SAMPLE_RATE = AI_VOICE_PCM_SAMPLE_RATE;
 const FAVOURITE_VOICE: AiVoicePersona = 'Kore';
+// Calibrated natural human documentary speed (~0.92x on recorded/streamed Kore audio at 1x)
+const NATURAL_AUDIO_BASE_RATE = 0.92;
 // Keep FileReader data: URLs safely below Chromium/Android WebView's 2MB kMaxURLChars limit
 const MAX_SAFE_DATA_URL_BINARY_BYTES = 1_250_000;
 const AUDIO_MISS_TTL_MS = 5 * 60 * 1000;
@@ -264,15 +269,47 @@ class UniversalAudioPlayerService {
   private htmlAudioUnlocking = false;
   private htmlAudioPrimeToken = 0;
   private isHtmlAudioPlaying = false;
+  private isHtmlAudioPaused = false;
   private activeObjectUrl: string | null = null;
   private abortController: AbortController | null = null;
   private offlinePauseTimer: ReturnType<typeof setTimeout> | null = null;
   private speechKeepAliveTimer: ReturnType<typeof setInterval> | null = null;
   private ttsWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+  private progressTimer: ReturnType<typeof setInterval> | null = null;
   private nativeVoicesCache: NativeTtsVoice[] | null = null;
   private playbackToken = 0;
   private nextStartTime = 0;
   private streamFinished = false;
+  private activePcmPlayback: {
+    kind: 'pcm' | 'decoded';
+    pcm?: Uint8Array;
+    decoded?: AudioBuffer;
+    sampleRate: number;
+    speciesId: string | null;
+    snippetId: string | null;
+    engine: 'ai_stream' | 'offline_ai_vault';
+    isSavedOffline: boolean;
+    durationSec: number;
+    startOffsetSec: number;
+    ctxStartTime: number;
+    playbackRate: number;
+    isStreaming?: boolean;
+  } | null = null;
+  private activeTtsSession: {
+    mode: 'native' | 'web';
+    speciesId: string | null;
+    snippetId: string | null;
+    lang: Language;
+    isBotanicalName: boolean;
+    chunks: MelodicPhrase[];
+    chunkStartSecs: number[];
+    totalDurationSec: number;
+    currentChunkIdx: number;
+    chunkStartedAtMs: number;
+    pausedAtSec: number;
+    nativeLocale?: string;
+    nativeVoiceIndex?: number;
+  } | null = null;
   private pcmMemoryCache = new Map<string, Uint8Array>();
   private bundledAudioMissCache = new Map<string, number>();
   private onlineMp3MissCache = new Map<string, number>();
@@ -330,7 +367,10 @@ class UniversalAudioPlayerService {
     isCurrentSavedOffline: false,
     quotaLimited: false,
     errorMessage: null,
-    ttsQualityBlock: null
+    ttsQualityBlock: null,
+    currentTimeSec: 0,
+    durationSec: 0,
+    canSeek: false
   };
 
   constructor() {
@@ -612,20 +652,129 @@ class UniversalAudioPlayerService {
     }
   }
 
+  private getEffectiveAudioPlaybackRate(mult?: AiSpeechSpeed): number {
+    const m = mult ?? this.state.speechRateMultiplier ?? 1;
+    return Number(Math.max(0.72, Math.min(1.25, m * NATURAL_AUDIO_BASE_RATE)).toFixed(2));
+  }
+
+  private applyPreservesPitch(audio: HTMLAudioElement): void {
+    try {
+      const a = audio as HTMLAudioElement & {
+        preservesPitch?: boolean;
+        webkitPreservesPitch?: boolean;
+        mozPreservesPitch?: boolean;
+      };
+      if ('preservesPitch' in a) a.preservesPitch = true;
+      if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
+      if ('mozPreservesPitch' in a) a.mozPreservesPitch = true;
+    } catch {}
+  }
+
+  private estimateTtsTimings(chunks: MelodicPhrase[], speedMult: number): {
+    chunkStartSecs: number[];
+    totalDurationSec: number;
+  } {
+    const charsPerSec = Math.max(8, 12.2 * Math.max(0.75, speedMult));
+    const chunkStartSecs: number[] = [];
+    let acc = 0;
+    for (const c of chunks) {
+      chunkStartSecs.push(acc);
+      const estChunk = Math.max(1.6, (c.text?.length || 20) / charsPerSec + (c.pauseAfterMs || 0) / 1000);
+      acc += estChunk;
+    }
+    return { chunkStartSecs, totalDurationSec: Math.max(1, acc) };
+  }
+
+  private stopProgressTracker(): void {
+    if (this.progressTimer) {
+      clearInterval(this.progressTimer);
+      this.progressTimer = null;
+    }
+  }
+
+  private startProgressTracker(): void {
+    this.stopProgressTracker();
+    if (typeof window === 'undefined') return;
+    this.progressTimer = setInterval(() => {
+      if (this.state.status !== 'playing') {
+        this.stopProgressTracker();
+        return;
+      }
+
+      // 1. HTMLAudioElement progress
+      const sharedAudio = this.getSharedAudioElement();
+      if (this.isHtmlAudioPlaying && sharedAudio && !sharedAudio.paused) {
+        const cur = Number.isFinite(sharedAudio.currentTime) ? sharedAudio.currentTime : 0;
+        const dur =
+          Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0
+            ? sharedAudio.duration
+            : this.state.durationSec;
+        if (Math.abs(cur - this.state.currentTimeSec) >= 0.15 || Math.abs(dur - this.state.durationSec) >= 0.25) {
+          this.setState({ currentTimeSec: cur, durationSec: dur, canSeek: dur > 0 });
+        }
+        return;
+      }
+
+      // 2. WebAudio PCM / Decoded AudioBuffer progress
+      if (this.activePcmPlayback && this.audioCtx) {
+        const p = this.activePcmPlayback;
+        const elapsed = Math.max(
+          0,
+          p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate
+        );
+        const clamped = p.durationSec > 0 ? Math.min(p.durationSec, elapsed) : elapsed;
+        if (Math.abs(clamped - this.state.currentTimeSec) >= 0.15 || Math.abs(p.durationSec - this.state.durationSec) >= 0.25) {
+          this.setState({ currentTimeSec: clamped, durationSec: p.durationSec, canSeek: p.durationSec > 0 });
+        }
+        return;
+      }
+
+      // 3. Tier 3 Native Android TTS / Web SpeechSynthesis estimated progress
+      if (this.activeTtsSession) {
+        const s = this.activeTtsSession;
+        const chunkBase = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
+        const nextBase = s.chunkStartSecs[s.currentChunkIdx + 1] ?? s.totalDurationSec;
+        const elapsedInChunk = Math.max(0, (Date.now() - s.chunkStartedAtMs) / 1000);
+        const cur = Math.min(Math.max(chunkBase, nextBase - 0.15), chunkBase + elapsedInChunk);
+        if (Math.abs(cur - this.state.currentTimeSec) >= 0.2) {
+          this.setState({
+            currentTimeSec: cur,
+            durationSec: s.totalDurationSec,
+            canSeek: s.chunks.length > 0
+          });
+        }
+      }
+    }, 250);
+  }
+
   public setSpeechRateMultiplier(mult: AiSpeechSpeed) {
     const safe: AiSpeechSpeed = mult === 0.85 || mult === 1.15 ? mult : 1;
     try {
       localStorage.setItem(SPEECH_SPEED_KEY, String(safe));
     } catch {}
+    const effectiveAudioRate = this.getEffectiveAudioPlaybackRate(safe);
     const audio = this.getSharedAudioElement();
-    if (audio && this.isHtmlAudioPlaying) {
+    if (audio && (this.isHtmlAudioPlaying || this.isHtmlAudioPaused)) {
       try {
-        audio.playbackRate = safe;
+        this.applyPreservesPitch(audio);
+        audio.playbackRate = effectiveAudioRate;
       } catch {}
+    }
+    if (this.activePcmPlayback && this.audioCtx) {
+      const p = this.activePcmPlayback;
+      if (this.state.status === 'playing') {
+        const nowOffset = Math.min(
+          p.durationSec,
+          p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate
+        );
+        p.startOffsetSec = nowOffset;
+        p.ctxStartTime = this.audioCtx.currentTime;
+      }
+      p.playbackRate = effectiveAudioRate;
     }
     this.activeSources.forEach((src) => {
       try {
-        src.playbackRate.value = safe;
+        src.playbackRate.value = effectiveAudioRate;
       } catch {}
     });
     this.setState({ speechRateMultiplier: safe });
@@ -643,8 +792,357 @@ class UniversalAudioPlayerService {
     return (
       this.state.activeSpeciesId === speciesId &&
       this.activeLang === lang &&
-      (this.state.status === 'playing' || this.state.status === 'connecting')
+      (this.state.status === 'playing' ||
+        this.state.status === 'paused' ||
+        this.state.status === 'connecting')
     );
+  }
+
+  /**
+   * Pauses active narration seamlessly across HTMLAudio, WebAudio PCM/Buffer,
+   * Capacitor Native Android TTS, and Web SpeechSynthesis without losing position.
+   */
+  public pause(): void {
+    if (this.state.status !== 'playing') return;
+    this.stopProgressTracker();
+
+    // 1. HTMLAudioElement
+    const sharedAudio = this.getSharedAudioElement();
+    if (this.isHtmlAudioPlaying && sharedAudio) {
+      this.isHtmlAudioPaused = true;
+      try {
+        sharedAudio.pause();
+      } catch {}
+      const cur = Number.isFinite(sharedAudio.currentTime) ? sharedAudio.currentTime : this.state.currentTimeSec;
+      const dur =
+        Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0
+          ? sharedAudio.duration
+          : this.state.durationSec;
+      this.setState({ status: 'paused', currentTimeSec: cur, durationSec: dur, canSeek: dur > 0 });
+      return;
+    }
+
+    // 2. WebAudio PCM / Decoded AudioBuffer
+    if (this.activePcmPlayback) {
+      const p = this.activePcmPlayback;
+      const cur =
+        this.audioCtx
+          ? Math.min(
+              p.durationSec || 9999,
+              Math.max(0, p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate)
+            )
+          : this.state.currentTimeSec;
+      p.startOffsetSec = cur;
+      this.playbackToken += 1;
+      if (this.abortController) {
+        try {
+          this.abortController.abort();
+        } catch {}
+        this.abortController = null;
+      }
+      this.activeSources.forEach((src) => {
+        try {
+          src.onended = null;
+          src.stop();
+          src.disconnect();
+        } catch {}
+      });
+      this.activeSources.clear();
+      this.setState({ status: 'paused', currentTimeSec: cur, durationSec: p.durationSec, canSeek: p.durationSec > 0 });
+      return;
+    }
+
+    // 3. Tier 3 TTS Session (Native Android or Web SpeechSynthesis)
+    if (this.activeTtsSession) {
+      const s = this.activeTtsSession;
+      const chunkBase = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
+      const nextBase = s.chunkStartSecs[s.currentChunkIdx + 1] ?? s.totalDurationSec;
+      const elapsedInChunk = Math.max(0, (Date.now() - s.chunkStartedAtMs) / 1000);
+      const cur = Math.min(Math.max(chunkBase, nextBase - 0.1), chunkBase + elapsedInChunk);
+      s.pausedAtSec = cur;
+
+      this.playbackToken += 1;
+      if (this.offlinePauseTimer) {
+        clearTimeout(this.offlinePauseTimer);
+        this.offlinePauseTimer = null;
+      }
+      if (this.speechKeepAliveTimer) {
+        clearInterval(this.speechKeepAliveTimer);
+        this.speechKeepAliveTimer = null;
+      }
+      if (this.ttsWatchdogTimer) {
+        clearTimeout(this.ttsWatchdogTimer);
+        this.ttsWatchdogTimer = null;
+      }
+      if (this.activeUtterance) {
+        try {
+          this.activeUtterance.onstart = null;
+          this.activeUtterance.onend = null;
+          this.activeUtterance.onerror = null;
+        } catch {}
+        this.activeUtterance = null;
+      }
+      const nativeTts = getSafeNativeTtsPlugin();
+      if (nativeTts && this.isNativeTtsSpeaking) {
+        this.isNativeTtsSpeaking = false;
+        try {
+          const stopTask = nativeTts
+            .stop()
+            .catch(() => {})
+            .finally(() => {
+              if (this.nativeStopPromise === stopTask) this.nativeStopPromise = null;
+            });
+          this.nativeStopPromise = stopTask;
+        } catch {}
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          this.lastWebSpeechCancelAt = Date.now();
+        } catch {}
+      }
+      this.setState({
+        status: 'paused',
+        currentTimeSec: cur,
+        durationSec: s.totalDurationSec,
+        canSeek: s.chunks.length > 0
+      });
+    }
+  }
+
+  /**
+   * Resumes paused narration right where it left off across all 3 playback engines.
+   */
+  public resume(): void {
+    if (this.state.status !== 'paused') return;
+    const ctx = this.unlockAudio();
+
+    // 1. HTMLAudioElement
+    const sharedAudio = this.getSharedAudioElement();
+    if (this.isHtmlAudioPaused && sharedAudio && sharedAudio.src) {
+      this.isHtmlAudioPaused = false;
+      this.isHtmlAudioPlaying = true;
+      try {
+        this.applyPreservesPitch(sharedAudio);
+        sharedAudio.playbackRate = this.getEffectiveAudioPlaybackRate();
+        const playRes = sharedAudio.play();
+        if (playRes && typeof playRes.catch === 'function') {
+          playRes.catch(() => {
+            this.isHtmlAudioPlaying = false;
+            this.isHtmlAudioPaused = false;
+            this.setState({ status: 'idle', activeSpeciesId: null, activeSnippetId: null, engine: null });
+          });
+        }
+        this.setState({ status: 'playing' });
+        this.startProgressTracker();
+      } catch {}
+      return;
+    }
+
+    // 2. WebAudio PCM / Decoded AudioBuffer
+    if (this.activePcmPlayback && ctx) {
+      const p = this.activePcmPlayback;
+      const token = ++this.playbackToken;
+      if (p.kind === 'decoded' && p.decoded) {
+        this.startDecodedBuffer(
+          p.decoded,
+          p.speciesId,
+          p.snippetId,
+          ctx,
+          token,
+          p.engine,
+          p.isSavedOffline,
+          p.startOffsetSec
+        );
+      } else if (p.pcm && p.pcm.byteLength >= 200) {
+        void this.playPcmViaAudioContext({
+          pcm: p.pcm,
+          sampleRate: p.sampleRate,
+          speciesId: p.speciesId,
+          snippetId: p.snippetId,
+          ctx,
+          token,
+          engine: p.engine,
+          isSavedOffline: p.isSavedOffline,
+          startOffsetSec: p.startOffsetSec
+        });
+      }
+      return;
+    }
+
+    // 3. Tier 3 TTS Session
+    if (this.activeTtsSession) {
+      const token = ++this.playbackToken;
+      void this.startTtsSessionFromIndex(this.activeTtsSession, this.activeTtsSession.currentChunkIdx, token);
+    }
+  }
+
+  public togglePause(): void {
+    if (this.state.status === 'playing') {
+      this.pause();
+    } else if (this.state.status === 'paused') {
+      this.resume();
+    }
+  }
+
+  /**
+   * Jumps to an exact timestamp (in seconds) across HTMLAudio, WebAudio PCM/Buffer, or chunked TTS.
+   */
+  public seekTo(targetSec: number): void {
+    if (this.state.status !== 'playing' && this.state.status !== 'paused') return;
+    const dur = this.state.durationSec || 0;
+    const clamped = Math.max(0, dur > 0 ? Math.min(Math.max(0, dur - 0.15), targetSec) : Math.max(0, targetSec));
+    const wasPlaying = this.state.status === 'playing';
+
+    // 1. HTMLAudioElement
+    const sharedAudio = this.getSharedAudioElement();
+    if ((this.isHtmlAudioPlaying || this.isHtmlAudioPaused) && sharedAudio && sharedAudio.src) {
+      try {
+        const audioDur = Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0 ? sharedAudio.duration : dur;
+        const safeT = Math.max(0, audioDur > 0 ? Math.min(Math.max(0, audioDur - 0.15), targetSec) : Math.max(0, targetSec));
+        sharedAudio.currentTime = safeT;
+        this.setState({ currentTimeSec: safeT, durationSec: audioDur, canSeek: audioDur > 0 });
+      } catch {}
+      return;
+    }
+
+    // 2. WebAudio PCM / Decoded AudioBuffer
+    if (this.activePcmPlayback) {
+      const p = this.activePcmPlayback;
+      const safeT = Math.max(0, p.durationSec > 0 ? Math.min(Math.max(0, p.durationSec - 0.15), targetSec) : Math.max(0, targetSec));
+      p.startOffsetSec = safeT;
+      if (!wasPlaying) {
+        this.setState({ currentTimeSec: safeT });
+        return;
+      }
+      const ctx = this.unlockAudio();
+      if (!ctx) return;
+      const token = ++this.playbackToken;
+      this.activeSources.forEach((src) => {
+        try {
+          src.onended = null;
+          src.stop();
+          src.disconnect();
+        } catch {}
+      });
+      this.activeSources.clear();
+      if (p.kind === 'decoded' && p.decoded) {
+        this.startDecodedBuffer(p.decoded, p.speciesId, p.snippetId, ctx, token, p.engine, p.isSavedOffline, safeT);
+      } else if (p.pcm && p.pcm.byteLength >= 200) {
+        void this.playPcmViaAudioContext({
+          pcm: p.pcm,
+          sampleRate: p.sampleRate,
+          speciesId: p.speciesId,
+          snippetId: p.snippetId,
+          ctx,
+          token,
+          engine: p.engine,
+          isSavedOffline: p.isSavedOffline,
+          startOffsetSec: safeT
+        });
+      }
+      return;
+    }
+
+    // 3. Tier 3 TTS Session
+    if (this.activeTtsSession) {
+      const s = this.activeTtsSession;
+      let targetIdx = 0;
+      for (let i = 0; i < s.chunkStartSecs.length; i++) {
+        if (s.chunkStartSecs[i] <= clamped) {
+          targetIdx = i;
+        } else {
+          break;
+        }
+      }
+      this.seekTtsToChunk(targetIdx, wasPlaying);
+    }
+  }
+
+  /**
+   * Relative seek helper for -10s / +10s transport controls.
+   */
+  public seekBy(deltaSec: number): void {
+    if (this.state.status !== 'playing' && this.state.status !== 'paused') return;
+    if (this.activeTtsSession) {
+      const s = this.activeTtsSession;
+      const wasPlaying = this.state.status === 'playing';
+      const curSec = this.state.currentTimeSec;
+      const targetSec = Math.max(0, Math.min(s.totalDurationSec, curSec + deltaSec));
+      let targetIdx = 0;
+      for (let i = 0; i < s.chunkStartSecs.length; i++) {
+        if (s.chunkStartSecs[i] <= targetSec) targetIdx = i;
+        else break;
+      }
+      if (deltaSec < 0 && targetIdx === s.currentChunkIdx && s.currentChunkIdx > 0) {
+        targetIdx = s.currentChunkIdx - 1;
+      } else if (deltaSec > 0 && targetIdx === s.currentChunkIdx && s.currentChunkIdx < s.chunks.length - 1) {
+        targetIdx = s.currentChunkIdx + 1;
+      }
+      this.seekTtsToChunk(targetIdx, wasPlaying);
+      return;
+    }
+    this.seekTo(this.state.currentTimeSec + deltaSec);
+  }
+
+  private seekTtsToChunk(targetIdx: number, resumePlaying: boolean): void {
+    if (!this.activeTtsSession) return;
+    const s = this.activeTtsSession;
+    const safeIdx = Math.max(0, Math.min(s.chunks.length - 1, targetIdx));
+    s.currentChunkIdx = safeIdx;
+    s.pausedAtSec = s.chunkStartSecs[safeIdx] ?? 0;
+
+    if (!resumePlaying) {
+      this.setState({
+        currentTimeSec: s.pausedAtSec,
+        activeParagraphIndex: s.chunks[safeIdx]?.paragraphIndex ?? 0
+      });
+      return;
+    }
+
+    // Cancel current utterance cleanly and restart from target chunk
+    const token = ++this.playbackToken;
+    if (this.offlinePauseTimer) {
+      clearTimeout(this.offlinePauseTimer);
+      this.offlinePauseTimer = null;
+    }
+    if (this.speechKeepAliveTimer) {
+      clearInterval(this.speechKeepAliveTimer);
+      this.speechKeepAliveTimer = null;
+    }
+    if (this.ttsWatchdogTimer) {
+      clearTimeout(this.ttsWatchdogTimer);
+      this.ttsWatchdogTimer = null;
+    }
+    if (this.activeUtterance) {
+      try {
+        this.activeUtterance.onstart = null;
+        this.activeUtterance.onend = null;
+        this.activeUtterance.onerror = null;
+      } catch {}
+      this.activeUtterance = null;
+    }
+    const nativeTts = getSafeNativeTtsPlugin();
+    if (nativeTts && this.isNativeTtsSpeaking) {
+      this.isNativeTtsSpeaking = false;
+      try {
+        const stopTask = nativeTts
+          .stop()
+          .catch(() => {})
+          .finally(() => {
+            if (this.nativeStopPromise === stopTask) this.nativeStopPromise = null;
+          });
+        this.nativeStopPromise = stopTask;
+      } catch {}
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        this.lastWebSpeechCancelAt = Date.now();
+      } catch {}
+    }
+
+    void this.startTtsSessionFromIndex(s, safeIdx, token);
   }
 
   public subscribe(listener: Listener): () => void {
@@ -807,9 +1305,13 @@ class UniversalAudioPlayerService {
 
   public stop() {
     this.playbackToken += 1;
+    this.stopProgressTracker();
     this.pendingReplayArgs = null;
     this.activeLang = null;
     this.speechQueue = [];
+    this.activePcmPlayback = null;
+    this.activeTtsSession = null;
+    this.isHtmlAudioPaused = false;
 
     if (this.activeUtterance) {
       try {
@@ -860,6 +1362,7 @@ class UniversalAudioPlayerService {
         sharedAudio.onended = null;
         sharedAudio.onerror = null;
         sharedAudio.onpause = null;
+        sharedAudio.onloadedmetadata = null;
         sharedAudio.pause();
         sharedAudio.currentTime = 0;
       } catch {}
@@ -906,7 +1409,10 @@ class UniversalAudioPlayerService {
       activeSnippetId: null,
       activeParagraphIndex: -1,
       engine: null,
-      errorMessage: null
+      errorMessage: null,
+      currentTimeSec: 0,
+      durationSec: 0,
+      canSeek: false
     });
   }
 
@@ -1070,7 +1576,7 @@ class UniversalAudioPlayerService {
       this.activeObjectUrl = objectUrlToRevoke;
     }
 
-    const rateMult = this.state.speechRateMultiplier || 1;
+    const effectiveRate = this.getEffectiveAudioPlaybackRate();
 
     return new Promise<boolean>((resolve) => {
       let settled = false;
@@ -1084,10 +1590,12 @@ class UniversalAudioPlayerService {
       const startTimeout = setTimeout(() => {
         if (!settled) {
           this.isHtmlAudioPlaying = false;
+          this.isHtmlAudioPaused = false;
           try {
             audio.onended = null;
             audio.onerror = null;
             audio.onpause = null;
+            audio.onloadedmetadata = null;
             audio.pause();
           } catch {}
           if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
@@ -1099,9 +1607,12 @@ class UniversalAudioPlayerService {
 
       const resetIdle = () => {
         this.isHtmlAudioPlaying = false;
+        this.isHtmlAudioPaused = false;
+        this.stopProgressTracker();
         audio.onended = null;
         audio.onerror = null;
         audio.onpause = null;
+        audio.onloadedmetadata = null;
         if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
           this.revokeActiveObjectUrl();
         }
@@ -1111,7 +1622,10 @@ class UniversalAudioPlayerService {
             activeSpeciesId: null,
             activeSnippetId: null,
             activeParagraphIndex: -1,
-            engine: null
+            engine: null,
+            currentTimeSec: 0,
+            durationSec: 0,
+            canSeek: false
           });
         }
       };
@@ -1120,12 +1634,20 @@ class UniversalAudioPlayerService {
         audio.onended = null;
         audio.onerror = null;
         audio.onpause = null;
+        audio.onloadedmetadata = null;
         audio.pause();
         audio.muted = false;
         audio.volume = 1.0;
         audio.src = src;
-        audio.playbackRate = rateMult;
+        this.applyPreservesPitch(audio);
+        audio.playbackRate = effectiveRate;
         audio.load();
+
+        audio.onloadedmetadata = () => {
+          if (token === this.playbackToken && Number.isFinite(audio.duration) && audio.duration > 0) {
+            this.setState({ durationSec: audio.duration, canSeek: true });
+          }
+        };
 
         audio.onended = () => {
           finishStart(true);
@@ -1134,9 +1656,11 @@ class UniversalAudioPlayerService {
 
         audio.onerror = () => {
           this.isHtmlAudioPlaying = false;
+          this.isHtmlAudioPaused = false;
           audio.onended = null;
           audio.onerror = null;
           audio.onpause = null;
+          audio.onloadedmetadata = null;
           if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
             this.revokeActiveObjectUrl();
           }
@@ -1148,13 +1672,17 @@ class UniversalAudioPlayerService {
         };
 
         audio.onpause = () => {
-          // Cleanly reset UI if system audio focus / media control paused playback externally
+          // Do not reset to idle when intentionally paused by user media controls
+          if (this.isHtmlAudioPaused) return;
           if (settled && token === this.playbackToken && audio.ended) {
             resetIdle();
           }
         };
 
         this.isHtmlAudioPlaying = true;
+        this.isHtmlAudioPaused = false;
+        this.activePcmPlayback = null;
+        this.activeTtsSession = null;
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise
@@ -1171,6 +1699,7 @@ class UniversalAudioPlayerService {
                 return;
               }
               this.htmlAudioUnlocked = true;
+              const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
               this.setState({
                 status: 'playing',
                 activeSpeciesId: speciesId,
@@ -1178,8 +1707,12 @@ class UniversalAudioPlayerService {
                 engine,
                 isCurrentSavedOffline: isSavedOffline,
                 quotaLimited: false,
-                errorMessage: null
+                errorMessage: null,
+                currentTimeSec: 0,
+                durationSec: dur,
+                canSeek: true
               });
+              this.startProgressTracker();
               finishStart(true);
             })
             .catch(() => {
@@ -1187,6 +1720,7 @@ class UniversalAudioPlayerService {
               audio.onended = null;
               audio.onerror = null;
               audio.onpause = null;
+              audio.onloadedmetadata = null;
               if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
                 this.revokeActiveObjectUrl();
               }
@@ -1194,6 +1728,7 @@ class UniversalAudioPlayerService {
             });
         } else {
           this.htmlAudioUnlocked = true;
+          const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
           this.setState({
             status: 'playing',
             activeSpeciesId: speciesId,
@@ -1201,8 +1736,12 @@ class UniversalAudioPlayerService {
             engine,
             isCurrentSavedOffline: isSavedOffline,
             quotaLimited: false,
-            errorMessage: null
+            errorMessage: null,
+            currentTimeSec: 0,
+            durationSec: dur,
+            canSeek: true
           });
+          this.startProgressTracker();
           finishStart(true);
         }
       } catch {
@@ -1224,8 +1763,19 @@ class UniversalAudioPlayerService {
     token: number;
     engine: 'ai_stream' | 'offline_ai_vault';
     isSavedOffline: boolean;
+    startOffsetSec?: number;
   }): Promise<boolean> {
-    const { pcm, sampleRate, speciesId, snippetId, ctx, token, engine, isSavedOffline } = params;
+    const {
+      pcm,
+      sampleRate,
+      speciesId,
+      snippetId,
+      ctx,
+      token,
+      engine,
+      isSavedOffline,
+      startOffsetSec = 0
+    } = params;
     if (!ctx || pcm.byteLength < 200 || token !== this.playbackToken) return false;
     try {
       if (ctx.state === 'suspended') {
@@ -1233,8 +1783,31 @@ class UniversalAudioPlayerService {
       }
       if (token !== this.playbackToken || ctx.state !== 'running') return false;
 
+      const totalDurationSec = pcm.byteLength / (sampleRate * 2);
+      const safeOffsetSec = Math.max(0, Math.min(Math.max(0, totalDurationSec - 0.1), startOffsetSec));
+      const byteStartRaw = Math.floor(safeOffsetSec * sampleRate) * 2;
+      const byteStart = Math.max(0, Math.min(pcm.byteLength - 2, byteStartRaw - (byteStartRaw % 2)));
+      const effectiveRate = this.getEffectiveAudioPlaybackRate();
+
       this.streamFinished = true;
       this.nextStartTime = ctx.currentTime + 0.02;
+      this.activeTtsSession = null;
+      this.isHtmlAudioPlaying = false;
+      this.isHtmlAudioPaused = false;
+      this.activePcmPlayback = {
+        kind: 'pcm',
+        pcm,
+        sampleRate,
+        speciesId,
+        snippetId,
+        engine,
+        isSavedOffline,
+        durationSec: totalDurationSec,
+        startOffsetSec: safeOffsetSec,
+        ctxStartTime: this.nextStartTime,
+        playbackRate: effectiveRate
+      };
+
       this.setState({
         status: 'playing',
         activeSpeciesId: speciesId,
@@ -1242,10 +1815,15 @@ class UniversalAudioPlayerService {
         engine,
         isCurrentSavedOffline: isSavedOffline,
         quotaLimited: false,
-        errorMessage: null
+        errorMessage: null,
+        currentTimeSec: safeOffsetSec,
+        durationSec: totalDurationSec,
+        canSeek: totalDurationSec > 0
       });
+      this.startProgressTracker();
+
       const SLICE_BYTES = sampleRate * 2 * 4;
-      for (let offset = 0; offset < pcm.byteLength; offset += SLICE_BYTES) {
+      for (let offset = byteStart; offset < pcm.byteLength; offset += SLICE_BYTES) {
         const end = Math.min(offset + SLICE_BYTES, pcm.byteLength);
         const evenEnd = offset + ((end - offset) - ((end - offset) % 2));
         if (evenEnd > offset) {
@@ -1445,25 +2023,49 @@ class UniversalAudioPlayerService {
     ctx: AudioContext,
     token: number,
     engine: 'ai_stream' | 'offline_ai_vault',
-    isSavedOffline: boolean
+    isSavedOffline: boolean,
+    startOffsetSec = 0
   ): boolean {
     try {
-      const rateMult = this.state.speechRateMultiplier || 1;
+      const effectiveRate = this.getEffectiveAudioPlaybackRate();
+      const safeOffset = Math.max(0, Math.min(Math.max(0, decoded.duration - 0.1), startOffsetSec));
+      const startAt = Math.max(ctx.currentTime + 0.02, 0);
       const source = ctx.createBufferSource();
       source.buffer = decoded;
-      source.playbackRate.value = rateMult;
+      source.playbackRate.value = effectiveRate;
       source.connect(ctx.destination);
       this.activeSources.add(source);
+      this.activeTtsSession = null;
+      this.isHtmlAudioPlaying = false;
+      this.isHtmlAudioPaused = false;
+      this.activePcmPlayback = {
+        kind: 'decoded',
+        decoded,
+        sampleRate: decoded.sampleRate,
+        speciesId,
+        snippetId,
+        engine,
+        isSavedOffline,
+        durationSec: decoded.duration,
+        startOffsetSec: safeOffset,
+        ctxStartTime: startAt,
+        playbackRate: effectiveRate
+      };
       source.onended = () => {
         this.activeSources.delete(source);
         if (token !== this.playbackToken) return;
         if (this.activeSources.size === 0) {
+          this.activePcmPlayback = null;
+          this.stopProgressTracker();
           this.setState({
             status: 'idle',
             activeSpeciesId: null,
             activeSnippetId: null,
             activeParagraphIndex: -1,
-            engine: null
+            engine: null,
+            currentTimeSec: 0,
+            durationSec: 0,
+            canSeek: false
           });
         }
       };
@@ -1474,9 +2076,13 @@ class UniversalAudioPlayerService {
         engine,
         isCurrentSavedOffline: isSavedOffline,
         quotaLimited: false,
-        errorMessage: null
+        errorMessage: null,
+        currentTimeSec: safeOffset,
+        durationSec: decoded.duration,
+        canSeek: decoded.duration > 0
       });
-      source.start(Math.max(ctx.currentTime + 0.02, 0));
+      this.startProgressTracker();
+      source.start(startAt, safeOffset);
       return true;
     } catch {
       return false;
@@ -1503,25 +2109,30 @@ class UniversalAudioPlayerService {
 
     const source = ctx.createBufferSource();
     source.buffer = audioBuffer;
-    const rateMult = this.state.speechRateMultiplier || 1;
-    source.playbackRate.value = rateMult;
+    const effectiveRate = this.getEffectiveAudioPlaybackRate();
+    source.playbackRate.value = effectiveRate;
     source.connect(ctx.destination);
 
     const now = ctx.currentTime;
     const startAt = Math.max(now + 0.02, this.nextStartTime);
-    this.nextStartTime = startAt + audioBuffer.duration / rateMult;
+    this.nextStartTime = startAt + audioBuffer.duration / effectiveRate;
 
     this.activeSources.add(source);
     source.onended = () => {
       this.activeSources.delete(source);
       if (token !== this.playbackToken) return;
       if (this.streamFinished && this.activeSources.size === 0) {
+        this.activePcmPlayback = null;
+        this.stopProgressTracker();
         this.setState({
           status: 'idle',
           activeSpeciesId: null,
           activeSnippetId: null,
           activeParagraphIndex: -1,
-          engine: null
+          engine: null,
+          currentTimeSec: 0,
+          durationSec: 0,
+          canSeek: false
         });
       }
     };
@@ -1802,6 +2413,7 @@ class UniversalAudioPlayerService {
           this.streamFinished = false;
           this.nextStartTime = ctx.currentTime + 0.03;
 
+          let totalStreamedBytes = 0;
           const flushChunkToAudio = (forceAll = false) => {
             if (token !== this.playbackToken) return;
             const usableLen = pendingBytes.byteLength - (pendingBytes.byteLength % 2);
@@ -1811,9 +2423,28 @@ class UniversalAudioPlayerService {
             const toSchedule = pendingBytes.subarray(0, usableLen);
             const remainder = pendingBytes.subarray(usableLen);
             pendingBytes = remainder.byteLength > 0 ? new Uint8Array(remainder) : new Uint8Array(0);
+            totalStreamedBytes += usableLen;
 
             if (!startedPlayback) {
               startedPlayback = true;
+              const effectiveRate = this.getEffectiveAudioPlaybackRate();
+              this.activeTtsSession = null;
+              this.isHtmlAudioPlaying = false;
+              this.isHtmlAudioPaused = false;
+              this.activePcmPlayback = {
+                kind: 'pcm',
+                pcm: new Uint8Array(0),
+                sampleRate: PCM_SAMPLE_RATE,
+                speciesId,
+                snippetId,
+                engine: 'ai_stream',
+                isSavedOffline: false,
+                durationSec: totalStreamedBytes / (PCM_SAMPLE_RATE * 2),
+                startOffsetSec: 0,
+                ctxStartTime: this.nextStartTime,
+                playbackRate: effectiveRate,
+                isStreaming: true
+              };
               this.setState({
                 status: 'playing',
                 activeSpeciesId: speciesId,
@@ -1821,8 +2452,14 @@ class UniversalAudioPlayerService {
                 engine: 'ai_stream',
                 isCurrentSavedOffline: false,
                 quotaLimited: false,
-                errorMessage: null
+                errorMessage: null,
+                currentTimeSec: 0,
+                durationSec: totalStreamedBytes / (PCM_SAMPLE_RATE * 2),
+                canSeek: false
               });
+              this.startProgressTracker();
+            } else if (this.activePcmPlayback && this.activePcmPlayback.isStreaming) {
+              this.activePcmPlayback.durationSec = totalStreamedBytes / (PCM_SAMPLE_RATE * 2);
             }
             this.schedulePcmChunk(toSchedule, ctx, token, PCM_SAMPLE_RATE);
           };
@@ -1849,12 +2486,17 @@ class UniversalAudioPlayerService {
             flushChunkToAudio(true);
             this.streamFinished = true;
             if (startedPlayback && this.activeSources.size === 0 && token === this.playbackToken) {
+              this.activePcmPlayback = null;
+              this.stopProgressTracker();
               this.setState({
                 status: 'idle',
                 activeSpeciesId: null,
                 activeSnippetId: null,
                 activeParagraphIndex: -1,
-                engine: null
+                engine: null,
+                currentTimeSec: 0,
+                durationSec: 0,
+                canSeek: false
               });
             }
           } catch {
@@ -1871,6 +2513,15 @@ class UniversalAudioPlayerService {
               for (const c of collected) {
                 fullPcm.set(c, off);
                 off += c.byteLength;
+              }
+              if (this.activePcmPlayback && token === this.playbackToken) {
+                this.activePcmPlayback.pcm = fullPcm;
+                this.activePcmPlayback.durationSec = fullPcm.byteLength / (PCM_SAMPLE_RATE * 2);
+                this.activePcmPlayback.isStreaming = false;
+                this.setState({
+                  durationSec: this.activePcmPlayback.durationSec,
+                  canSeek: true
+                });
               }
               const wavBytes = pcm16ToWavBytes(fullPcm, PCM_SAMPLE_RATE);
               this.pcmMemoryCache.set(memKey, wavBytes);
@@ -2260,114 +2911,29 @@ class UniversalAudioPlayerService {
         if (token !== this.playbackToken) return false;
 
         if (pickedVoice.matched) {
-          this.setState({
-            status: 'playing',
-            activeSpeciesId: speciesId,
-            activeSnippetId: snippetId,
-            activeParagraphIndex: paragraphChunks[0]?.paragraphIndex ?? 0,
-            engine: 'offline_speech',
-            isCurrentSavedOffline: false,
-            errorMessage: null,
-            ttsQualityBlock: null
-          });
-
-          this.isNativeTtsSpeaking = true;
-          try {
-            for (let i = 0; i < paragraphChunks.length; i++) {
-              if (token !== this.playbackToken) return true;
-              const chunk = paragraphChunks[i];
-
-              if (chunk.prePauseMs && chunk.prePauseMs > 0) {
-                await new Promise<void>((resolve) => {
-                  this.offlinePauseTimer = setTimeout(() => {
-                    this.offlinePauseTimer = null;
-                    resolve();
-                  }, chunk.prePauseMs);
-                });
-                if (token !== this.playbackToken) return true;
-              }
-
-              if (this.state.activeParagraphIndex !== chunk.paragraphIndex) {
-                this.setState({ activeParagraphIndex: chunk.paragraphIndex });
-              }
-
-              const speedMult = this.state.speechRateMultiplier || 1;
-              const baseRate = isBotanicalName ? 0.94 : 0.97;
-              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.96 : 1;
-              const effectiveRate = Math.max(
-                0.78,
-                Math.min(1.35, Number((baseRate * speedMult * alertFactor).toFixed(2)))
-              );
-              // Gentle +0.04 warmth creates a sweeter, softer storytelling tone; 0.98 adds calm authority for alerts
-              const expressivePitch = isBotanicalName
-                ? 1.0
-                : chunk.isSafetyAlert
-                ? 0.98
-                : 1.04;
-
-              const speakPayload: {
-                text: string;
-                lang: string;
-                rate: number;
-                pitch: number;
-                volume: number;
-                category: string;
-                voice?: number;
-              } = {
-                text: chunk.text,
-                lang: pickedVoice.locale,
-                rate: effectiveRate,
-                pitch: expressivePitch,
-                volume: 1.0,
-                category: 'ambient'
-              };
-              if (typeof pickedVoice.voiceIndex === 'number') {
-                speakPayload.voice = pickedVoice.voiceIndex;
-              }
-
-              try {
-                await nativeTts.speak(speakPayload);
-              } catch {
-                // Retry once without explicit voice index on the exact same locale only (never cross-language)
-                await nativeTts.speak({
-                  text: chunk.text,
-                  lang: pickedVoice.locale,
-                  rate: effectiveRate,
-                  pitch: expressivePitch,
-                  volume: 1.0,
-                  category: 'ambient'
-                });
-              }
-
-              if (token !== this.playbackToken) return true;
-              if (i < paragraphChunks.length - 1 && chunk.pauseAfterMs > 0) {
-                await new Promise<void>((resolve) => {
-                  this.offlinePauseTimer = setTimeout(() => {
-                    this.offlinePauseTimer = null;
-                    resolve();
-                  }, chunk.pauseAfterMs);
-                });
-              }
-            }
-
-            if (token === this.playbackToken) {
-              this.isNativeTtsSpeaking = false;
-              this.setState({
-                status: 'idle',
-                activeSpeciesId: null,
-                activeSnippetId: null,
-                activeParagraphIndex: -1,
-                engine: null
-              });
-            }
-            return true;
-          } catch {
-            // Seamlessly drop into quality-filtered Web SpeechSynthesis fallback below
-            if (token === this.playbackToken) {
-              this.isNativeTtsSpeaking = false;
-            } else {
-              return true;
-            }
+          const timings = this.estimateTtsTimings(paragraphChunks, this.state.speechRateMultiplier || 1);
+          const session = {
+            mode: 'native' as const,
+            speciesId,
+            snippetId,
+            lang,
+            isBotanicalName,
+            chunks: paragraphChunks,
+            chunkStartSecs: timings.chunkStartSecs,
+            totalDurationSec: timings.totalDurationSec,
+            currentChunkIdx: 0,
+            chunkStartedAtMs: Date.now(),
+            pausedAtSec: 0,
+            nativeLocale: pickedVoice.locale,
+            nativeVoiceIndex: pickedVoice.voiceIndex
+          };
+          this.activePcmPlayback = null;
+          this.isHtmlAudioPlaying = false;
+          this.isHtmlAudioPaused = false;
+          this.activeTtsSession = session;
+          const nativeOk = await this.startTtsSessionFromIndex(session, 0, token);
+          if (nativeOk || token !== this.playbackToken) {
+            return nativeOk;
           }
         }
       }
@@ -2475,6 +3041,25 @@ class UniversalAudioPlayerService {
       }
       this.speechQueue = phrases;
 
+      const timings = this.estimateTtsTimings(phrases, this.state.speechRateMultiplier || 1);
+      const session = {
+        mode: 'web' as const,
+        speciesId,
+        snippetId,
+        lang,
+        isBotanicalName,
+        chunks: phrases,
+        chunkStartSecs: timings.chunkStartSecs,
+        totalDurationSec: timings.totalDurationSec,
+        currentChunkIdx: 0,
+        chunkStartedAtMs: Date.now(),
+        pausedAtSec: 0
+      };
+      this.activePcmPlayback = null;
+      this.isHtmlAudioPlaying = false;
+      this.isHtmlAudioPaused = false;
+      this.activeTtsSession = session;
+
       const targetLocale = isBotanicalName
         ? 'en-IN'
         : lang === 'mr'
@@ -2484,6 +3069,7 @@ class UniversalAudioPlayerService {
         : 'en-IN';
       const voiceChain = this.buildWebVoiceFallbackChain(lang, isBotanicalName);
       if (voiceChain.length === 0) {
+        this.activeTtsSession = null;
         this.setState({
           status: 'idle',
           activeSpeciesId: null,
@@ -2521,6 +3107,8 @@ class UniversalAudioPlayerService {
           clearTimers();
           this.activeUtterance = null;
           this.speechQueue = [];
+          this.activeTtsSession = null;
+          this.stopProgressTracker();
           const failedCompletely = !anyUtteranceStarted && failedChunks >= phrases.length;
           this.setState({
             status: 'idle',
@@ -2528,6 +3116,9 @@ class UniversalAudioPlayerService {
             activeSnippetId: null,
             activeParagraphIndex: -1,
             engine: null,
+            currentTimeSec: 0,
+            durationSec: 0,
+            canSeek: false,
             errorMessage: failedCompletely ? getLocalizedAudioError(lang) : null
           });
           return;
@@ -2539,22 +3130,27 @@ class UniversalAudioPlayerService {
             clearTimers();
             return;
           }
+          if (this.activeTtsSession === session) {
+            session.currentChunkIdx = idx;
+            session.chunkStartedAtMs = Date.now();
+          }
           if (this.state.activeParagraphIndex !== currentPhrase.paragraphIndex) {
             this.setState({ activeParagraphIndex: currentPhrase.paragraphIndex });
           }
 
           const speedMult = this.state.speechRateMultiplier || 1;
-          const baseRate = isBotanicalName ? 0.94 : 0.97;
+          // Natural human conversational speed with clear pronunciation on every syllable
+          const baseRate = isBotanicalName ? 0.86 : 0.90;
           const alertFactor = !isBotanicalName && currentPhrase.isSafetyAlert ? 0.96 : 1;
           const effectiveRate = Math.max(
-            0.78,
-            Math.min(1.35, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+            0.74,
+            Math.min(1.22, Number((baseRate * speedMult * alertFactor).toFixed(2)))
           );
           const expressivePitch = isBotanicalName
             ? 1.0
             : currentPhrase.isSafetyAlert
             ? 0.98
-            : 1.04;
+            : 1.03;
 
           const chosenVoice = voiceChain[Math.min(voiceChainIdx, voiceChain.length - 1)] || null;
           const utter = new SpeechSynthesisUtterance(currentPhrase.text);
@@ -2740,8 +3336,12 @@ class UniversalAudioPlayerService {
         activeParagraphIndex: phrases[0]?.paragraphIndex ?? 0,
         engine: 'offline_speech',
         isCurrentSavedOffline: false,
-        errorMessage: null
+        errorMessage: null,
+        currentTimeSec: 0,
+        durationSec: timings.totalDurationSec,
+        canSeek: phrases.length > 0
       });
+      this.startProgressTracker();
 
       const recentlyCancelled = Date.now() - this.lastWebSpeechCancelAt < 50;
       if (options?.deferAfterCancel || wasBusy || recentlyCancelled) {
@@ -2756,17 +3356,286 @@ class UniversalAudioPlayerService {
     } catch {
       clearTimers();
       if (token === this.playbackToken) {
+        this.activeTtsSession = null;
+        this.stopProgressTracker();
         this.setState({
           status: 'idle',
           activeSpeciesId: null,
           activeSnippetId: null,
           activeParagraphIndex: -1,
           engine: null,
+          currentTimeSec: 0,
+          durationSec: 0,
+          canSeek: false,
           errorMessage: getLocalizedAudioError(lang)
         });
       }
       return false;
     }
+  }
+
+  /**
+   * Starts or resumes a Tier 3 TTS session (Native Android or Web SpeechSynthesis)
+   * from any target chunk index so pause/resume and -10s/+10s seeking work instantaneously.
+   */
+  private async startTtsSessionFromIndex(
+    session: NonNullable<UniversalAudioPlayerService['activeTtsSession']>,
+    startIdx: number,
+    token: number
+  ): Promise<boolean> {
+    const safeStartIdx = Math.max(0, Math.min(session.chunks.length - 1, startIdx));
+    session.currentChunkIdx = safeStartIdx;
+    session.chunkStartedAtMs = Date.now();
+    const startSec = session.chunkStartSecs[safeStartIdx] ?? 0;
+
+    if (session.mode === 'native') {
+      const nativeTts = getSafeNativeTtsPlugin();
+      if (!nativeTts) return false;
+
+      if (this.nativeStopPromise) {
+        await Promise.race([
+          this.nativeStopPromise,
+          new Promise<void>((resolve) => setTimeout(resolve, 120))
+        ]);
+        if (token !== this.playbackToken) return true;
+      }
+
+      this.setState({
+        status: 'playing',
+        activeSpeciesId: session.speciesId,
+        activeSnippetId: session.snippetId,
+        activeParagraphIndex: session.chunks[safeStartIdx]?.paragraphIndex ?? 0,
+        engine: 'offline_speech',
+        isCurrentSavedOffline: false,
+        errorMessage: null,
+        ttsQualityBlock: null,
+        currentTimeSec: startSec,
+        durationSec: session.totalDurationSec,
+        canSeek: session.chunks.length > 0
+      });
+      this.startProgressTracker();
+
+      this.isNativeTtsSpeaking = true;
+      try {
+        for (let i = safeStartIdx; i < session.chunks.length; i++) {
+          if (token !== this.playbackToken) return true;
+          const chunk = session.chunks[i];
+          session.currentChunkIdx = i;
+          session.chunkStartedAtMs = Date.now();
+
+          if (i > safeStartIdx && chunk.prePauseMs && chunk.prePauseMs > 0) {
+            await new Promise<void>((resolve) => {
+              this.offlinePauseTimer = setTimeout(() => {
+                this.offlinePauseTimer = null;
+                resolve();
+              }, chunk.prePauseMs);
+            });
+            if (token !== this.playbackToken) return true;
+          }
+
+          if (this.state.activeParagraphIndex !== chunk.paragraphIndex) {
+            this.setState({ activeParagraphIndex: chunk.paragraphIndex });
+          }
+
+          const speedMult = this.state.speechRateMultiplier || 1;
+          const baseRate = session.isBotanicalName ? 0.86 : 0.90;
+          const alertFactor = !session.isBotanicalName && chunk.isSafetyAlert ? 0.96 : 1;
+          const effectiveRate = Math.max(
+            0.74,
+            Math.min(1.22, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+          );
+          const expressivePitch = session.isBotanicalName
+            ? 1.0
+            : chunk.isSafetyAlert
+            ? 0.98
+            : 1.03;
+
+          const locale =
+            session.nativeLocale ||
+            (session.isBotanicalName
+              ? 'en-IN'
+              : session.lang === 'mr'
+              ? 'mr-IN'
+              : session.lang === 'hi'
+              ? 'hi-IN'
+              : 'en-IN');
+
+          const speakPayload: {
+            text: string;
+            lang: string;
+            rate: number;
+            pitch: number;
+            volume: number;
+            category: string;
+            voice?: number;
+          } = {
+            text: chunk.text,
+            lang: locale,
+            rate: effectiveRate,
+            pitch: expressivePitch,
+            volume: 1.0,
+            category: 'ambient'
+          };
+          if (typeof session.nativeVoiceIndex === 'number') {
+            speakPayload.voice = session.nativeVoiceIndex;
+          }
+
+          try {
+            await nativeTts.speak(speakPayload);
+          } catch {
+            await nativeTts.speak({
+              text: chunk.text,
+              lang: locale,
+              rate: effectiveRate,
+              pitch: expressivePitch,
+              volume: 1.0,
+              category: 'ambient'
+            });
+          }
+
+          if (token !== this.playbackToken) return true;
+          if (i < session.chunks.length - 1 && chunk.pauseAfterMs > 0) {
+            await new Promise<void>((resolve) => {
+              this.offlinePauseTimer = setTimeout(() => {
+                this.offlinePauseTimer = null;
+                resolve();
+              }, chunk.pauseAfterMs);
+            });
+          }
+        }
+
+        if (token === this.playbackToken) {
+          this.isNativeTtsSpeaking = false;
+          this.activeTtsSession = null;
+          this.stopProgressTracker();
+          this.setState({
+            status: 'idle',
+            activeSpeciesId: null,
+            activeSnippetId: null,
+            activeParagraphIndex: -1,
+            engine: null,
+            currentTimeSec: 0,
+            durationSec: 0,
+            canSeek: false
+          });
+        }
+        return true;
+      } catch {
+        if (token === this.playbackToken) {
+          this.isNativeTtsSpeaking = false;
+          this.activeTtsSession = null;
+          this.stopProgressTracker();
+          return false;
+        }
+        return true;
+      }
+    }
+
+    // Web SpeechSynthesis resume / seek path
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+    const targetLocale = session.isBotanicalName
+      ? 'en-IN'
+      : session.lang === 'mr'
+      ? 'mr-IN'
+      : session.lang === 'hi'
+      ? 'hi-IN'
+      : 'en-IN';
+    const voiceChain = this.buildWebVoiceFallbackChain(session.lang, session.isBotanicalName);
+    if (voiceChain.length === 0) return false;
+
+    const chosenVoice = voiceChain[0] || null;
+    let idx = safeStartIdx;
+
+    this.setState({
+      status: 'playing',
+      activeSpeciesId: session.speciesId,
+      activeSnippetId: session.snippetId,
+      activeParagraphIndex: session.chunks[safeStartIdx]?.paragraphIndex ?? 0,
+      engine: 'offline_speech',
+      isCurrentSavedOffline: false,
+      errorMessage: null,
+      currentTimeSec: startSec,
+      durationSec: session.totalDurationSec,
+      canSeek: session.chunks.length > 0
+    });
+    this.startProgressTracker();
+
+    const speakChunk = () => {
+      if (token !== this.playbackToken) return;
+      if (idx >= session.chunks.length) {
+        this.activeUtterance = null;
+        this.activeTtsSession = null;
+        this.stopProgressTracker();
+        this.setState({
+          status: 'idle',
+          activeSpeciesId: null,
+          activeSnippetId: null,
+          activeParagraphIndex: -1,
+          engine: null,
+          currentTimeSec: 0,
+          durationSec: 0,
+          canSeek: false
+        });
+        return;
+      }
+
+      const phrase = session.chunks[idx];
+      session.currentChunkIdx = idx;
+      session.chunkStartedAtMs = Date.now();
+      if (this.state.activeParagraphIndex !== phrase.paragraphIndex) {
+        this.setState({ activeParagraphIndex: phrase.paragraphIndex });
+      }
+
+      const speedMult = this.state.speechRateMultiplier || 1;
+      const baseRate = session.isBotanicalName ? 0.86 : 0.90;
+      const alertFactor = !session.isBotanicalName && phrase.isSafetyAlert ? 0.96 : 1;
+      const effectiveRate = Math.max(
+        0.74,
+        Math.min(1.22, Number((baseRate * speedMult * alertFactor).toFixed(2)))
+      );
+      const expressivePitch = session.isBotanicalName
+        ? 1.0
+        : phrase.isSafetyAlert
+        ? 0.98
+        : 1.03;
+
+      const utter = new SpeechSynthesisUtterance(phrase.text);
+      utter.lang = chosenVoice?.lang || targetLocale;
+      utter.rate = effectiveRate;
+      utter.pitch = expressivePitch;
+      utter.volume = 1.0;
+      if (chosenVoice) utter.voice = chosenVoice;
+
+      let settled = false;
+      utter.onend = () => {
+        if (token !== this.playbackToken || settled) return;
+        settled = true;
+        idx += 1;
+        const pauseMs = phrase.pauseAfterMs || 0;
+        if (pauseMs > 0 && idx < session.chunks.length) {
+          this.offlinePauseTimer = setTimeout(() => {
+            this.offlinePauseTimer = null;
+            speakChunk();
+          }, pauseMs);
+        } else {
+          speakChunk();
+        }
+      };
+      utter.onerror = () => {
+        if (token !== this.playbackToken || settled) return;
+        settled = true;
+        idx += 1;
+        speakChunk();
+      };
+      this.activeUtterance = utter;
+      window.speechSynthesis.speak(utter);
+    };
+
+    this.offlinePauseTimer = setTimeout(() => {
+      this.offlinePauseTimer = null;
+      speakChunk();
+    }, 45);
+    return true;
   }
 
   /**

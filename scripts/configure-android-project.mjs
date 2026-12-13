@@ -719,10 +719,10 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     selectBestLocalVoice(tts, localeTag);
-                    float safeRate = Math.max(0.82f, Math.min(1.22f, rate > 0f ? rate : 0.97f));
+                    float safeRate = Math.max(0.76f, Math.min(1.18f, rate > 0f ? rate : 0.90f));
                     tts.setSpeechRate(safeRate);
-                    // Gentle +0.04 pitch warmth gives Google neural voices a sweeter storytelling tone
-                    tts.setPitch(1.04f);
+                    // Gentle +0.03 pitch warmth creates a natural, sweet human storytelling tone
+                    tts.setPitch(1.03f);
 
                     String cleanBase = outputRelBasePath.replaceAll("\\\\.(m4a|wav|mp3)$", "");
                     File targetM4a = resolveConfinedAppDataFile(cleanBase + ".m4a");
