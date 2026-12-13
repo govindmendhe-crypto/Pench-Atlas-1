@@ -124,12 +124,12 @@ export function splitIntoFluentParagraphChunks(
     return [{ text: clean, pauseAfterMs: 0, paragraphIndex: 0 }];
   }
 
-  // Keep sentence-boundary chunks comfortably under browser/Android TTS utterance ceilings
-  // while letting full paragraphs flow smoothly without choppy pauses.
-  const maxChunkChars = mode === 'native_paragraph' ? 680 : 320;
-  const maxSingleSentenceChars = mode === 'native_paragraph' ? 640 : 300;
-  const interSentencePauseMs = mode === 'native_paragraph' ? 95 : 85;
-  const interParagraphPauseMs = mode === 'native_paragraph' ? 240 : 260;
+  // Keep sentence-boundary chunks compact (~8-11s each) so Pause/Resume and -10s/+10s seek
+  // stay crisp and accurate while keeping natural flow with brief inter-sentence pauses.
+  const maxChunkChars = mode === 'native_paragraph' ? 155 : 145;
+  const maxSingleSentenceChars = mode === 'native_paragraph' ? 150 : 140;
+  const interSentencePauseMs = mode === 'native_paragraph' ? 75 : 70;
+  const interParagraphPauseMs = mode === 'native_paragraph' ? 210 : 220;
 
   const paragraphs = clean
     .split(/\n\s*\n+/)

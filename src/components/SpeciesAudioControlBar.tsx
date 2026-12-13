@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -52,32 +52,61 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
   onSeekTo,
   onChangeSpeed
 }) => {
+  const [dragSec, setDragSec] = useState<number | null>(null);
+  const isDraggingRef = useRef(false);
+  const latestDragSecRef = useRef<number | null>(null);
+
+  const normalizedSpeciesId = (speciesId || '').trim().toLowerCase();
+  const normalizedActiveId = (voiceSnap.activeSpeciesId || '').trim().toLowerCase();
   const isThisSpecies =
-    voiceSnap.activeSpeciesId === speciesId ||
+    (normalizedActiveId !== '' && normalizedActiveId === normalizedSpeciesId) ||
     (voiceSnap.activeSpeciesId === null && voiceSnap.activeSnippetId !== null);
+
   const isPlaying = isThisSpecies && voiceSnap.status === 'playing';
   const isPaused = isThisSpecies && voiceSnap.status === 'paused';
   const isConnecting = isThisSpecies && voiceSnap.status === 'connecting';
   const isActive = isPlaying || isPaused || isConnecting;
 
-  const currentSec = isActive ? Math.max(0, voiceSnap.currentTimeSec || 0) : 0;
+  const liveSec = isActive ? Math.max(0, voiceSnap.currentTimeSec || 0) : 0;
   const durationSec = isActive ? Math.max(0, voiceSnap.durationSec || 0) : 0;
-  const canSeek = (isPlaying || isPaused) && voiceSnap.canSeek;
+  const displayedSec = dragSec !== null ? dragSec : liveSec;
+  const canStepSeek = isPlaying || isPaused;
+  const canScrub = canStepSeek && durationSec > 0;
 
-  const handlePrimaryPlayPause = () => {
+  const handlePrimaryPlayPause = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     if (isPlaying) {
       onPause();
     } else if (isPaused) {
       onResume();
-    } else if (!isConnecting) {
+    } else if (isConnecting) {
+      onStop();
+    } else {
       onPlayStart();
     }
   };
 
-  const handleCycleSpeed = () => {
+  const handleCycleSpeed = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     const idx = SPEED_CYCLE.indexOf(voiceSnap.speechRateMultiplier);
     const next = SPEED_CYCLE[(idx + 1) % SPEED_CYCLE.length];
     onChangeSpeed(next);
+  };
+
+  const beginDrag = () => {
+    if (!canScrub) return;
+    isDraggingRef.current = true;
+  };
+
+  const commitDrag = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    const target = latestDragSecRef.current;
+    latestDragSecRef.current = null;
+    setDragSec(null);
+    if (target !== null && Number.isFinite(target)) {
+      onSeekTo(target);
+    }
   };
 
   const statusText = isConnecting
@@ -88,8 +117,8 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
       : 'Loading...'
     : isActive
     ? durationSec > 0
-      ? `${formatClock(currentSec)} / ${formatClock(durationSec)}`
-      : formatClock(currentSec)
+      ? `${formatClock(displayedSec)} / ${formatClock(durationSec)}`
+      : formatClock(displayedSec)
     : currentLang === 'mr'
     ? 'आवाज गाइड'
     : currentLang === 'hi'
@@ -118,11 +147,21 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
           min={0}
           max={durationSec > 0 ? Math.ceil(durationSec * 10) / 10 : 100}
           step={0.5}
-          value={durationSec > 0 ? Math.min(durationSec, currentSec) : 0}
-          disabled={!canSeek || durationSec <= 0}
+          value={durationSec > 0 ? Math.min(durationSec, Math.max(0, displayedSec)) : 0}
+          disabled={!canScrub}
+          onPointerDown={beginDrag}
+          onTouchStart={beginDrag}
+          onPointerUp={commitDrag}
+          onPointerCancel={commitDrag}
+          onTouchEnd={commitDrag}
+          onTouchCancel={commitDrag}
           onChange={(e) => {
             const val = parseFloat(e.target.value);
-            if (Number.isFinite(val)) {
+            if (!Number.isFinite(val)) return;
+            if (isDraggingRef.current) {
+              latestDragSecRef.current = val;
+              setDragSec(val);
+            } else {
               onSeekTo(val);
             }
           }}
@@ -163,8 +202,11 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
           {/* Back 10 seconds */}
           <button
             type="button"
-            disabled={!canSeek}
-            onClick={() => onSeekBy(-10)}
+            disabled={!canStepSeek}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSeekBy(-10);
+            }}
             aria-label={
               currentLang === 'mr'
                 ? '१० सेकंद मागे'
@@ -228,8 +270,11 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
           {/* Forward 10 seconds */}
           <button
             type="button"
-            disabled={!canSeek}
-            onClick={() => onSeekBy(10)}
+            disabled={!canStepSeek}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSeekBy(10);
+            }}
             aria-label={
               currentLang === 'mr'
                 ? '१० सेकंद पुढे'
@@ -254,7 +299,10 @@ export const SpeciesAudioControlBar: React.FC<SpeciesAudioControlBarProps> = ({
           <button
             type="button"
             disabled={!isActive}
-            onClick={onStop}
+            onClick={(e) => {
+              e.stopPropagation();
+              onStop();
+            }}
             aria-label={
               currentLang === 'mr'
                 ? 'पूर्ण थांबवा'

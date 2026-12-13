@@ -222,26 +222,35 @@ html[data-banner-active="true"] .ad-slot {
 .slim-audio-bar {
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
+  touch-action: manipulation;
 }
 
 .slim-audio-range {
   -webkit-appearance: none;
   appearance: none;
-  height: 3px;
-  margin: 0;
-  background: rgba(255, 255, 255, 0.14);
+  height: 12px;
+  margin: -3px 0 -3px 0;
+  background: transparent;
   accent-color: #34D399;
   outline: none;
+  touch-action: none;
+}
+
+.slim-audio-range::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
 }
 
 .slim-audio-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
   border-radius: 9999px;
   background: #34D399;
-  border: 1px solid #061810;
+  border: 1.5px solid #061810;
   cursor: pointer;
 }
 
@@ -251,18 +260,25 @@ html[data-banner-active="true"] .ad-slot {
   border: none;
 }
 
+.slim-audio-range::-moz-range-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
 .slim-audio-range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 9999px;
   background: #34D399;
-  border: 1px solid #061810;
+  border: 1.5px solid #061810;
   cursor: pointer;
 }
 
 .slim-audio-range::-moz-range-progress {
   background: #34D399;
   height: 3px;
+  border-radius: 9999px;
 }
 
 /* Fullscreen lightboxes / overlays stay clear of status bar, display cutouts, and bottom nav */

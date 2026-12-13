@@ -423,13 +423,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
 
   const handleChangeVoiceSpeed = (speed: AiSpeechSpeed) => {
     if (voiceSnap.speechRateMultiplier === speed) return;
-    const wasPlayingThis = isVoicePlaying || isVoiceConnecting;
-    const prevEngine = voiceSnap.engine;
     aiVoicePlayer.setSpeechRateMultiplier(speed);
-    // For native Android/Web TTS engines, restart smoothly so the new rate applies immediately
-    if (wasPlayingThis && (prevEngine === 'offline_speech' || prevEngine === null)) {
-      startSpeciesVoicePlayback();
-    }
   };
 
   const handleChangeBriefingMode = (mode: AiBriefingMode) => {
@@ -1173,7 +1167,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
           ref={heroStageRef}
           data-no-species-swipe="true"
           data-photo-overlay="true"
-          className={`relative w-full aspect-[16/10] max-h-[460px] bg-stone-900 flex items-center justify-center overflow-hidden group ${
+          className={`relative w-full aspect-[4/3] sm:aspect-[16/10] min-h-[260px] max-h-[460px] bg-[#06120B] flex items-center justify-center overflow-hidden group ${
             loupeEnabled ? 'touch-none cursor-crosshair' : ''
           }`}
           onClick={() => {
@@ -1470,7 +1464,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
             </div>
           )}
 
-          {/* Main Full-Bleed Hero Photograph Display (Edge-to-Edge object-cover) */}
+          {/* Main Full Uncropped Hero Photograph Display (object-contain so full species fits without cropping) */}
           {isLoadingPhotos && realPhotos.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-stone-300 space-y-2">
               <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
@@ -1543,7 +1537,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                   setHeroImageFailed(true);
                 }
               }}
-              className={`w-full h-full object-cover animate-in fade-in duration-500 select-none ${
+              className={`w-full h-full object-contain animate-in fade-in duration-500 select-none ${
                 loupeEnabled ? 'cursor-crosshair pointer-events-none' : 'cursor-zoom-in'
               }`}
             />
@@ -1602,7 +1596,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                       alt=""
                       referrerPolicy="no-referrer"
                       draggable={false}
-                      className="object-cover select-none"
+                      className="object-contain select-none"
                       style={{
                         width: `${loupeState.stageW}px`,
                         height: `${loupeState.stageH}px`,
@@ -1719,7 +1713,7 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
                         return next;
                       });
                     }}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain bg-[#06120B]"
                   />
                   {ready && (
                     <span

@@ -278,11 +278,13 @@ class UniversalAudioPlayerService {
   private progressTimer: ReturnType<typeof setInterval> | null = null;
   private nativeVoicesCache: NativeTtsVoice[] | null = null;
   private playbackToken = 0;
+  private streamSessionId = 0;
   private nextStartTime = 0;
   private streamFinished = false;
   private activePcmPlayback: {
     kind: 'pcm' | 'decoded';
     pcm?: Uint8Array;
+    streamChunks?: Uint8Array[];
     decoded?: AudioBuffer;
     sampleRate: number;
     speciesId: string | null;
@@ -294,6 +296,7 @@ class UniversalAudioPlayerService {
     ctxStartTime: number;
     playbackRate: number;
     isStreaming?: boolean;
+    isPausedDuringStream?: boolean;
   } | null = null;
   private activeTtsSession: {
     mode: 'native' | 'web';
@@ -670,6 +673,56 @@ class UniversalAudioPlayerService {
     } catch {}
   }
 
+  private assemblePcmBytes(
+    p: NonNullable<UniversalAudioPlayerService['activePcmPlayback']>
+  ): Uint8Array {
+    if (p.pcm && p.pcm.byteLength >= 200) {
+      return p.pcm;
+    }
+    if (p.streamChunks && p.streamChunks.length > 0) {
+      const totalLen = p.streamChunks.reduce((acc, c) => acc + c.byteLength, 0);
+      if (totalLen >= 200) {
+        const merged = new Uint8Array(totalLen);
+        let off = 0;
+        for (const c of p.streamChunks) {
+          merged.set(c, off);
+          off += c.byteLength;
+        }
+        return merged;
+      }
+    }
+    return new Uint8Array(0);
+  }
+
+  private getLiveCurrentTimeSec(): number {
+    const sharedAudio = this.getSharedAudioElement();
+    if ((this.isHtmlAudioPlaying || this.isHtmlAudioPaused) && sharedAudio && sharedAudio.src) {
+      return Number.isFinite(sharedAudio.currentTime) ? Math.max(0, sharedAudio.currentTime) : this.state.currentTimeSec;
+    }
+    if (this.activePcmPlayback) {
+      const p = this.activePcmPlayback;
+      if (this.state.status === 'playing' && this.audioCtx) {
+        const elapsed = Math.max(
+          0,
+          p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate
+        );
+        return p.durationSec > 0 ? Math.min(p.durationSec, elapsed) : elapsed;
+      }
+      return Math.max(0, p.startOffsetSec);
+    }
+    if (this.activeTtsSession) {
+      const s = this.activeTtsSession;
+      if (this.state.status === 'playing') {
+        const chunkBase = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
+        const nextBase = s.chunkStartSecs[s.currentChunkIdx + 1] ?? s.totalDurationSec;
+        const elapsedInChunk = Math.max(0, (Date.now() - s.chunkStartedAtMs) / 1000);
+        return Math.min(Math.max(chunkBase, nextBase - 0.1), chunkBase + elapsedInChunk);
+      }
+      return Math.max(0, s.pausedAtSec);
+    }
+    return Math.max(0, this.state.currentTimeSec || 0);
+  }
+
   private estimateTtsTimings(chunks: MelodicPhrase[], speedMult: number): {
     chunkStartSecs: number[];
     totalDurationSec: number;
@@ -710,7 +763,7 @@ class UniversalAudioPlayerService {
             ? sharedAudio.duration
             : this.state.durationSec;
         if (Math.abs(cur - this.state.currentTimeSec) >= 0.15 || Math.abs(dur - this.state.durationSec) >= 0.25) {
-          this.setState({ currentTimeSec: cur, durationSec: dur, canSeek: dur > 0 });
+          this.setState({ currentTimeSec: cur, durationSec: dur, canSeek: true });
         }
         return;
       }
@@ -753,31 +806,43 @@ class UniversalAudioPlayerService {
       localStorage.setItem(SPEECH_SPEED_KEY, String(safe));
     } catch {}
     const effectiveAudioRate = this.getEffectiveAudioPlaybackRate(safe);
+    const wasPlaying = this.state.status === 'playing';
+    this.setState({ speechRateMultiplier: safe });
+
+    // 1. HTMLAudioElement: live pitch-preserved rate change
     const audio = this.getSharedAudioElement();
     if (audio && (this.isHtmlAudioPlaying || this.isHtmlAudioPaused)) {
       try {
         this.applyPreservesPitch(audio);
         audio.playbackRate = effectiveAudioRate;
       } catch {}
+      return;
     }
-    if (this.activePcmPlayback && this.audioCtx) {
+
+    // 2. WebAudio PCM / DecodedBuffer: cleanly reschedule from live offset at new rate (zero gap/overlap)
+    if (this.activePcmPlayback) {
       const p = this.activePcmPlayback;
-      if (this.state.status === 'playing') {
-        const nowOffset = Math.min(
-          p.durationSec,
-          p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate
-        );
-        p.startOffsetSec = nowOffset;
-        p.ctxStartTime = this.audioCtx.currentTime;
-      }
+      const liveSec = this.getLiveCurrentTimeSec();
+      p.startOffsetSec = liveSec;
       p.playbackRate = effectiveAudioRate;
+      if (wasPlaying) {
+        this.seekTo(liveSec);
+      }
+      return;
     }
-    this.activeSources.forEach((src) => {
-      try {
-        src.playbackRate.value = effectiveAudioRate;
-      } catch {}
-    });
-    this.setState({ speechRateMultiplier: safe });
+
+    // 3. Tier 3 TTS: recalculate timings and seamlessly restart current sentence at new speed
+    if (this.activeTtsSession) {
+      const s = this.activeTtsSession;
+      const timings = this.estimateTtsTimings(s.chunks, safe);
+      s.chunkStartSecs = timings.chunkStartSecs;
+      s.totalDurationSec = timings.totalDurationSec;
+      s.pausedAtSec = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
+      this.setState({ durationSec: s.totalDurationSec });
+      if (wasPlaying) {
+        this.seekTtsToChunk(s.currentChunkIdx, true);
+      }
+    }
   }
 
   public setBriefingMode(mode: AiBriefingMode) {
@@ -798,8 +863,50 @@ class UniversalAudioPlayerService {
     );
   }
 
+  private stopActiveTtsOutputs(forceNativeStop = false): void {
+    if (this.offlinePauseTimer) {
+      clearTimeout(this.offlinePauseTimer);
+      this.offlinePauseTimer = null;
+    }
+    if (this.speechKeepAliveTimer) {
+      clearInterval(this.speechKeepAliveTimer);
+      this.speechKeepAliveTimer = null;
+    }
+    if (this.ttsWatchdogTimer) {
+      clearTimeout(this.ttsWatchdogTimer);
+      this.ttsWatchdogTimer = null;
+    }
+    if (this.activeUtterance) {
+      try {
+        this.activeUtterance.onstart = null;
+        this.activeUtterance.onend = null;
+        this.activeUtterance.onerror = null;
+      } catch {}
+      this.activeUtterance = null;
+    }
+    const nativeTts = getSafeNativeTtsPlugin();
+    if (nativeTts && (forceNativeStop || this.isNativeTtsSpeaking || this.activeTtsSession?.mode === 'native')) {
+      this.isNativeTtsSpeaking = false;
+      try {
+        const stopTask = nativeTts
+          .stop()
+          .catch(() => {})
+          .finally(() => {
+            if (this.nativeStopPromise === stopTask) this.nativeStopPromise = null;
+          });
+        this.nativeStopPromise = stopTask;
+      } catch {}
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        this.lastWebSpeechCancelAt = Date.now();
+      } catch {}
+    }
+  }
+
   /**
-   * Pauses active narration seamlessly across HTMLAudio, WebAudio PCM/Buffer,
+   * Pauses active narration seamlessly across HTMLAudio, WebAudio PCM/Buffer (including mid-stream),
    * Capacitor Native Android TTS, and Web SpeechSynthesis without losing position.
    */
   public pause(): void {
@@ -809,6 +916,7 @@ class UniversalAudioPlayerService {
     // 1. HTMLAudioElement
     const sharedAudio = this.getSharedAudioElement();
     if (this.isHtmlAudioPlaying && sharedAudio) {
+      this.isHtmlAudioPlaying = false;
       this.isHtmlAudioPaused = true;
       try {
         sharedAudio.pause();
@@ -818,28 +926,23 @@ class UniversalAudioPlayerService {
         Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0
           ? sharedAudio.duration
           : this.state.durationSec;
-      this.setState({ status: 'paused', currentTimeSec: cur, durationSec: dur, canSeek: dur > 0 });
+      this.setState({ status: 'paused', currentTimeSec: cur, durationSec: dur, canSeek: true });
       return;
     }
 
-    // 2. WebAudio PCM / Decoded AudioBuffer
+    // 2. WebAudio PCM / Decoded AudioBuffer (also works mid-stream while continuing to buffer!)
     if (this.activePcmPlayback) {
       const p = this.activePcmPlayback;
-      const cur =
-        this.audioCtx
-          ? Math.min(
-              p.durationSec || 9999,
-              Math.max(0, p.startOffsetSec + Math.max(0, this.audioCtx.currentTime - p.ctxStartTime) * p.playbackRate)
-            )
-          : this.state.currentTimeSec;
+      const cur = this.getLiveCurrentTimeSec();
       p.startOffsetSec = cur;
-      this.playbackToken += 1;
-      if (this.abortController) {
-        try {
-          this.abortController.abort();
-        } catch {}
-        this.abortController = null;
+      const assembled = this.assemblePcmBytes(p);
+      if (assembled.byteLength >= 200) {
+        p.pcm = assembled;
       }
+      if (p.isStreaming) {
+        p.isPausedDuringStream = true;
+      }
+      this.playbackToken += 1;
       this.activeSources.forEach((src) => {
         try {
           src.onended = null;
@@ -848,59 +951,22 @@ class UniversalAudioPlayerService {
         } catch {}
       });
       this.activeSources.clear();
-      this.setState({ status: 'paused', currentTimeSec: cur, durationSec: p.durationSec, canSeek: p.durationSec > 0 });
+      this.setState({
+        status: 'paused',
+        currentTimeSec: cur,
+        durationSec: p.durationSec,
+        canSeek: p.durationSec > 0 || Boolean(p.pcm && p.pcm.byteLength >= 200)
+      });
       return;
     }
 
     // 3. Tier 3 TTS Session (Native Android or Web SpeechSynthesis)
     if (this.activeTtsSession) {
       const s = this.activeTtsSession;
-      const chunkBase = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
-      const nextBase = s.chunkStartSecs[s.currentChunkIdx + 1] ?? s.totalDurationSec;
-      const elapsedInChunk = Math.max(0, (Date.now() - s.chunkStartedAtMs) / 1000);
-      const cur = Math.min(Math.max(chunkBase, nextBase - 0.1), chunkBase + elapsedInChunk);
+      const cur = this.getLiveCurrentTimeSec();
       s.pausedAtSec = cur;
-
       this.playbackToken += 1;
-      if (this.offlinePauseTimer) {
-        clearTimeout(this.offlinePauseTimer);
-        this.offlinePauseTimer = null;
-      }
-      if (this.speechKeepAliveTimer) {
-        clearInterval(this.speechKeepAliveTimer);
-        this.speechKeepAliveTimer = null;
-      }
-      if (this.ttsWatchdogTimer) {
-        clearTimeout(this.ttsWatchdogTimer);
-        this.ttsWatchdogTimer = null;
-      }
-      if (this.activeUtterance) {
-        try {
-          this.activeUtterance.onstart = null;
-          this.activeUtterance.onend = null;
-          this.activeUtterance.onerror = null;
-        } catch {}
-        this.activeUtterance = null;
-      }
-      const nativeTts = getSafeNativeTtsPlugin();
-      if (nativeTts && this.isNativeTtsSpeaking) {
-        this.isNativeTtsSpeaking = false;
-        try {
-          const stopTask = nativeTts
-            .stop()
-            .catch(() => {})
-            .finally(() => {
-              if (this.nativeStopPromise === stopTask) this.nativeStopPromise = null;
-            });
-          this.nativeStopPromise = stopTask;
-        } catch {}
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          this.lastWebSpeechCancelAt = Date.now();
-        } catch {}
-      }
+      this.stopActiveTtsOutputs(s.mode === 'native');
       this.setState({
         status: 'paused',
         currentTimeSec: cur,
@@ -939,9 +1005,10 @@ class UniversalAudioPlayerService {
       return;
     }
 
-    // 2. WebAudio PCM / Decoded AudioBuffer
+    // 2. WebAudio PCM / Decoded AudioBuffer (including resumed live streams)
     if (this.activePcmPlayback && ctx) {
       const p = this.activePcmPlayback;
+      p.isPausedDuringStream = false;
       const token = ++this.playbackToken;
       if (p.kind === 'decoded' && p.decoded) {
         this.startDecodedBuffer(
@@ -954,18 +1021,25 @@ class UniversalAudioPlayerService {
           p.isSavedOffline,
           p.startOffsetSec
         );
-      } else if (p.pcm && p.pcm.byteLength >= 200) {
-        void this.playPcmViaAudioContext({
-          pcm: p.pcm,
-          sampleRate: p.sampleRate,
-          speciesId: p.speciesId,
-          snippetId: p.snippetId,
-          ctx,
-          token,
-          engine: p.engine,
-          isSavedOffline: p.isSavedOffline,
-          startOffsetSec: p.startOffsetSec
-        });
+      } else {
+        const pcmBytes = this.assemblePcmBytes(p);
+        if (pcmBytes.byteLength >= 200) {
+          p.pcm = pcmBytes;
+          void this.playPcmViaAudioContext({
+            pcm: pcmBytes,
+            sampleRate: p.sampleRate,
+            speciesId: p.speciesId,
+            snippetId: p.snippetId,
+            ctx,
+            token,
+            engine: p.engine,
+            isSavedOffline: p.isSavedOffline,
+            startOffsetSec: p.startOffsetSec,
+            preserveStreamState: p.isStreaming
+              ? { streamChunks: p.streamChunks, isStreaming: true }
+              : undefined
+          });
+        }
       }
       return;
     }
@@ -990,6 +1064,7 @@ class UniversalAudioPlayerService {
    */
   public seekTo(targetSec: number): void {
     if (this.state.status !== 'playing' && this.state.status !== 'paused') return;
+    if (!Number.isFinite(targetSec)) return;
     const dur = this.state.durationSec || 0;
     const clamped = Math.max(0, dur > 0 ? Math.min(Math.max(0, dur - 0.15), targetSec) : Math.max(0, targetSec));
     const wasPlaying = this.state.status === 'playing';
@@ -998,10 +1073,14 @@ class UniversalAudioPlayerService {
     const sharedAudio = this.getSharedAudioElement();
     if ((this.isHtmlAudioPlaying || this.isHtmlAudioPaused) && sharedAudio && sharedAudio.src) {
       try {
-        const audioDur = Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0 ? sharedAudio.duration : dur;
-        const safeT = Math.max(0, audioDur > 0 ? Math.min(Math.max(0, audioDur - 0.15), targetSec) : Math.max(0, targetSec));
+        const audioDur =
+          Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0 ? sharedAudio.duration : dur;
+        const safeT = Math.max(
+          0,
+          audioDur > 0 ? Math.min(Math.max(0, audioDur - 0.15), targetSec) : Math.max(0, targetSec)
+        );
         sharedAudio.currentTime = safeT;
-        this.setState({ currentTimeSec: safeT, durationSec: audioDur, canSeek: audioDur > 0 });
+        this.setState({ currentTimeSec: safeT, durationSec: audioDur, canSeek: true });
       } catch {}
       return;
     }
@@ -1009,10 +1088,18 @@ class UniversalAudioPlayerService {
     // 2. WebAudio PCM / Decoded AudioBuffer
     if (this.activePcmPlayback) {
       const p = this.activePcmPlayback;
-      const safeT = Math.max(0, p.durationSec > 0 ? Math.min(Math.max(0, p.durationSec - 0.15), targetSec) : Math.max(0, targetSec));
+      const pcmBytes = p.kind === 'pcm' ? this.assemblePcmBytes(p) : undefined;
+      if (pcmBytes && pcmBytes.byteLength >= 200) {
+        p.pcm = pcmBytes;
+        p.durationSec = Math.max(p.durationSec, pcmBytes.byteLength / (p.sampleRate * 2));
+      }
+      const safeT = Math.max(
+        0,
+        p.durationSec > 0 ? Math.min(Math.max(0, p.durationSec - 0.15), targetSec) : Math.max(0, targetSec)
+      );
       p.startOffsetSec = safeT;
       if (!wasPlaying) {
-        this.setState({ currentTimeSec: safeT });
+        this.setState({ currentTimeSec: safeT, durationSec: p.durationSec, canSeek: true });
         return;
       }
       const ctx = this.unlockAudio();
@@ -1038,7 +1125,10 @@ class UniversalAudioPlayerService {
           token,
           engine: p.engine,
           isSavedOffline: p.isSavedOffline,
-          startOffsetSec: safeT
+          startOffsetSec: safeT,
+          preserveStreamState: p.isStreaming
+            ? { streamChunks: p.streamChunks, isStreaming: true }
+            : undefined
         });
       }
       return;
@@ -1060,29 +1150,32 @@ class UniversalAudioPlayerService {
   }
 
   /**
-   * Relative seek helper for -10s / +10s transport controls.
+   * Relative seek helper for -10s / +10s transport controls using live exact playback clock.
    */
   public seekBy(deltaSec: number): void {
     if (this.state.status !== 'playing' && this.state.status !== 'paused') return;
+    const liveCur = this.getLiveCurrentTimeSec();
     if (this.activeTtsSession) {
       const s = this.activeTtsSession;
       const wasPlaying = this.state.status === 'playing';
-      const curSec = this.state.currentTimeSec;
-      const targetSec = Math.max(0, Math.min(s.totalDurationSec, curSec + deltaSec));
+      const targetSec = Math.max(0, Math.min(s.totalDurationSec, liveCur + deltaSec));
       let targetIdx = 0;
       for (let i = 0; i < s.chunkStartSecs.length; i++) {
         if (s.chunkStartSecs[i] <= targetSec) targetIdx = i;
         else break;
       }
-      if (deltaSec < 0 && targetIdx === s.currentChunkIdx && s.currentChunkIdx > 0) {
-        targetIdx = s.currentChunkIdx - 1;
+      if (deltaSec < 0) {
+        const chunkStart = s.chunkStartSecs[s.currentChunkIdx] ?? 0;
+        if (targetIdx === s.currentChunkIdx && liveCur - chunkStart < 2.5 && s.currentChunkIdx > 0) {
+          targetIdx = s.currentChunkIdx - 1;
+        }
       } else if (deltaSec > 0 && targetIdx === s.currentChunkIdx && s.currentChunkIdx < s.chunks.length - 1) {
         targetIdx = s.currentChunkIdx + 1;
       }
       this.seekTtsToChunk(targetIdx, wasPlaying);
       return;
     }
-    this.seekTo(this.state.currentTimeSec + deltaSec);
+    this.seekTo(liveCur + deltaSec);
   }
 
   private seekTtsToChunk(targetIdx: number, resumePlaying: boolean): void {
@@ -1102,46 +1195,7 @@ class UniversalAudioPlayerService {
 
     // Cancel current utterance cleanly and restart from target chunk
     const token = ++this.playbackToken;
-    if (this.offlinePauseTimer) {
-      clearTimeout(this.offlinePauseTimer);
-      this.offlinePauseTimer = null;
-    }
-    if (this.speechKeepAliveTimer) {
-      clearInterval(this.speechKeepAliveTimer);
-      this.speechKeepAliveTimer = null;
-    }
-    if (this.ttsWatchdogTimer) {
-      clearTimeout(this.ttsWatchdogTimer);
-      this.ttsWatchdogTimer = null;
-    }
-    if (this.activeUtterance) {
-      try {
-        this.activeUtterance.onstart = null;
-        this.activeUtterance.onend = null;
-        this.activeUtterance.onerror = null;
-      } catch {}
-      this.activeUtterance = null;
-    }
-    const nativeTts = getSafeNativeTtsPlugin();
-    if (nativeTts && this.isNativeTtsSpeaking) {
-      this.isNativeTtsSpeaking = false;
-      try {
-        const stopTask = nativeTts
-          .stop()
-          .catch(() => {})
-          .finally(() => {
-            if (this.nativeStopPromise === stopTask) this.nativeStopPromise = null;
-          });
-        this.nativeStopPromise = stopTask;
-      } catch {}
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        this.lastWebSpeechCancelAt = Date.now();
-      } catch {}
-    }
-
+    this.stopActiveTtsOutputs(s.mode === 'native');
     void this.startTtsSessionFromIndex(s, safeIdx, token);
   }
 
@@ -1305,6 +1359,7 @@ class UniversalAudioPlayerService {
 
   public stop() {
     this.playbackToken += 1;
+    this.streamSessionId += 1;
     this.stopProgressTracker();
     this.pendingReplayArgs = null;
     this.activeLang = null;
@@ -1354,8 +1409,9 @@ class UniversalAudioPlayerService {
     this.activeSources.clear();
 
     const sharedAudio = this.getSharedAudioElement();
-    if (sharedAudio && (this.isHtmlAudioPlaying || !sharedAudio.paused)) {
+    if (sharedAudio && (this.isHtmlAudioPlaying || this.isHtmlAudioPaused || !sharedAudio.paused)) {
       this.isHtmlAudioPlaying = false;
+      this.isHtmlAudioPaused = false;
       this.htmlAudioPrimeToken += 1;
       this.htmlAudioUnlocking = false;
       try {
@@ -1363,11 +1419,13 @@ class UniversalAudioPlayerService {
         sharedAudio.onerror = null;
         sharedAudio.onpause = null;
         sharedAudio.onloadedmetadata = null;
+        sharedAudio.ondurationchange = null;
         sharedAudio.pause();
         sharedAudio.currentTime = 0;
       } catch {}
     } else {
       this.isHtmlAudioPlaying = false;
+      this.isHtmlAudioPaused = false;
     }
     this.revokeActiveObjectUrl();
 
@@ -1596,6 +1654,7 @@ class UniversalAudioPlayerService {
             audio.onerror = null;
             audio.onpause = null;
             audio.onloadedmetadata = null;
+            audio.ondurationchange = null;
             audio.pause();
           } catch {}
           if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
@@ -1613,6 +1672,7 @@ class UniversalAudioPlayerService {
         audio.onerror = null;
         audio.onpause = null;
         audio.onloadedmetadata = null;
+        audio.ondurationchange = null;
         if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
           this.revokeActiveObjectUrl();
         }
@@ -1630,11 +1690,18 @@ class UniversalAudioPlayerService {
         }
       };
 
+      const syncDurationFromAudio = () => {
+        if (token === this.playbackToken && Number.isFinite(audio.duration) && audio.duration > 0) {
+          this.setState({ durationSec: audio.duration, canSeek: true });
+        }
+      };
+
       try {
         audio.onended = null;
         audio.onerror = null;
         audio.onpause = null;
         audio.onloadedmetadata = null;
+        audio.ondurationchange = null;
         audio.pause();
         audio.muted = false;
         audio.volume = 1.0;
@@ -1643,11 +1710,8 @@ class UniversalAudioPlayerService {
         audio.playbackRate = effectiveRate;
         audio.load();
 
-        audio.onloadedmetadata = () => {
-          if (token === this.playbackToken && Number.isFinite(audio.duration) && audio.duration > 0) {
-            this.setState({ durationSec: audio.duration, canSeek: true });
-          }
-        };
+        audio.onloadedmetadata = syncDurationFromAudio;
+        audio.ondurationchange = syncDurationFromAudio;
 
         audio.onended = () => {
           finishStart(true);
@@ -1661,6 +1725,7 @@ class UniversalAudioPlayerService {
           audio.onerror = null;
           audio.onpause = null;
           audio.onloadedmetadata = null;
+          audio.ondurationchange = null;
           if (objectUrlToRevoke && this.activeObjectUrl === objectUrlToRevoke) {
             this.revokeActiveObjectUrl();
           }
@@ -1764,6 +1829,7 @@ class UniversalAudioPlayerService {
     engine: 'ai_stream' | 'offline_ai_vault';
     isSavedOffline: boolean;
     startOffsetSec?: number;
+    preserveStreamState?: { streamChunks?: Uint8Array[]; isStreaming: boolean };
   }): Promise<boolean> {
     const {
       pcm,
@@ -1774,7 +1840,8 @@ class UniversalAudioPlayerService {
       token,
       engine,
       isSavedOffline,
-      startOffsetSec = 0
+      startOffsetSec = 0,
+      preserveStreamState
     } = params;
     if (!ctx || pcm.byteLength < 200 || token !== this.playbackToken) return false;
     try {
@@ -1789,7 +1856,7 @@ class UniversalAudioPlayerService {
       const byteStart = Math.max(0, Math.min(pcm.byteLength - 2, byteStartRaw - (byteStartRaw % 2)));
       const effectiveRate = this.getEffectiveAudioPlaybackRate();
 
-      this.streamFinished = true;
+      this.streamFinished = !preserveStreamState?.isStreaming;
       this.nextStartTime = ctx.currentTime + 0.02;
       this.activeTtsSession = null;
       this.isHtmlAudioPlaying = false;
@@ -1797,6 +1864,7 @@ class UniversalAudioPlayerService {
       this.activePcmPlayback = {
         kind: 'pcm',
         pcm,
+        streamChunks: preserveStreamState?.streamChunks,
         sampleRate,
         speciesId,
         snippetId,
@@ -1805,7 +1873,9 @@ class UniversalAudioPlayerService {
         durationSec: totalDurationSec,
         startOffsetSec: safeOffsetSec,
         ctxStartTime: this.nextStartTime,
-        playbackRate: effectiveRate
+        playbackRate: effectiveRate,
+        isStreaming: Boolean(preserveStreamState?.isStreaming),
+        isPausedDuringStream: false
       };
 
       this.setState({
@@ -2404,6 +2474,7 @@ class UniversalAudioPlayerService {
         if (token !== this.playbackToken) return false;
 
         if (ctx.state === 'running') {
+          const myStreamId = this.streamSessionId;
           const reader = resp.body.getReader();
           const collected: Uint8Array[] = [];
           let pendingBytes: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
@@ -2415,7 +2486,7 @@ class UniversalAudioPlayerService {
 
           let totalStreamedBytes = 0;
           const flushChunkToAudio = (forceAll = false) => {
-            if (token !== this.playbackToken) return;
+            if (myStreamId !== this.streamSessionId) return;
             const usableLen = pendingBytes.byteLength - (pendingBytes.byteLength % 2);
             if (usableLen === 0) return;
             if (!forceAll && usableLen < MIN_STREAM_CHUNK) return;
@@ -2426,6 +2497,7 @@ class UniversalAudioPlayerService {
             totalStreamedBytes += usableLen;
 
             if (!startedPlayback) {
+              if (token !== this.playbackToken) return;
               startedPlayback = true;
               const effectiveRate = this.getEffectiveAudioPlaybackRate();
               this.activeTtsSession = null;
@@ -2434,6 +2506,7 @@ class UniversalAudioPlayerService {
               this.activePcmPlayback = {
                 kind: 'pcm',
                 pcm: new Uint8Array(0),
+                streamChunks: collected,
                 sampleRate: PCM_SAMPLE_RATE,
                 speciesId,
                 snippetId,
@@ -2443,7 +2516,8 @@ class UniversalAudioPlayerService {
                 startOffsetSec: 0,
                 ctxStartTime: this.nextStartTime,
                 playbackRate: effectiveRate,
-                isStreaming: true
+                isStreaming: true,
+                isPausedDuringStream: false
               };
               this.setState({
                 status: 'playing',
@@ -2455,19 +2529,27 @@ class UniversalAudioPlayerService {
                 errorMessage: null,
                 currentTimeSec: 0,
                 durationSec: totalStreamedBytes / (PCM_SAMPLE_RATE * 2),
-                canSeek: false
+                canSeek: true
               });
               this.startProgressTracker();
+              this.schedulePcmChunk(toSchedule, ctx, this.playbackToken, PCM_SAMPLE_RATE);
             } else if (this.activePcmPlayback && this.activePcmPlayback.isStreaming) {
               this.activePcmPlayback.durationSec = totalStreamedBytes / (PCM_SAMPLE_RATE * 2);
+              if (this.activePcmPlayback.isPausedDuringStream || this.state.status === 'paused') {
+                this.setState({
+                  durationSec: this.activePcmPlayback.durationSec,
+                  canSeek: true
+                });
+              } else {
+                this.schedulePcmChunk(toSchedule, ctx, this.playbackToken, PCM_SAMPLE_RATE);
+              }
             }
-            this.schedulePcmChunk(toSchedule, ctx, token, PCM_SAMPLE_RATE);
           };
 
           try {
             while (true) {
               const { done, value } = await reader.read();
-              if (token !== this.playbackToken) {
+              if (myStreamId !== this.streamSessionId) {
                 try {
                   await reader.cancel();
                 } catch {}
@@ -2485,7 +2567,12 @@ class UniversalAudioPlayerService {
             }
             flushChunkToAudio(true);
             this.streamFinished = true;
-            if (startedPlayback && this.activeSources.size === 0 && token === this.playbackToken) {
+            if (
+              startedPlayback &&
+              this.activeSources.size === 0 &&
+              this.state.status === 'playing' &&
+              myStreamId === this.streamSessionId
+            ) {
               this.activePcmPlayback = null;
               this.stopProgressTracker();
               this.setState({
@@ -2514,7 +2601,7 @@ class UniversalAudioPlayerService {
                 fullPcm.set(c, off);
                 off += c.byteLength;
               }
-              if (this.activePcmPlayback && token === this.playbackToken) {
+              if (this.activePcmPlayback && myStreamId === this.streamSessionId) {
                 this.activePcmPlayback.pcm = fullPcm;
                 this.activePcmPlayback.durationSec = fullPcm.byteLength / (PCM_SAMPLE_RATE * 2);
                 this.activePcmPlayback.isStreaming = false;
@@ -2527,7 +2614,7 @@ class UniversalAudioPlayerService {
               this.pcmMemoryCache.set(memKey, wavBytes);
               void saveOfflineVoiceClip(cacheId, lang, FAVOURITE_VOICE, wavBytes)
                 .then((saved) => {
-                  if (saved && token === this.playbackToken) {
+                  if (saved && myStreamId === this.streamSessionId) {
                     this.setState({ isCurrentSavedOffline: true });
                   }
                 })
@@ -3395,7 +3482,7 @@ class UniversalAudioPlayerService {
       if (this.nativeStopPromise) {
         await Promise.race([
           this.nativeStopPromise,
-          new Promise<void>((resolve) => setTimeout(resolve, 120))
+          new Promise<void>((resolve) => setTimeout(resolve, 220))
         ]);
         if (token !== this.playbackToken) return true;
       }
@@ -3483,6 +3570,9 @@ class UniversalAudioPlayerService {
           try {
             await nativeTts.speak(speakPayload);
           } catch {
+            // CRITICAL: Android nativeTts.stop() rejects the in-flight speak() Promise on pause/seek/stop.
+            // Never re-speak if the playbackToken has moved on!
+            if (token !== this.playbackToken) return true;
             await nativeTts.speak({
               text: chunk.text,
               lang: locale,
@@ -3501,6 +3591,7 @@ class UniversalAudioPlayerService {
                 resolve();
               }, chunk.pauseAfterMs);
             });
+            if (token !== this.playbackToken) return true;
           }
         }
 
