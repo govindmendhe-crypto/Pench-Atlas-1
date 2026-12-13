@@ -8,11 +8,11 @@ on:
       version_code:
         description: 'Optional Play Console Version Code (leave blank to auto-increment 1000 + run_number)'
         required: false
-        default: ''
+        default: '1029'
       version_name:
         description: 'Optional Version Name (leave blank to use package.json version)'
         required: false
-        default: ''
+        default: '2.0.29'
 
 concurrency:
   group: android-build-${{ github.ref }}
