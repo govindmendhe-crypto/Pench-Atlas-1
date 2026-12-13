@@ -1813,19 +1813,29 @@ function updateAppBuildGradle() {
 
   // Guarantee valid reverse-domain namespace & applicationId (never template com.getcapacitor.*)
   content = content.replace(/namespace\s*=?\s*["'][^"']*["']/, `namespace = "${APP_ID}"`);
-  content = content.replace(/applicationId\s+["'][^"']*["']/, `applicationId "${APP_ID}"`);
+  content = content.replace(/applicationId\s*=?\s*["'][^"']*["']/, `applicationId "${APP_ID}"`);
 
-  // Sync versionCode & versionName
-  content = content.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
-  content = content.replace(/versionName\s+"[^"]*"/, `versionName "${versionName}"`);
-
-  // Add ABI filters (64-bit + 32-bit compatibility, drops emulator x86 bloat)
-  if (!content.includes('abiFilters')) {
-    content = content.replace(
-      /defaultConfig\s*\{/,
-      `defaultConfig {\n        ndk {\n            abiFilters 'arm64-v8a', 'armeabi-v7a'\n        }`
-    );
+  // Sync versionCode & versionName (supports both Groovy `versionCode 1` and `versionCode = 1` syntax)
+  if (/versionCode\s*=?\s*\d+/.test(content)) {
+    content = content.replace(/versionCode\s*=?\s*\d+/, `versionCode ${versionCode}`);
+  } else {
+    content = content.replace(/defaultConfig\s*\{/, `defaultConfig {\n        versionCode ${versionCode}`);
   }
+  if (/versionName\s*=?\s*["'][^"']*["']/.test(content)) {
+    content = content.replace(/versionName\s*=?\s*["'][^"']*["']/, `versionName "${versionName}"`);
+  } else {
+    content = content.replace(/defaultConfig\s*\{/, `defaultConfig {\n        versionName "${versionName}"`);
+  }
+
+  // Verify versionCode was applied (prevents accidental versionCode 1 uploads that Play Console blocks)
+  if (!new RegExp(`versionCode\\s+${versionCode}\\b`).test(content)) {
+    throw new Error(`Failed to apply versionCode ${versionCode} in ${buildGradlePath}`);
+  }
+
+  // Do NOT restrict ndk.abiFilters in Play Store AABs — Google Play splits ABIs per device automatically.
+  // Restricting abiFilters can exclude existing x86/x86_64/tablet users from upgrading and trigger
+  // Play Console's "doesn't allow any existing users to upgrade" rollout block.
+  content = content.replace(/\n?\s*ndk\s*\{\s*abiFilters[^\}]*\}\s*/g, '\n');
 
   // Ensure 16 KB page-size alignment for Android 15+ Google Play compliance
   if (!content.includes('useLegacyPackaging')) {
@@ -1876,8 +1886,18 @@ function updateAppBuildGradle() {
 
   fs.writeFileSync(buildGradlePath, content, 'utf8');
   console.log(
-    `✅ Hardened app/build.gradle (id=${APP_ID}, versionCode=${versionCode}, versionName=${versionName}, 16KB aligned, R8 enabled)`
+    `✅ Hardened app/build.gradle (id=${APP_ID}, versionCode=${versionCode}, versionName=${versionName}, universal ABIs, 16KB aligned, R8 enabled)`
   );
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try {
+      fs.appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `### Android Build Metadata\n- **Package ID:** \`${APP_ID}\`\n- **versionCode:** \`${versionCode}\`\n- **versionName:** \`${versionName}\`\n- **minSdk / targetSdk:** \`${MIN_SDK}\` / \`${TARGET_SDK}\`\n\n`,
+        'utf8'
+      );
+    } catch {}
+  }
 }
 
 function updateGradleProperties() {
