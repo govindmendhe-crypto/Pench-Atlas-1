@@ -186,13 +186,6 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
     "license": "CC-BY",
     "source": "iNaturalist"
   },
-  "cenchrus_prieurii": {
-    "photoUrl": "https://object.jacq.org/europeana/W/1092480.jpg",
-    "thumbnailUrl": "https://object.jacq.org/europeana/W/1092480.jpg",
-    "photographer": "Escobar García,P. 1311/15",
-    "license": "http://creativecommons.org/licenses/by/4.0/",
-    "source": "GBIF (W)"
-  },
   "crotalaria_medicaginea": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/304874887/large.jpeg",
     "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/304874887/medium.jpeg",
@@ -815,13 +808,6 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
     "photographer": "SONU KUMAR",
     "license": "CC-BY-NC",
     "source": "iNaturalist"
-  },
-  "heteropogon_ritchiei": {
-    "photoUrl": "https://collections.nmnh.si.edu/media/?i=15193271&h=2000",
-    "thumbnailUrl": "https://collections.nmnh.si.edu/media/?i=15193271&h=2000",
-    "photographer": "Conveyor Belt",
-    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "source": "GBIF (US)"
   },
   "arthraxon_prionodes": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/381381187/large.jpeg",
@@ -1868,7 +1854,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "senna_occidentalis": {
     "photoUrl": "https://static.inaturalist.org/photos/94938432/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/94938432/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/94938432/medium.jpeg",
     "photographer": "Khushman Kaur",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1876,7 +1862,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "leucaena_leucocephala": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/medium.jpeg",
     "photographer": "felixf",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1884,7 +1870,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "mikania_micrantha": {
     "photoUrl": "https://static.inaturalist.org/photos/260999415/large.jpg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/260999415/small.jpg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/260999415/medium.jpg",
     "photographer": "LEIGH PATRICK MAMISAY",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1892,7 +1878,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "mimosa_diplotricha": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/medium.jpg",
     "photographer": "Bun Ng",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1900,7 +1886,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "dendrophthoe_falcata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/medium.jpeg",
     "photographer": "Radha Veach",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1908,7 +1894,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "viscum_articulatum": {
     "photoUrl": "https://static.inaturalist.org/photos/257189906/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/257189906/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/257189906/medium.jpeg",
     "photographer": ".",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1916,7 +1902,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "cassytha_filiformis": {
     "photoUrl": "https://static.inaturalist.org/photos/58488967/large.jpg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/58488967/small.jpg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/58488967/medium.jpg",
     "photographer": "Juliana Lins",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1924,7 +1910,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "striga_densiflora": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/medium.jpeg",
     "photographer": "Aniruddha Singhamahapatra",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1932,7 +1918,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "salvinia_molesta": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/medium.jpg",
     "photographer": "devnet",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1940,7 +1926,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "alternanthera_philoxeroides": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/large.JPG",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/small.JPG",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/medium.JPG",
     "photographer": "Judith Ellen Lopez",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1948,7 +1934,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "lemna_minor": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/medium.jpg",
     "photographer": "Joseph Knight",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1956,7 +1942,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "ceratophyllum_demersum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/medium.jpg",
     "photographer": "Avelino Vieira",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1964,7 +1950,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "potamogeton_crispus": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/medium.jpg",
     "photographer": "Susan Elliott",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1972,7 +1958,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "acanthospermum_hispidum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/medium.jpg",
     "photographer": "Payton Lott",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1980,7 +1966,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "cyanthillium_cinereum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/medium.jpeg",
     "photographer": "Shang-Kwei Wang",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -1988,7 +1974,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "sonchus_oleraceus": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/medium.jpg",
     "photographer": "zebedeugalinha",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -1996,7 +1982,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "xanthium_strumarium": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/medium.jpeg",
     "photographer": "Nathan Taylor",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2004,7 +1990,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "lagascea_mollis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/medium.jpg",
     "photographer": "Lucas Carbone",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2012,7 +1998,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "blumea_lacera": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/medium.jpeg",
     "photographer": "pbsg",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2020,7 +2006,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "digera_muricata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/medium.jpg",
     "photographer": "Noopur🍀",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2028,7 +2014,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "alternanthera_sessilis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/medium.jpg",
     "photographer": "botswanabugs",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2036,7 +2022,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "amaranthus_spinosus": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/medium.jpeg",
     "photographer": "Sergei Mosyakin",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2044,7 +2030,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "amaranthus_viridis": {
     "photoUrl": "https://static.inaturalist.org/photos/432065074/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/432065074/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/432065074/medium.jpeg",
     "photographer": "Stefan Dobrescu",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2052,7 +2038,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "croton_bonplandianus": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/medium.jpg",
     "photographer": "Naufal Urfi Dhiya'ulhaq",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2060,7 +2046,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "trianthema_portulacastrum": {
     "photoUrl": "https://static.inaturalist.org/photos/13826419/large.jpg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/13826419/small.jpg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/13826419/medium.jpg",
     "photographer": "Pablo L Ruiz",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2068,7 +2054,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "euphorbia_heterophylla": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/medium.jpeg",
     "photographer": "Ben Machado",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2076,7 +2062,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "euphorbia_prostrata": {
     "photoUrl": "https://static.inaturalist.org/photos/443360013/large.jpg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/443360013/small.jpg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/443360013/medium.jpg",
     "photographer": "Alenilson",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2084,7 +2070,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "chenopodium_album": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/medium.jpeg",
     "photographer": "Alyssa Russell",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2092,7 +2078,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "merremia_emarginata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/medium.jpeg",
     "photographer": "Radha Veach",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2100,7 +2086,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "sida_acuta": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/medium.jpg",
     "photographer": "Aditya Bari",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2108,7 +2094,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "malvastrum_coromandelianum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/medium.jpeg",
     "photographer": "Dewald du Plessis",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2116,7 +2102,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "ipomoea_pes_tigridis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/medium.jpeg",
     "photographer": "chiuluan",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2124,7 +2110,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "convolvulus_arvensis": {
     "photoUrl": "https://static.inaturalist.org/photos/47954665/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/47954665/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/47954665/medium.jpeg",
     "photographer": "Harm",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2132,7 +2118,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "calotropis_gigantea": {
     "photoUrl": "https://static.inaturalist.org/photos/55285470/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/55285470/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/55285470/medium.jpeg",
     "photographer": "Arman Kumar",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2140,7 +2126,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "corchorus_trilocularis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/medium.jpg",
     "photographer": "botswanabugs",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2148,7 +2134,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "solanum_americanum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/medium.jpg",
     "photographer": "Frederick Nunley",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2156,7 +2142,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "datura_stramonium": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/medium.jpg",
     "photographer": "jltasset",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2164,7 +2150,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "martynia_annua": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/medium.jpeg",
     "photographer": "Carlos Jiménez",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2172,7 +2158,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "cyperus_difformis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/medium.jpg",
     "photographer": "Franck Le Driant",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2180,7 +2166,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "cyperus_iria": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/medium.jpg",
     "photographer": "Pat Deacon",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2188,7 +2174,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "albizia_odoratissima": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/medium.jpeg",
     "photographer": "Aruna Gamuz",
     "license": "CC0",
     "source": "iNaturalist",
@@ -2196,7 +2182,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "terminalia_chebula": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/medium.jpg",
     "photographer": "Dinesh Valke",
     "license": "CC BY-SA",
     "source": "iNaturalist",
@@ -2204,7 +2190,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "albizia_lebbeck": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/medium.jpg",
     "photographer": "LauraReginaAC",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2212,7 +2198,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "hardwickia_binata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/medium.jpg",
     "photographer": "Denzil Britto",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2220,7 +2206,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "albizia_procera": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/medium.jpeg",
     "photographer": "ritirene",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2228,7 +2214,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "dalbergia_sissoo": {
     "photoUrl": "https://static.inaturalist.org/photos/455016657/large.jpeg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/455016657/small.jpeg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/455016657/medium.jpeg",
     "photographer": "shiaokao",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2236,7 +2222,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "desmodium_oojeinense": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/medium.jpeg",
     "photographer": "Kobita Dass Kolli",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2244,7 +2230,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "dalbergia_paniculata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/medium.jpeg",
     "photographer": "shivaprakash",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2252,7 +2238,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "garuga_pinnata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/medium.jpg",
     "photographer": "Ravuri Krishna Chaitanya",
     "license": "CC BY",
     "source": "iNaturalist",
@@ -2260,7 +2246,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "bridelia_retusa": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/medium.jpg",
     "photographer": "Dinesh Valke",
     "license": "CC BY-SA",
     "source": "iNaturalist",
@@ -2268,7 +2254,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "gardenia_resinifera": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/medium.jpeg",
     "photographer": "Radha Veach",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2276,7 +2262,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "ziziphus_mauritiana": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/medium.jpeg",
     "photographer": "Dr Anh Galat-Luong",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2284,7 +2270,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "gardenia_latifolia": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/medium.jpg",
     "photographer": "Dinesh Valke",
     "license": "CC BY-SA",
     "source": "iNaturalist",
@@ -2292,7 +2278,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "schrebera_swietenioides": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/medium.jpeg",
     "photographer": "Radha Veach",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2300,7 +2286,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "flacourtia_indica": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/medium.jpeg",
     "photographer": "Anderson Mesa C",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2308,7 +2294,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "strychnos_nux_vomica": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/medium.jpg",
     "photographer": "lanlin_lollipop",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2316,7 +2302,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "mallotus_philippensis": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/medium.jpeg",
     "photographer": "Greg Tasney",
     "license": "CC BY-SA",
     "source": "iNaturalist",
@@ -2324,7 +2310,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "casearia_elliptica": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/medium.jpeg",
     "photographer": "Radha Veach",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2332,7 +2318,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "miliusa_tomentosa": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/medium.jpeg",
     "photographer": "Haneesh K M",
     "license": "CC0",
     "source": "iNaturalist",
@@ -2340,7 +2326,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "ficus_virens": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/medium.jpeg",
     "photographer": "Shiwalee Samant",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2348,7 +2334,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "cochlospermum_religiosum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/medium.jpeg",
     "photographer": "Rujuta Vinod",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2356,7 +2342,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "limonia_acidissima": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/medium.jpg",
     "photographer": "saskya",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2364,7 +2350,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "strychnos_potatorum": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/medium.jpg",
     "photographer": "Aruna Gamuz",
     "license": "CC0",
     "source": "iNaturalist",
@@ -2372,7 +2358,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "vachellia_leucophloea": {
     "photoUrl": "https://static.inaturalist.org/photos/1888755/large.jpg",
-    "thumbnailUrl": "https://static.inaturalist.org/photos/1888755/small.jpg",
+    "thumbnailUrl": "https://static.inaturalist.org/photos/1888755/medium.jpg",
     "photographer": "Chandan Pandey",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2380,7 +2366,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "gmelina_arborea": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/large.jpg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/small.jpg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/medium.jpg",
     "photographer": "Om prakash",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2388,7 +2374,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "diospyros_montana": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/medium.jpeg",
     "photographer": "Vikas D Prasad",
     "license": "CC BY-SA",
     "source": "iNaturalist",
@@ -2396,7 +2382,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "kydia_calycina": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/medium.jpeg",
     "photographer": "Rujuta Vinod",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2404,7 +2390,7 @@ export const curatedSpeciesPhotos: Record<string, SpeciesPhotoEntry> = {
   },
   "pongamia_pinnata": {
     "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/large.jpeg",
-    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/small.jpeg",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/medium.jpeg",
     "photographer": "Chen Shu",
     "license": "CC BY-NC",
     "source": "iNaturalist",
@@ -2521,12 +2507,16 @@ export function getBotanicalPhotoPriorityScore(photo: {
   isManualUpload?: boolean;
   id?: string;
   source?: string;
-  attribution?: { source?: string };
+  caption?: string;
+  attribution?: { source?: string; photographer?: string };
 }): number {
   const rawUrl = photo.url || photo.photoUrl || photo.thumbnailUrl || '';
   if (!rawUrl) return -1;
   const lower = rawUrl.toLowerCase();
   if (lower.startsWith('data:image/svg+xml')) return 0;
+
+  const metaText = `${photo.source || ''} ${photo.caption || ''} ${photo.attribution?.source || ''} ${photo.attribution?.photographer || ''}`;
+  if (isHerbariumOrDiagramAsset(rawUrl, metaText)) return -100;
 
   if (photo.isManualUpload) return 100;
 
@@ -2538,13 +2528,20 @@ export function getBotanicalPhotoPriorityScore(photo: {
   const isSlowOriginal = lower.includes('/original.');
   const isOffline = id.startsWith('photo_offline_');
 
+  // Prefer full-plant / habit field photos over close-up bark/seed/stump-only fragments on species tiles
+  const detailText = `${lower} ${(photo.caption || '').toLowerCase()}`;
+  const isPartialFragment =
+    /\b(bark|trunk|stump|wood_grain|dry_seed|seed_close|seeds_only|pod_close|root_close)\b/i.test(detailText) &&
+    !/\b(whole|habit|full|tree|plant|canopy|grassland|habitat|meadow|flowering)\b/i.test(detailText);
+  const fragmentPenalty = isPartialFragment ? 10 : 0;
+
   if (isInat) {
-    if (isOffline) return isSlowOriginal ? 66 : 70;
-    return isSlowOriginal ? 75 : 85;
+    if (isOffline) return (isSlowOriginal ? 66 : 70) - fragmentPenalty;
+    return (isSlowOriginal ? 75 : 85) - fragmentPenalty;
   }
 
-  if (isOffline) return 20;
-  return 50;
+  if (isOffline) return 20 - fragmentPenalty;
+  return 50 - fragmentPenalty;
 }
 
 export function sortPhotosByPriority<T extends {
@@ -2655,24 +2652,10 @@ export const curatedSeedPhotos: Record<string, SpeciesPhotoEntry> = {
     "license": "CC BY 2.0",
     "source": "Wikimedia Commons"
   },
-  "vigna_radiata_wild": {
-    "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Vigna_radiata_MHNT.BOT.2009.17.4.jpg/960px-Vigna_radiata_MHNT.BOT.2009.17.4.jpg",
-    "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Vigna_radiata_MHNT.BOT.2009.17.4.jpg/960px-Vigna_radiata_MHNT.BOT.2009.17.4.jpg",
-    "photographer": "Roger Culos / Muséum de Toulouse",
-    "license": "CC BY-SA 3.0",
-    "source": "Wikimedia Commons"
-  },
   "vigna_mungo_wild": {
     "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/%E0%B0%AE%E0%B0%BF%E0%B0%A8%E0%B1%81%E0%B0%AE%E0%B0%B2%E0%B1%81...2.JPG/960px-%E0%B0%AE%E0%B0%BF%E0%B0%A8%E0%B1%81%E0%B0%AE%E0%B0%B2%E0%B1%81...2.JPG",
     "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/%E0%B0%AE%E0%B0%BF%E0%B0%A8%E0%B1%81%E0%B0%AE%E0%B0%B2%E0%B1%81...2.JPG/960px-%E0%B0%AE%E0%B0%BF%E0%B0%A8%E0%B1%81%E0%B0%AE%E0%B0%B2%E0%B1%81...2.JPG",
     "photographer": "Bhaskaranaidu",
-    "license": "CC BY-SA 3.0",
-    "source": "Wikimedia Commons"
-  },
-  "cajanus_cajanoides_wild": {
-    "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Cajanus_cajan_MHNT.BOT.2015.2.47.jpg/960px-Cajanus_cajan_MHNT.BOT.2015.2.47.jpg",
-    "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Cajanus_cajan_MHNT.BOT.2015.2.47.jpg/960px-Cajanus_cajan_MHNT.BOT.2015.2.47.jpg",
-    "photographer": "Roger Culos / Muséum de Toulouse",
     "license": "CC BY-SA 3.0",
     "source": "Wikimedia Commons"
   },
@@ -2711,13 +2694,6 @@ export const curatedSeedPhotos: Record<string, SpeciesPhotoEntry> = {
     "license": "Public domain",
     "source": "Wikimedia Commons"
   },
-  "mimosa_pudica": {
-    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Mimosa_pudica_MHNT.BOT.2004.0.0.495.jpg/960px-Mimosa_pudica_MHNT.BOT.2004.0.0.495.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Mimosa_pudica_MHNT.BOT.2004.0.0.495.jpg/960px-Mimosa_pudica_MHNT.BOT.2004.0.0.495.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "photographer": "Didier Descouens",
-    "license": "CC BY-SA 4.0",
-    "source": "Wikimedia Commons"
-  },
   "calotropis_procera": {
     "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Mature_seed_pod_of_Giant_Milkweed_%28Calotropis_procera%29_from_Rajasthan%2C_India_02.jpg/960px-Mature_seed_pod_of_Giant_Milkweed_%28Calotropis_procera%29_from_Rajasthan%2C_India_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Mature_seed_pod_of_Giant_Milkweed_%28Calotropis_procera%29_from_Rajasthan%2C_India_02.jpg/960px-Mature_seed_pod_of_Giant_Milkweed_%28Calotropis_procera%29_from_Rajasthan%2C_India_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -2746,13 +2722,6 @@ export const curatedSeedPhotos: Record<string, SpeciesPhotoEntry> = {
     "license": "CC BY 3.0 us",
     "source": "Wikimedia Commons"
   },
-  "withania_somnifera": {
-    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Withania_somnifera_MHNT.BOT.2012.10.13.jpg/960px-Withania_somnifera_MHNT.BOT.2012.10.13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Withania_somnifera_MHNT.BOT.2012.10.13.jpg/960px-Withania_somnifera_MHNT.BOT.2012.10.13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "photographer": "Roger Culos",
-    "license": "CC BY-SA 3.0",
-    "source": "Wikimedia Commons"
-  },
   "gymnema_sylvestre": {
     "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Gymnema_sylvestre_beans_sending_seeds_out.jpg/960px-Gymnema_sylvestre_beans_sending_seeds_out.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Gymnema_sylvestre_beans_sending_seeds_out.jpg/960px-Gymnema_sylvestre_beans_sending_seeds_out.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -2764,13 +2733,6 @@ export const curatedSeedPhotos: Record<string, SpeciesPhotoEntry> = {
     "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Physalis_minima_fruit_from_Kerala_-_20090520.jpg/960px-Physalis_minima_fruit_from_Kerala_-_20090520.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Physalis_minima_fruit_from_Kerala_-_20090520.jpg/960px-Physalis_minima_fruit_from_Kerala_-_20090520.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "photographer": "Ajaykuyiloor.",
-    "license": "CC BY-SA 3.0",
-    "source": "Wikimedia Commons"
-  },
-  "abrus_precatorius_med": {
-    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Abrus_precatorius_MHNT.BOT.2007.40.132.jpg/960px-Abrus_precatorius_MHNT.BOT.2007.40.132.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Abrus_precatorius_MHNT.BOT.2007.40.132.jpg/960px-Abrus_precatorius_MHNT.BOT.2007.40.132.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "photographer": "Roger Culos",
     "license": "CC BY-SA 3.0",
     "source": "Wikimedia Commons"
   },
@@ -3215,14 +3177,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC BY-SA 4.0",
       "source": "Wikimedia Commons",
       "caption": "Sehima sulcatum — Field Photo 5"
-    },
-    {
-      "photoUrl": "https://data.nhm.ac.uk/media/28f133bb-f21d-401c-8277-5c250d6d84c1",
-      "thumbnailUrl": "https://data.nhm.ac.uk/media/28f133bb-f21d-401c-8277-5c250d6d84c1",
-      "photographer": "John Firminger Duthie",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (NHMUK)",
-      "caption": "Sehima sulcatum — India"
     }
   ],
   "alysicarpus_vaginalis": [
@@ -4039,32 +3993,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC BY-NC",
       "source": "iNaturalist",
       "caption": "Cenchrus biflorus (Zurmi, NG-ZA, NG)"
-    }
-  ],
-  "cenchrus_prieurii": [
-    {
-      "photoUrl": "https://object.jacq.org/europeana/W/1092480.jpg",
-      "thumbnailUrl": "https://object.jacq.org/europeana/W/1092480.jpg",
-      "photographer": "Escobar García,P. 1311/15",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (W)",
-      "caption": "Cenchrus prieurii — Oman"
-    },
-    {
-      "photoUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/02470846.jpg",
-      "thumbnailUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/02470846.jpg",
-      "photographer": "W. N. Takeuchi, A. Gambia & T. Jisaka",
-      "license": "https://huh.harvard.edu/access-digital-reproductions-works-public-domain",
-      "source": "GBIF (A)",
-      "caption": "Cenchrus prieurii — Papua New Guinea"
-    },
-    {
-      "photoUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/02470831.jpg",
-      "thumbnailUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/02470831.jpg",
-      "photographer": "W. N. Takeuchi, D. Ama & N. H. S. Howcroft",
-      "license": "https://huh.harvard.edu/access-digital-reproductions-works-public-domain",
-      "source": "GBIF (A)",
-      "caption": "Cenchrus prieurii — Papua New Guinea"
     }
   ],
   "crotalaria_medicaginea": [
@@ -5843,22 +5771,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "source": "GBIF (iNaturalist)",
       "caption": "Capillipedium huegelii — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/8bd3490fac065717d2b6ec36df9c6653.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/8bd3490fac065717d2b6ec36df9c6653.jpg",
-      "photographer": "Duthie, J.F.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Capillipedium huegelii — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/c8609dd0b1b59c35678dd611cd81e0a1.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/c8609dd0b1b59c35678dd611cd81e0a1.jpg",
-      "photographer": "Matthew, K.M.; Mathew, K.T.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Capillipedium huegelii — India"
     }
   ],
   "echinochloa_colona": [
@@ -6845,14 +6757,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC-BY-NC",
       "source": "iNaturalist",
       "caption": "Chloris (八卦路, 南投市, TW)"
-    },
-    {
-      "photoUrl": "https://images.mobot.org/tropicosimages6/detailimages/TropicosImagesVol6/102406000/32DE272A-7E72-4850-9A79-3824A7D59BD1.jpg",
-      "thumbnailUrl": "https://images.mobot.org/tropicosimages6/detailimages/TropicosImagesVol6/102406000/32DE272A-7E72-4850-9A79-3824A7D59BD1.jpg",
-      "photographer": "MBG",
-      "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
-      "source": "GBIF (MO)",
-      "caption": "Chloris dolichostachya — Thailand"
     }
   ],
   "chrysopogon_polyphyllus": [
@@ -7645,14 +7549,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/publicdomain/zero/1.0/",
       "source": "GBIF (iNaturalist)",
       "caption": "Spodiopogon rhizophorus — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/4a20cee7c5ddbcf9fc530c1bfdfa8b2d.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/4a20cee7c5ddbcf9fc530c1bfdfa8b2d.jpg",
-      "photographer": "Ryves, T.B.; Clement, E.J.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Spodiopogon rhizophorus — India"
     }
   ],
   "leptochloa_chinensis": [
@@ -8365,24 +8261,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "caption": "Arthraxon lanceolatus (Rajasthan, IN)"
     }
   ],
-  "heteropogon_ritchiei": [
-    {
-      "photoUrl": "https://collections.nmnh.si.edu/media/?i=15193271&h=2000",
-      "thumbnailUrl": "https://collections.nmnh.si.edu/media/?i=15193271&h=2000",
-      "photographer": "Conveyor Belt",
-      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
-      "source": "GBIF (US)",
-      "caption": "Heteropogon ritchiei — Myanmar"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/e5966e74e0d8aa944405bd984f2ee90a.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/e5966e74e0d8aa944405bd984f2ee90a.jpg",
-      "photographer": "Santapau, H.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Heteropogon ritchiei — India"
-    }
-  ],
   "arthraxon_prionodes": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/381381187/large.jpeg",
@@ -8407,22 +8285,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "source": "GBIF (iNaturalist)",
       "caption": "Arthraxon prionodes — China"
-    },
-    {
-      "photoUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/01187661.jpg",
-      "thumbnailUrl": "https://s3.amazonaws.com/huhspecimenimages/JPG/01187661.jpg",
-      "photographer": "D. E. Boufford, H. G. Chen, J. T. Chen & G. Shi",
-      "license": "https://huh.harvard.edu/access-digital-reproductions-works-public-domain",
-      "source": "GBIF (A)",
-      "caption": "Arthraxon prionodes — China"
-    },
-    {
-      "photoUrl": "https://openherbarium.org/imglib/openherbarium/HazaraUniversityMansehra_HUP/HUP0001/1314_1667746402_lg.jpg",
-      "thumbnailUrl": "https://openherbarium.org/imglib/openherbarium/HazaraUniversityMansehra_HUP/HUP0001/1314_1667746402_lg.jpg",
-      "photographer": "Aqeel khan",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (Hazara University)",
-      "caption": "Arthraxon prionodes — Pakistan"
     }
   ],
   "abrus_precatorius": [
@@ -8683,30 +8545,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "source": "GBIF (iNaturalist)",
       "caption": "Danthonidium gammiei — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/2c22e5dbd29fa3f706360c0018231bb8.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/2c22e5dbd29fa3f706360c0018231bb8.jpg",
-      "photographer": "Sreekumar, P.V.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Danthonidium gammiei — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/3e5c8972be22894f5d96aae1eb1742c3.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/3e5c8972be22894f5d96aae1eb1742c3.jpg",
-      "photographer": "Fernandez, R.R",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Danthonidium gammiei — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/0a021000ad0e5f649cecbeade2267a97.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/0a021000ad0e5f649cecbeade2267a97.jpg",
-      "photographer": "Fernandez, R.R.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Danthonidium gammiei — India"
     }
   ],
   "glyphochloa_talbotii": [
@@ -8733,14 +8571,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC-BY-NC",
       "source": "iNaturalist",
       "caption": "Glyphochloa (Maharashtra, IN)"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/e56f23017abb89cee6a994cd810b677a.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/e56f23017abb89cee6a994cd810b677a.jpg",
-      "photographer": "Rao, R.S.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Glyphochloa talbotii — India"
     }
   ],
   "chrysopogon_zizanioides": [
@@ -9137,14 +8967,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC-BY",
       "source": "iNaturalist",
       "caption": "Arundinella (台灣南投縣)"
-    },
-    {
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Arundinella_metzii_Hochst_in_Miq_nmnhbotany_2154900_NMNH-00139582-000001.jpg/960px-Arundinella_metzii_Hochst_in_Miq_nmnhbotany_2154900_NMNH-00139582-000001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Arundinella_metzii_Hochst_in_Miq_nmnhbotany_2154900_NMNH-00139582-000001.jpg/960px-Arundinella_metzii_Hochst_in_Miq_nmnhbotany_2154900_NMNH-00139582-000001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "photographer": "National Museum of Natural History",
-      "license": "CC0",
-      "source": "Wikimedia Commons",
-      "caption": "Arundinella metzii — Wikimedia Commons"
     }
   ],
   "arundinella_mesophylla": [
@@ -9357,30 +9179,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/publicdomain/zero/1.0/",
       "source": "GBIF (iNaturalist)",
       "caption": "Glyphochloa forficulata — India"
-    },
-    {
-      "photoUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1024.jpg",
-      "thumbnailUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1024.jpg",
-      "photographer": "M. D. Nandikar",
-      "license": "CC BY 4.0",
-      "source": "GBIF (NGCPR01024)",
-      "caption": "Glyphochloa forficulata — India"
-    },
-    {
-      "photoUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1025.jpg",
-      "thumbnailUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1025.jpg",
-      "photographer": "D. C. Jadhav",
-      "license": "CC BY 4.0",
-      "source": "GBIF (NGCPR01025)",
-      "caption": "Glyphochloa forficulata — India"
-    },
-    {
-      "photoUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1026.jpg",
-      "thumbnailUrl": "https://ngcpr.org/magnify/smImg/GlyphochloaForficulata-1026.jpg",
-      "photographer": "D. C. Jadhav",
-      "license": "CC BY 4.0",
-      "source": "GBIF (NGCPR01026)",
-      "caption": "Glyphochloa forficulata — India"
     }
   ],
   "garnotia_arborum": [
@@ -9398,30 +9196,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "photographer": "S.MORE",
       "license": "http://creativecommons.org/publicdomain/zero/1.0/",
       "source": "GBIF (iNaturalist)",
-      "caption": "Garnotia arborum — India"
-    },
-    {
-      "photoUrl": "https://collections.nmnh.si.edu/media/?i=15178385&h=2000",
-      "thumbnailUrl": "https://collections.nmnh.si.edu/media/?i=15178385&h=2000",
-      "photographer": "Conveyor Belt",
-      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
-      "source": "GBIF (US)",
-      "caption": "Garnotia arborum — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/2dafe4a7eacb89cfe1abdb3114aae4a6.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/2dafe4a7eacb89cfe1abdb3114aae4a6.jpg",
-      "photographer": "Jarrett, F.M.; Saldanka, C.; Ramamoorthy, T.P.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
-      "caption": "Garnotia arborum — India"
-    },
-    {
-      "photoUrl": "https://d2jcv3kl45hlgi.cloudfront.net/4a55ecaffb475e0445c1b00ab665d9c1.jpg",
-      "thumbnailUrl": "https://d2jcv3kl45hlgi.cloudfront.net/4a55ecaffb475e0445c1b00ab665d9c1.jpg",
-      "photographer": "Jarrett, F.M.; Saldanka, C.; Ramamoorthy, T.P.",
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "source": "GBIF (K)",
       "caption": "Garnotia arborum — India"
     }
   ],
@@ -11355,30 +11129,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
       "source": "GBIF",
       "caption": "Swertia chirayita (India)"
-    },
-    {
-      "photoUrl": "https://iiif.rbge.org.uk/herb/iiif/E01582139/full/1600,/0/default.jpg",
-      "thumbnailUrl": "https://iiif.rbge.org.uk/herb/iiif/E01582139/full/1600,/0/default.jpg",
-      "photographer": "Edinburgh Kathmandu Tokyo Expedition,",
-      "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
-      "source": "GBIF",
-      "caption": "Swertia chirayita (Nepal)"
-    },
-    {
-      "photoUrl": "https://iiif.rbge.org.uk/herb/iiif/E01582139/full/300,/0/default.jpg",
-      "thumbnailUrl": "https://iiif.rbge.org.uk/herb/iiif/E01582139/full/300,/0/default.jpg",
-      "photographer": "Edinburgh Kathmandu Tokyo Expedition,",
-      "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
-      "source": "GBIF",
-      "caption": "Swertia chirayita (Nepal)"
-    },
-    {
-      "photoUrl": "https://iiif.rbge.org.uk/herb/iiif/E00576130/full/1600,/0/default.jpg",
-      "thumbnailUrl": "https://iiif.rbge.org.uk/herb/iiif/E00576130/full/1600,/0/default.jpg",
-      "photographer": "Edinburgh Kunming Sindhupalchok Expedition 2011 (EKSIN),",
-      "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
-      "source": "GBIF",
-      "caption": "Swertia chirayita (Nepal)"
     }
   ],
   "abelmoschus_ficulneus": [
@@ -13375,14 +13125,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "caption": "schleichera oleosa — Flowers / Inflorescence"
     },
     {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Schleichera_oleosa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-261.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Schleichera_oleosa_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-261.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "photographer": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-      "license": "Public domain",
-      "source": "Wikimedia Commons",
-      "caption": "schleichera oleosa — Trunk & Bark"
-    },
-    {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/531068115/large.jpg",
       "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/531068115/medium.jpg",
       "photographer": "Hari Mavelikara",
@@ -14335,14 +14077,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "caption": "lannea coromandelica — Summer Phenology"
     },
     {
-      "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Lannea_coromandelica_%28Houtt.%29_Merr.%3B_branch_with_leaves%2C_flo_Wellcome_V0042611.jpg/960px-Lannea_coromandelica_%28Houtt.%29_Merr.%3B_branch_with_leaves%2C_flo_Wellcome_V0042611.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Lannea_coromandelica_%28Houtt.%29_Merr.%3B_branch_with_leaves%2C_flo_Wellcome_V0042611.jpg/960px-Lannea_coromandelica_%28Houtt.%29_Merr.%3B_branch_with_leaves%2C_flo_Wellcome_V0042611.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "photographer": "Wikimedia Contributor",
-      "license": "CC BY 4.0",
-      "source": "Wikimedia Commons",
-      "caption": "lannea coromandelica — Flowers / Inflorescence"
-    },
-    {
       "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bark_of_Lannea_coramandelica.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
       "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bark_of_Lannea_coramandelica.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
       "photographer": "S. K. Gawali",
@@ -14357,14 +14091,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "license": "CC BY 3.0",
       "source": "Wikimedia Commons",
       "caption": "lannea coromandelica — Leaves / Foliage"
-    },
-    {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Indian_Golden_Oriole_%28Oriolus_kundoo%29%2C_eyeing_Lannea_coromandelica_fruit_W_IMG_7421.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Indian_Golden_Oriole_%28Oriolus_kundoo%29%2C_eyeing_Lannea_coromandelica_fruit_W_IMG_7421.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "photographer": "J.M.Garg",
-      "license": "CC BY 3.0",
-      "source": "Wikimedia Commons",
-      "caption": "lannea coromandelica — Fruit & Seed"
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/763294378/large.jpg",
@@ -15237,14 +14963,6 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
       "caption": "senegalia catechu — Flowers / Inflorescence"
     },
     {
-      "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Acacia_catechu_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Acacia_catechu_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "photographer": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-      "license": "Public domain",
-      "source": "Wikimedia Commons",
-      "caption": "senegalia catechu — Trunk & Bark"
-    },
-    {
       "photoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Khair_%28Acacia_catechu%29_leaves_%26_flowers_at_Hyderabad%2C_AP_W_IMG_7262.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
       "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Khair_%28Acacia_catechu%29_leaves_%26_flowers_at_Hyderabad%2C_AP_W_IMG_7262.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
       "photographer": "J.M.Garg",
@@ -15692,7 +15410,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "senna_occidentalis": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/94938432/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/94938432/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/94938432/medium.jpeg",
       "photographer": "Khushman Kaur",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15700,7 +15418,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/94917360/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/94917360/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/94917360/medium.jpeg",
       "photographer": "Anchal Rana",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15708,7 +15426,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/94913781/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/94913781/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/94913781/medium.jpeg",
       "photographer": "Gourav Joshi",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15718,7 +15436,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "leucaena_leucocephala": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/174541683/medium.jpeg",
       "photographer": "felixf",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15726,7 +15444,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341166/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341166/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341166/medium.jpeg",
       "photographer": "Nikolett Tóth",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15734,7 +15452,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341206/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341206/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/341341206/medium.jpeg",
       "photographer": "Nikolett Tóth",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15744,7 +15462,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "mikania_micrantha": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/260999415/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/260999415/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/260999415/medium.jpg",
       "photographer": "LEIGH PATRICK MAMISAY",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15752,7 +15470,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/251427490/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/251427490/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/251427490/medium.jpg",
       "photographer": "shiaokao",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15760,7 +15478,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/251427499/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/251427499/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/251427499/medium.jpg",
       "photographer": "shiaokao",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15770,7 +15488,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "mimosa_diplotricha": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031672/medium.jpg",
       "photographer": "Bun Ng",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15778,7 +15496,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031687/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031687/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031687/medium.jpg",
       "photographer": "Bun Ng",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15786,7 +15504,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031661/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031661/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/21031661/medium.jpg",
       "photographer": "Bun Ng",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15796,7 +15514,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "dendrophthoe_falcata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250599864/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15804,7 +15522,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600047/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600047/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600047/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15812,7 +15530,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600910/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600910/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250600910/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15822,7 +15540,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "viscum_articulatum": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/257189906/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/257189906/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/257189906/medium.jpeg",
       "photographer": ".",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15830,7 +15548,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/257189924/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/257189924/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/257189924/medium.jpeg",
       "photographer": ".",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15838,7 +15556,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/325729955/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/325729955/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/325729955/medium.jpg",
       "photographer": "dorayoyo",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15848,7 +15566,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "cassytha_filiformis": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/58488967/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/58488967/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/58488967/medium.jpg",
       "photographer": "Juliana Lins",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15856,7 +15574,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/58488974/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/58488974/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/58488974/medium.jpg",
       "photographer": "Juliana Lins",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15864,7 +15582,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/58489012/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/58489012/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/58489012/medium.jpg",
       "photographer": "Juliana Lins",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15874,7 +15592,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "striga_densiflora": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/94601938/medium.jpeg",
       "photographer": "Aniruddha Singhamahapatra",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15882,7 +15600,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/421537889/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/421537889/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/421537889/medium.jpeg",
       "photographer": "Dheeraj Bhardwaj",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15890,7 +15608,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/567210467/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/567210467/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/567210467/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15900,7 +15618,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "salvinia_molesta": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881458/medium.jpg",
       "photographer": "devnet",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15908,7 +15626,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881471/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881471/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/41881471/medium.jpg",
       "photographer": "devnet",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15916,7 +15634,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/89124297/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/89124297/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/89124297/medium.jpeg",
       "photographer": "www.rodrigodiazlab.com",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15926,7 +15644,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "alternanthera_philoxeroides": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/large.JPG",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/small.JPG",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964940/medium.JPG",
       "photographer": "Judith Ellen Lopez",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15934,7 +15652,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964941/large.JPG",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964941/small.JPG",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/3964941/medium.JPG",
       "photographer": "Judith Ellen Lopez",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15942,7 +15660,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/234101693/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/234101693/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/234101693/medium.jpg",
       "photographer": "sehnature",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15952,7 +15670,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "lemna_minor": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228682/medium.jpg",
       "photographer": "Joseph Knight",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15960,7 +15678,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228428/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228428/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673228428/medium.jpg",
       "photographer": "Joseph Knight",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15968,7 +15686,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673229132/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673229132/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/673229132/medium.jpg",
       "photographer": "Joseph Knight",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15978,7 +15696,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "ceratophyllum_demersum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226640/medium.jpg",
       "photographer": "Avelino Vieira",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15986,7 +15704,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226660/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226660/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116226660/medium.jpg",
       "photographer": "Avelino Vieira",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -15994,7 +15712,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/83138843/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/83138843/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/83138843/medium.jpeg",
       "photographer": "michelagabrieli",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16004,7 +15722,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "potamogeton_crispus": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826271/medium.jpg",
       "photographer": "Susan Elliott",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16012,7 +15730,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826283/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826283/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4826283/medium.jpg",
       "photographer": "Susan Elliott",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16020,7 +15738,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/169292355/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/169292355/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/169292355/medium.jpg",
       "photographer": "Kim Cabrera",
       "license": "CC BY-NC-ND",
       "source": "iNaturalist",
@@ -16030,7 +15748,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "acanthospermum_hispidum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/251935609/medium.jpg",
       "photographer": "Payton Lott",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16038,7 +15756,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/57075809/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/57075809/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/57075809/medium.jpeg",
       "photographer": "Sushant More",
       "license": "CC0",
       "source": "iNaturalist",
@@ -16046,7 +15764,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/265955193/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/265955193/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/265955193/medium.jpeg",
       "photographer": "Ornica Mashanzhi",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16056,7 +15774,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "cyanthillium_cinereum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181314327/medium.jpeg",
       "photographer": "Shang-Kwei Wang",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16064,7 +15782,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/179477118/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/179477118/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/179477118/medium.jpeg",
       "photographer": "董力銓",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16072,7 +15790,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/375436275/large.png",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/375436275/small.png",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/375436275/medium.png",
       "photographer": "greenshank",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16082,7 +15800,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "sonchus_oleraceus": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/756227032/medium.jpg",
       "photographer": "zebedeugalinha",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16090,7 +15808,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131297420/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131297420/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131297420/medium.jpg",
       "photographer": "Jean-Philippe BASUYAUX",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16098,7 +15816,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247903710/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247903710/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247903710/medium.jpg",
       "photographer": "Susan J. Hewitt",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16108,7 +15826,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "xanthium_strumarium": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/48111580/medium.jpeg",
       "photographer": "Nathan Taylor",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16116,7 +15834,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/53080424/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/53080424/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/53080424/medium.jpeg",
       "photographer": "Julia V. Shner",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16124,7 +15842,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/482251914/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/482251914/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/482251914/medium.jpeg",
       "photographer": "Corey Koala",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16134,7 +15852,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "lagascea_mollis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/625849410/medium.jpg",
       "photographer": "Lucas Carbone",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16142,7 +15860,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/158283202/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/158283202/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/158283202/medium.jpg",
       "photographer": "elpatitojuan",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16150,7 +15868,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/56171510/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/56171510/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/56171510/medium.jpeg",
       "photographer": "Ruth Ripley",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16160,7 +15878,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "blumea_lacera": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/317591271/medium.jpeg",
       "photographer": "pbsg",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16168,7 +15886,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95588850/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95588850/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95588850/medium.jpeg",
       "photographer": "Edgar Heim",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16176,7 +15894,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/345984948/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/345984948/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/345984948/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16186,7 +15904,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "digera_muricata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729571014/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16194,7 +15912,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/146630440/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/146630440/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/146630440/medium.jpeg",
       "photographer": "Aditya Bari",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16202,7 +15920,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/559706605/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/559706605/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/559706605/medium.jpg",
       "photographer": "Jugal Patel",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16212,7 +15930,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "alternanthera_sessilis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/122032799/medium.jpg",
       "photographer": "botswanabugs",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16220,7 +15938,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/434985684/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/434985684/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/434985684/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16228,7 +15946,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346723318/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346723318/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346723318/medium.jpeg",
       "photographer": "Brendan Kosnik",
       "license": "CC BY-NC-ND",
       "source": "iNaturalist",
@@ -16238,7 +15956,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "amaranthus_spinosus": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116814727/medium.jpeg",
       "photographer": "Sergei Mosyakin",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16246,7 +15964,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/531531305/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/531531305/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/531531305/medium.jpg",
       "photographer": "R. I. Slaton",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16254,7 +15972,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116812841/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116812841/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/116812841/medium.jpeg",
       "photographer": "Sergei Mosyakin",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16264,7 +15982,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "amaranthus_viridis": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/432065074/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/432065074/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/432065074/medium.jpeg",
       "photographer": "Stefan Dobrescu",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16272,7 +15990,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/99213257/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/99213257/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/99213257/medium.jpeg",
       "photographer": "Marta",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16280,7 +15998,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/571299692/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/571299692/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/571299692/medium.jpg",
       "photographer": "Faisal Jama",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16290,7 +16008,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "croton_bonplandianus": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/346367240/medium.jpg",
       "photographer": "Naufal Urfi Dhiya'ulhaq",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16298,7 +16016,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238008841/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238008841/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/238008841/medium.jpg",
       "photographer": "Larry Chen",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16306,7 +16024,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349634760/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349634760/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/349634760/medium.jpg",
       "photographer": "Naufal Urfi Dhiya'ulhaq",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16316,7 +16034,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "trianthema_portulacastrum": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/13826419/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/13826419/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/13826419/medium.jpg",
       "photographer": "Pablo L Ruiz",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16324,7 +16042,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/329630659/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/329630659/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/329630659/medium.jpg",
       "photographer": "pinkspoonbill",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16332,7 +16050,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/157281074/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/157281074/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/157281074/medium.jpeg",
       "photographer": "Salvador Sánchez",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16342,7 +16060,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "euphorbia_heterophylla": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/39012061/medium.jpeg",
       "photographer": "Ben Machado",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16350,7 +16068,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/40198294/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/40198294/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/40198294/medium.jpeg",
       "photographer": "Ben Machado",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16358,7 +16076,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/94740383/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/94740383/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/94740383/medium.jpeg",
       "photographer": "Møhìţ Bhãțţ",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16368,7 +16086,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "euphorbia_prostrata": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/443360013/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/443360013/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/443360013/medium.jpg",
       "photographer": "Alenilson",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16376,7 +16094,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/406443873/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/406443873/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/406443873/medium.jpeg",
       "photographer": "Paul Marcum",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16384,7 +16102,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/11591610/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/11591610/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/11591610/medium.jpeg",
       "photographer": "Nathan Taylor",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16394,7 +16112,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "chenopodium_album": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/30305743/medium.jpeg",
       "photographer": "Alyssa Russell",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16402,7 +16120,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/6316399/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/6316399/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/6316399/medium.jpg",
       "photographer": "Susan J. Hewitt",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16410,7 +16128,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/203593406/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/203593406/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/203593406/medium.jpg",
       "photographer": "stefanherda",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16420,7 +16138,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "merremia_emarginata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257239300/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16428,7 +16146,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/292208014/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/292208014/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/292208014/medium.jpeg",
       "photographer": "Teguh",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16436,7 +16154,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/738285366/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/738285366/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/738285366/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16446,7 +16164,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "sida_acuta": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/104208488/medium.jpg",
       "photographer": "Aditya Bari",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16454,7 +16172,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164614834/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164614834/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164614834/medium.jpeg",
       "photographer": "gena of Jesus",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16462,7 +16180,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569392825/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569392825/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569392825/medium.jpg",
       "photographer": "dicksonmunka",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16472,7 +16190,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "malvastrum_coromandelianum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/66673354/medium.jpeg",
       "photographer": "Dewald du Plessis",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16480,7 +16198,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/456372470/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/456372470/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/456372470/medium.jpeg",
       "photographer": "Sue Carnahan",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16488,7 +16206,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/124892963/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/124892963/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/124892963/medium.jpg",
       "photographer": "Antonio W. Salas",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16498,7 +16216,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "ipomoea_pes_tigridis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/307678707/medium.jpeg",
       "photographer": "chiuluan",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16506,7 +16224,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/27863895/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/27863895/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/27863895/medium.jpeg",
       "photographer": "葉子",
       "license": "CC0",
       "source": "iNaturalist",
@@ -16514,7 +16232,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/61950971/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/61950971/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/61950971/medium.jpg",
       "photographer": "Robert Taylor",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16524,7 +16242,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "convolvulus_arvensis": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/47954665/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/47954665/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/47954665/medium.jpeg",
       "photographer": "Harm",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16532,7 +16250,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/400954053/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/400954053/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/400954053/medium.jpg",
       "photographer": "sasita",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16540,7 +16258,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/150208645/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/150208645/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/150208645/medium.jpg",
       "photographer": "troja0014",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16550,7 +16268,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "calotropis_gigantea": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/55285470/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/55285470/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/55285470/medium.jpeg",
       "photographer": "Arman Kumar",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16558,7 +16276,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/191331309/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/191331309/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/191331309/medium.jpg",
       "photographer": "Susan J. Hewitt",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16566,7 +16284,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/95824486/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/95824486/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/95824486/medium.jpeg",
       "photographer": "Khushman Kaur",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16576,7 +16294,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "corchorus_trilocularis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/470903336/medium.jpg",
       "photographer": "botswanabugs",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16584,7 +16302,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/256282380/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/256282380/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/256282380/medium.jpeg",
       "photographer": "Bruce McLennan",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16592,7 +16310,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/233062556/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/233062556/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/233062556/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -16602,7 +16320,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "solanum_americanum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/95900662/medium.jpg",
       "photographer": "Frederick Nunley",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16610,7 +16328,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/5107937/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/5107937/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/5107937/medium.jpeg",
       "photographer": "Cedric Lee",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16618,7 +16336,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/584854070/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/584854070/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/584854070/medium.jpg",
       "photographer": "garlice99",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16628,7 +16346,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "datura_stramonium": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/453550004/medium.jpg",
       "photographer": "jltasset",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16636,7 +16354,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/440102319/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/440102319/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/440102319/medium.jpeg",
       "photographer": "Remington Tengs Jackson",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16644,7 +16362,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/153738013/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/153738013/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/153738013/medium.jpeg",
       "photographer": "Kevin Hale Boyes",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16654,7 +16372,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "martynia_annua": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/113492670/medium.jpeg",
       "photographer": "Carlos Jiménez",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16662,7 +16380,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/2430440/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/2430440/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/2430440/medium.jpg",
       "photographer": "Anne",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16670,7 +16388,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131996531/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131996531/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131996531/medium.jpeg",
       "photographer": "Garba",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16680,7 +16398,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "cyperus_difformis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/608925910/medium.jpg",
       "photographer": "Franck Le Driant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16688,7 +16406,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/318649659/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/318649659/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/318649659/medium.jpeg",
       "photographer": "Joao Tiago Tavares",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16696,7 +16414,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/97855278/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/97855278/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/97855278/medium.jpeg",
       "photographer": "Vladimir Yu. Arkhipov",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16706,7 +16424,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "cyperus_iria": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/96534011/medium.jpg",
       "photographer": "Pat Deacon",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16714,7 +16432,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/428234212/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/428234212/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/428234212/medium.jpeg",
       "photographer": "audrey005",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16722,7 +16440,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/82657652/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/82657652/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/82657652/medium.jpg",
       "photographer": "Douglas Goldman",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -16732,7 +16450,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "albizia_odoratissima": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422285085/medium.jpeg",
       "photographer": "Aruna Gamuz",
       "license": "CC0",
       "source": "iNaturalist",
@@ -16740,7 +16458,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/215169343/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/215169343/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/215169343/medium.jpeg",
       "photographer": "Wangworn Sankamethawee",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16748,7 +16466,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/372492856/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/372492856/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/372492856/medium.jpeg",
       "photographer": "Nagarjun uttur",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16756,7 +16474,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516057114/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516057114/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516057114/medium.jpg",
       "photographer": "Khant Ye Yint ( Lord Khanevyr ov Mandralyx)",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16764,7 +16482,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512774134/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512774134/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512774134/medium.jpg",
       "photographer": "Pubudini Jayakody",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16774,7 +16492,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "terminalia_chebula": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/236757944/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -16782,7 +16500,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/260470540/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/260470540/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/260470540/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16790,7 +16508,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/646198747/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/646198747/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/646198747/medium.jpg",
       "photographer": "Aniruddha Joshi",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16798,7 +16516,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/274124987/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/274124987/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/274124987/medium.jpg",
       "photographer": "Aom Khuanphirom",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16806,7 +16524,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/454668917/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/454668917/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/454668917/medium.jpeg",
       "photographer": "Abhishek Timothy Gopal",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16816,7 +16534,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "albizia_lebbeck": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/37650934/medium.jpg",
       "photographer": "LauraReginaAC",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16824,7 +16542,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/658334882/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/658334882/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/658334882/medium.jpg",
       "photographer": "J. Richard Abbott",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16832,7 +16550,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/455057046/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/455057046/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/455057046/medium.jpeg",
       "photographer": "shiaokao",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16840,7 +16558,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/37991799/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/37991799/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/37991799/medium.jpeg",
       "photographer": "Victor Manuel Arano Sierra",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16848,7 +16566,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/115143301/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/115143301/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/115143301/medium.jpg",
       "photographer": "allenhuang",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16858,7 +16576,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "hardwickia_binata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/745157561/medium.jpg",
       "photographer": "Denzil Britto",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16866,7 +16584,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719022765/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719022765/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719022765/medium.jpg",
       "photographer": "Ravuri Krishna Chaitanya",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16874,7 +16592,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/553121617/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/553121617/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/553121617/medium.jpg",
       "photographer": "Swarochi Tathagath",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16882,7 +16600,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58474695/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58474695/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58474695/medium.jpg",
       "photographer": "Mittal Gala",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16890,7 +16608,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/263519852/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/263519852/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/263519852/medium.jpeg",
       "photographer": "Shiwalee Samant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16900,7 +16618,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "albizia_procera": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252108116/medium.jpeg",
       "photographer": "ritirene",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -16908,7 +16626,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702672135/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702672135/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702672135/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16916,7 +16634,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/651652801/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/651652801/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/651652801/medium.jpg",
       "photographer": "gborealis",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16924,7 +16642,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/696317710/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/696317710/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/696317710/medium.jpg",
       "photographer": "Cane and Camera",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16932,7 +16650,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/712488919/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/712488919/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/712488919/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16942,7 +16660,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "dalbergia_sissoo": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/455016657/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/455016657/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/455016657/medium.jpeg",
       "photographer": "shiaokao",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16950,7 +16668,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/386344307/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/386344307/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/386344307/medium.jpeg",
       "photographer": "Azan Khan",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16958,7 +16676,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/304502924/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/304502924/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/304502924/medium.jpg",
       "photographer": "Vivek Patel",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16966,7 +16684,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569394852/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569394852/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/569394852/medium.jpg",
       "photographer": "zainabmusa_hassan2000",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16974,7 +16692,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/691887121/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/691887121/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/691887121/medium.jpg",
       "photographer": "Sahil - Abu Birder 🦩",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16984,7 +16702,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "desmodium_oojeinense": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/444027603/medium.jpeg",
       "photographer": "Kobita Dass Kolli",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -16992,7 +16710,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/101477996/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/101477996/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/101477996/medium.jpeg",
       "photographer": "Shiwalee Samant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17000,7 +16718,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/172022547/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/172022547/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/172022547/medium.jpeg",
       "photographer": "Shiwalee Samant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17008,7 +16726,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/62737965/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/62737965/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/62737965/medium.jpeg",
       "photographer": "Sushant More",
       "license": "CC0",
       "source": "iNaturalist",
@@ -17016,7 +16734,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/622394035/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/622394035/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/622394035/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17026,7 +16744,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "dalbergia_paniculata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/156070848/medium.jpeg",
       "photographer": "shivaprakash",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17036,7 +16754,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "garuga_pinnata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/719021821/medium.jpg",
       "photographer": "Ravuri Krishna Chaitanya",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17044,7 +16762,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/489208381/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/489208381/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/489208381/medium.jpeg",
       "photographer": "Jugal Patel",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17052,7 +16770,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250790630/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250790630/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250790630/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17060,7 +16778,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250789000/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250789000/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250789000/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17068,7 +16786,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250792544/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250792544/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250792544/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17078,7 +16796,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "bridelia_retusa": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/487436319/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17086,7 +16804,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/333559927/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/333559927/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/333559927/medium.jpeg",
       "photographer": "abiproject",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17094,7 +16812,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729527667/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729527667/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729527667/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17102,7 +16820,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729647954/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729647954/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/729647954/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17110,7 +16828,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/731262325/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/731262325/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/731262325/medium.jpg",
       "photographer": "Cane and Camera",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17120,7 +16838,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "gardenia_resinifera": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248668134/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17128,7 +16846,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/208943194/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/208943194/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/208943194/medium.jpeg",
       "photographer": "Pravin Kawale",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17136,7 +16854,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/132519949/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/132519949/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/132519949/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17144,7 +16862,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248644391/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248644391/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248644391/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17152,7 +16870,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248665724/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248665724/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248665724/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17162,7 +16880,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "ziziphus_mauritiana": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/114183430/medium.jpeg",
       "photographer": "Dr Anh Galat-Luong",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17170,7 +16888,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/29807552/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/29807552/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/29807552/medium.jpg",
       "photographer": "aswad andriyanto",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17178,7 +16896,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/13756608/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/13756608/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/13756608/medium.jpg",
       "photographer": "Samuel Brinker",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17186,7 +16904,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/298969707/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/298969707/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/298969707/medium.jpg",
       "photographer": "Melwallingford",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17194,7 +16912,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/272154773/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/272154773/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/272154773/medium.jpeg",
       "photographer": "Sindy Monserrat Cortes Echeagaray",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17204,7 +16922,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "gardenia_latifolia": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/153522377/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17212,7 +16930,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/137188011/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/137188011/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/137188011/medium.jpg",
       "photographer": "KANS",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17220,7 +16938,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/524923737/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/524923737/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/524923737/medium.jpg",
       "photographer": "Samarth Jain",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17228,7 +16946,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/550781516/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/550781516/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/550781516/medium.jpg",
       "photographer": "Muddam Vijay Dixit Reddy",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17236,7 +16954,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/710171893/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/710171893/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/710171893/medium.jpg",
       "photographer": "Ravuri Krishna Chaitanya",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17246,7 +16964,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "schrebera_swietenioides": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248308330/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17254,7 +16972,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248305846/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248305846/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/248305846/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17262,7 +16980,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702692841/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702692841/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/702692841/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17270,7 +16988,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/640168674/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/640168674/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/640168674/medium.jpg",
       "photographer": "Om prakash",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17278,7 +16996,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/515609411/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/515609411/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/515609411/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17288,7 +17006,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "flacourtia_indica": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/12053487/medium.jpeg",
       "photographer": "Anderson Mesa C",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17296,7 +17014,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54359157/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54359157/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54359157/medium.jpeg",
       "photographer": "Douglas Goldman",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17304,7 +17022,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516761345/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516761345/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/516761345/medium.jpg",
       "photographer": "Rob Keeney",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17312,7 +17030,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/266152532/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/266152532/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/266152532/medium.jpeg",
       "photographer": "Athena Philips",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17320,7 +17038,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/35080800/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/35080800/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/35080800/medium.jpeg",
       "photographer": "Alan R. Franck",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17330,7 +17048,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "strychnos_nux_vomica": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/273995796/medium.jpg",
       "photographer": "lanlin_lollipop",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17338,7 +17056,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/47765910/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/47765910/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/47765910/medium.jpeg",
       "photographer": "Siddarth Machado",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17346,7 +17064,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67888190/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67888190/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67888190/medium.jpg",
       "photographer": "berkovec",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17354,7 +17072,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58574795/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58574795/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/58574795/medium.jpg",
       "photographer": "Shiwalee Samant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17362,7 +17080,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/715417020/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/715417020/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/715417020/medium.jpg",
       "photographer": "Vishwa Wishtohelp",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17372,7 +17090,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "mallotus_philippensis": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/89556389/medium.jpeg",
       "photographer": "Greg Tasney",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17380,7 +17098,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54514920/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54514920/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54514920/medium.jpg",
       "photographer": "Greg Tasney",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17388,7 +17106,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/609428501/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/609428501/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/609428501/medium.jpg",
       "photographer": "littlesheri",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17396,7 +17114,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252081531/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252081531/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/252081531/medium.jpeg",
       "photographer": "Greg Tasney",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17404,7 +17122,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/249521406/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/249521406/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/249521406/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17414,7 +17132,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "casearia_elliptica": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250373345/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17422,7 +17140,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/284722679/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/284722679/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/284722679/medium.jpg",
       "photographer": "Vinod Shankar",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17430,7 +17148,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/511852004/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/511852004/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/511852004/medium.jpg",
       "photographer": "Aruna Gamuz",
       "license": "CC0",
       "source": "iNaturalist",
@@ -17438,7 +17156,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54308033/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54308033/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/54308033/medium.jpeg",
       "photographer": "Siddarth Machado",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17446,7 +17164,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250375663/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250375663/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250375663/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17456,7 +17174,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "miliusa_tomentosa": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/77418684/medium.jpeg",
       "photographer": "Haneesh K M",
       "license": "CC0",
       "source": "iNaturalist",
@@ -17464,7 +17182,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250130210/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250130210/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/250130210/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17472,7 +17190,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/700856167/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/700856167/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/700856167/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17480,7 +17198,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/475938818/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/475938818/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/475938818/medium.jpg",
       "photographer": "SONU KUMAR",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17488,7 +17206,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/125122716/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/125122716/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/125122716/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17498,7 +17216,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "ficus_virens": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/161904696/medium.jpeg",
       "photographer": "Shiwalee Samant",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17506,7 +17224,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247932627/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247932627/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/247932627/medium.jpeg",
       "photographer": "Radha Veach",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17514,7 +17232,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164985486/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164985486/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/164985486/medium.jpg",
       "photographer": "taston",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17522,7 +17240,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/716045343/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/716045343/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/716045343/medium.jpg",
       "photographer": "Noopur🍀",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17530,7 +17248,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/246302152/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/246302152/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/246302152/medium.jpg",
       "photographer": "andrewfull",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17540,7 +17258,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "cochlospermum_religiosum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/90595166/medium.jpeg",
       "photographer": "Rujuta Vinod",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17548,7 +17266,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257287708/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257287708/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/257287708/medium.jpeg",
       "photographer": "shivaprakash",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17556,7 +17274,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/257414630/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/257414630/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/257414630/medium.jpg",
       "photographer": "Vinod Shankar",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17564,7 +17282,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181079330/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181079330/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181079330/medium.jpg",
       "photographer": "Arun N",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17572,7 +17290,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/326853487/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/326853487/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/326853487/medium.jpeg",
       "photographer": "Rujuta Vinod",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17582,7 +17300,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "limonia_acidissima": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/689160176/medium.jpg",
       "photographer": "saskya",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17590,7 +17308,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/630725483/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/630725483/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/630725483/medium.jpg",
       "photographer": "Fadillatul Fatkhiyah",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17598,7 +17316,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/479281607/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/479281607/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/479281607/medium.jpeg",
       "photographer": "Денис",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17606,7 +17324,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/261981819/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/261981819/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/261981819/medium.jpeg",
       "photographer": "akula",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17614,7 +17332,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/42231257/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/42231257/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/42231257/medium.jpeg",
       "photographer": "Firos AK",
       "license": "CC BY",
       "source": "iNaturalist",
@@ -17624,7 +17342,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "strychnos_potatorum": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/512751688/medium.jpg",
       "photographer": "Aruna Gamuz",
       "license": "CC0",
       "source": "iNaturalist",
@@ -17632,7 +17350,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/229093730/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/229093730/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/229093730/medium.jpg",
       "photographer": "Bart Wursten",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17640,7 +17358,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/178565215/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/178565215/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/178565215/medium.jpg",
       "photographer": "Grant Reed",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17648,7 +17366,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422871826/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422871826/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422871826/medium.jpeg",
       "photographer": "Ehren",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17656,7 +17374,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422544485/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422544485/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422544485/medium.jpg",
       "photographer": "Bart Wursten",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17666,7 +17384,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "vachellia_leucophloea": [
     {
       "photoUrl": "https://static.inaturalist.org/photos/1888755/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/1888755/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/1888755/medium.jpg",
       "photographer": "Chandan Pandey",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17674,7 +17392,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/1888756/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/1888756/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/1888756/medium.jpg",
       "photographer": "Chandan Pandey",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17682,7 +17400,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/1888757/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/1888757/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/1888757/medium.jpg",
       "photographer": "Chandan Pandey",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17690,7 +17408,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/1888758/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/1888758/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/1888758/medium.jpg",
       "photographer": "Chandan Pandey",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17698,7 +17416,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/1888759/large.jpg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/1888759/small.jpg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/1888759/medium.jpg",
       "photographer": "Chandan Pandey",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17708,7 +17426,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "gmelina_arborea": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/714245217/medium.jpg",
       "photographer": "Om prakash",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17716,7 +17434,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181578759/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181578759/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/181578759/medium.jpeg",
       "photographer": "iles-ecologiques",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17724,7 +17442,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863317/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863317/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863317/medium.jpeg",
       "photographer": "Rishi Valley Biodiversity",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17732,7 +17450,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863449/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863449/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863449/medium.jpeg",
       "photographer": "Rishi Valley Biodiversity",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17740,7 +17458,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863451/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863451/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131863451/medium.jpeg",
       "photographer": "Rishi Valley Biodiversity",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17750,7 +17468,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "diospyros_montana": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715486/medium.jpeg",
       "photographer": "Vikas D Prasad",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17758,7 +17476,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715550/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715550/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715550/medium.jpeg",
       "photographer": "Vikas D Prasad",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17766,7 +17484,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715562/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715562/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715562/medium.jpeg",
       "photographer": "Vikas D Prasad",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17774,7 +17492,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715605/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715605/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715605/medium.jpeg",
       "photographer": "Vikas D Prasad",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17782,7 +17500,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715654/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715654/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/498715654/medium.jpeg",
       "photographer": "Vikas D Prasad",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17792,7 +17510,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "kydia_calycina": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327343884/medium.jpeg",
       "photographer": "Rujuta Vinod",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17800,7 +17518,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/338793262/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/338793262/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/338793262/medium.jpeg",
       "photographer": "Aditya Satish",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17808,7 +17526,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327344001/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327344001/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/327344001/medium.jpeg",
       "photographer": "Rujuta Vinod",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17816,7 +17534,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/694459031/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/694459031/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/694459031/medium.jpg",
       "photographer": "Devendra Bhardwaj",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17824,7 +17542,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131923209/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131923209/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/131923209/medium.jpg",
       "photographer": "Dinesh Valke",
       "license": "CC BY-SA",
       "source": "iNaturalist",
@@ -17834,7 +17552,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
   "pongamia_pinnata": [
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/large.jpeg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/small.jpeg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/67898007/medium.jpeg",
       "photographer": "Chen Shu",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17842,7 +17560,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://static.inaturalist.org/photos/372433841/large.jpeg",
-      "thumbnailUrl": "https://static.inaturalist.org/photos/372433841/small.jpeg",
+      "thumbnailUrl": "https://static.inaturalist.org/photos/372433841/medium.jpeg",
       "photographer": "Ýour loved Art Piece",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17850,7 +17568,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793425/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793425/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793425/medium.jpg",
       "photographer": "Karthik",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17858,7 +17576,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793439/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793439/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793439/medium.jpg",
       "photographer": "Karthik",
       "license": "CC BY-NC",
       "source": "iNaturalist",
@@ -17866,7 +17584,7 @@ export const curatedSpeciesGalleries: Record<string, SpeciesPhotoEntry[]> = {
     },
     {
       "photoUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793433/large.jpg",
-      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793433/small.jpg",
+      "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/185793433/medium.jpg",
       "photographer": "Karthik",
       "license": "CC BY-NC",
       "source": "iNaturalist",

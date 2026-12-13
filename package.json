@@ -9,15 +9,19 @@
     "preview": "vite preview",
     "start": "node server.ts",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.0.0",
     "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/device": "^8.0.0",
     "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.0",
     "@google/genai": "^3.6.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/qrcode": "^1.5.6",

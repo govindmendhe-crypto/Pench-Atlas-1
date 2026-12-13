@@ -1583,11 +1583,14 @@ class UniversalAudioPlayerService {
 
     const candidates: string[] = [];
     if (lang === 'mr') {
+      candidates.push(`./bundled-media/audio/${safeId}.m4a`);
+      candidates.push(`./bundled-media/audio/${safeId}_mr.m4a`);
       candidates.push(`./bundled-media/audio/${safeId}.mp3`);
       candidates.push(`./bundled-media/audio/${safeId}_mr.mp3`);
       candidates.push(`./bundled-media/audio/${safeId}.wav`);
       candidates.push(`./bundled-media/audio/${safeId}_mr.wav`);
     } else {
+      candidates.push(`./bundled-media/audio/${safeId}_${lang}.m4a`);
       candidates.push(`./bundled-media/audio/${safeId}_${lang}.mp3`);
       candidates.push(`./bundled-media/audio/${safeId}_${lang}.wav`);
     }
@@ -1678,46 +1681,36 @@ class UniversalAudioPlayerService {
       hadTransientError = true;
     }
 
-    // 2C. Universal HTTPS MP3/WAV stream from the configured GitHub repository CDN
-    if (this.githubRawAudioAvailability !== 'absent') {
-      try {
-        const packUrl = getAudioPackZipUrl();
-        const repoMatch = packUrl.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\//i);
-        const repoPath = repoMatch ? repoMatch[1] : 'umapaulzagde-sys/Pench-Atlas';
-        const fileNames =
-          lang === 'mr'
-            ? [`${safeId}.mp3`, `${safeId}_mr.mp3`, `${safeId}.wav`]
-            : [`${safeId}_${lang}.mp3`, `${safeId}_${lang}.wav`];
+    // 2C. Universal HTTPS MP3/M4A/WAV stream from the configured GitHub repository CDN
+    // (Never poison globally on a single species 404; rely on per-species onlineMp3MissCache)
+    try {
+      const packUrl = getAudioPackZipUrl();
+      const repoMatch = packUrl.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\//i);
+      const repoPath = repoMatch ? repoMatch[1] : 'umapaulzagde-sys/Pench-Atlas';
+      const fileNames =
+        lang === 'mr'
+          ? [`${safeId}.m4a`, `${safeId}.mp3`, `${safeId}_mr.m4a`, `${safeId}_mr.mp3`, `${safeId}.wav`]
+          : [`${safeId}_${lang}.m4a`, `${safeId}_${lang}.mp3`, `${safeId}_${lang}.wav`];
 
-        let sawAny404 = false;
-        let sawNetworkError = false;
-        for (const fileName of fileNames) {
-          const httpsUrl = `https://raw.githubusercontent.com/${repoPath}/main/public/bundled-media/audio/${fileName}`;
-          try {
-            const res = await fetchWithTimeout(httpsUrl, { mode: 'cors' }, 2200);
-            if (!res.ok) {
-              if (res.status === 404) sawAny404 = true;
-              continue;
-            }
-            const ct = (res.headers.get('content-type') || '').toLowerCase();
-            if (ct.includes('text/html')) continue;
-            const buf = await res.arrayBuffer();
-            if (buf.byteLength > 200) {
-              this.githubRawAudioAvailability = 'available';
-              this.onlineMp3MissCache.delete(missKey);
-              return new Uint8Array(buf);
-            }
-          } catch {
-            sawNetworkError = true;
-            hadTransientError = true;
+      for (const fileName of fileNames) {
+        const httpsUrl = `https://raw.githubusercontent.com/${repoPath}/main/public/bundled-media/audio/${fileName}`;
+        try {
+          const res = await fetchWithTimeout(httpsUrl, { mode: 'cors' }, 2200);
+          if (!res.ok) continue;
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (ct.includes('text/html')) continue;
+          const buf = await res.arrayBuffer();
+          if (buf.byteLength > 200) {
+            this.githubRawAudioAvailability = 'available';
+            this.onlineMp3MissCache.delete(missKey);
+            return new Uint8Array(buf);
           }
+        } catch {
+          hadTransientError = true;
         }
-        if (this.githubRawAudioAvailability === 'unknown' && sawAny404 && !sawNetworkError) {
-          this.githubRawAudioAvailability = 'absent';
-        }
-      } catch {
-        hadTransientError = true;
       }
+    } catch {
+      hadTransientError = true;
     }
 
     // Never poison miss cache on transient network timeouts/aborts
@@ -2293,10 +2286,10 @@ class UniversalAudioPlayerService {
               }
 
               const speedMult = this.state.speechRateMultiplier || 1;
-              const baseRate = isBotanicalName ? 0.85 : 0.9;
-              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.94 : 1;
+              const baseRate = isBotanicalName ? 0.96 : 1.0;
+              const alertFactor = !isBotanicalName && chunk.isSafetyAlert ? 0.98 : 1;
               const effectiveRate = Math.max(
-                0.65,
+                0.75,
                 Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
               );
 
@@ -2539,10 +2532,10 @@ class UniversalAudioPlayerService {
           }
 
           const speedMult = this.state.speechRateMultiplier || 1;
-          const baseRate = isBotanicalName ? 0.85 : 0.9;
-          const alertFactor = !isBotanicalName && currentPhrase.isSafetyAlert ? 0.94 : 1;
+          const baseRate = isBotanicalName ? 0.96 : 1.0;
+          const alertFactor = !isBotanicalName && currentPhrase.isSafetyAlert ? 0.98 : 1;
           const effectiveRate = Math.max(
-            0.65,
+            0.75,
             Math.min(1.4, Number((baseRate * speedMult * alertFactor).toFixed(2)))
           );
 

@@ -132,7 +132,7 @@ export const additionalGrassSpecies: GrassSpecies[] = [
     photoAttribution: {
       photographer: 'Sahyadri Botany Collective',
       license: 'CC BY 4.0',
-      source: 'Maharashtra Forest Herbarium'
+      source: 'Maharashtra Forest Field Survey'
     }
   },
   {

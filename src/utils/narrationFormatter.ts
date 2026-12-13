@@ -43,48 +43,459 @@ export interface NarrationFormatOptions {
 }
 
 /**
- * Offline phonetic pronunciation map for Pench botanical Latin names that
- * offline TTS engines commonly mispronounce (silent letters / Greek-Latin clusters).
- * Applied strictly to offline speech buffers — displayed scientific spelling is never modified.
+ * Clean, UNHYPHENATED English phonetic pronunciation fixes for Pench Latin genera
+ * with silent letters or Greek-Latin clusters.
+ * Zero hyphens are used so neural TTS never stumbles, spells letters, or clicks.
+ * Applied strictly to speech buffers — displayed scientific spelling is never modified.
  */
-const BOTANICAL_PRONUNCIATION_OVERRIDES: Array<[RegExp, string]> = [
-  [/\bPterocarpus\b/g, 'Terrocarpus'],
-  [/\bWrightia\b/g, 'Rye-tee-a'],
-  [/\bSchleichera\b/g, 'Shly-kera'],
-  [/\bChloroxylon\b/g, 'Kloro-zy-lon'],
-  [/\bCleistanthus\b/g, 'Kly-stan-thus'],
-  [/\bBuchanania\b/g, 'Bu-ka-na-nee-a'],
-  [/\bCymbopogon\b/g, 'Simbo-po-gon'],
-  [/\bHolarrhena\b/g, 'Ho-la-ree-na'],
-  [/\bLagerstroemia\b/g, 'Lager-stree-mee-a'],
-  [/\bSyzygium\b/g, 'Si-zi-jee-um'],
-  [/\bAegle\b/g, 'Ee-glee'],
-  [/\bChrysopogon\b/g, 'Kry-so-po-gon'],
-  [/\bDichanthium\b/g, 'Dy-kan-thee-um'],
-  [/\bAnogeissus\b/g, 'A-no-gy-sus'],
-  [/\bPhyllanthus\b/g, 'Fy-lan-thus'],
-  [/\bRauvolfia\b/g, 'Raw-vol-fee-a'],
-  [/\bCyperus\b/g, 'Sy-pe-rus'],
-  [/\bZiziphus\b/g, 'Zi-zi-fus'],
-  [/\bThemeda\b/g, 'Thee-mee-da'],
-  [/\bButea\b/g, 'Byoo-tee-a'],
-  [/\bDiospyros\b/g, 'Dy-o-spy-ros'],
-  [/\bMitragyna\b/g, 'My-tra-jy-na'],
-  [/\bGmelina\b/g, 'Me-ly-na'],
-  [/\bEuphorbia\b/g, 'Yoo-for-bee-a'],
-  [/\bCynodon\b/g, 'Sy-no-don'],
-  [/\bAilanthus\b/g, 'Ay-lan-thus'],
-  [/\bSoymida\b/g, 'Soy-mee-da'],
-  [/\bCelastrus\b/g, 'Se-las-trus'],
-  [/\bCissus\b/g, 'Sis-sus'],
-  [/\bEulaliopsis\b/g, 'Yoo-la-lee-op-sis'],
-  [/\bOphiuros\b/g, 'O-fee-yoo-ros'],
-  [/\bSchima\b/g, 'Sky-ma'],
-  [/\bPhyla\b/g, 'Fy-la'],
-  [/\bPennisetum\b/g, 'Pen-ni-see-tum'],
-  [/\bPaspalidium\b/g, 'Pas-pa-lid-ee-um'],
-  [/\bEchinochloa\b/g, 'E-ky-no-klo-a']
+const BOTANICAL_ENGLISH_OVERRIDES: Array<[RegExp, string]> = [
+  [/\bPterocarpus\b/g, 'Terocarpus'],
+  [/\bWrightia\b/g, 'Rytia'],
+  [/\bSchleichera\b/g, 'Shlykera'],
+  [/\bChloroxylon\b/g, 'Klorozylon'],
+  [/\bCleistanthus\b/g, 'Klystanthus'],
+  [/\bBuchanania\b/g, 'Bukanania'],
+  [/\bCymbopogon\b/g, 'Simbopogon'],
+  [/\bHolarrhena\b/g, 'Holarina'],
+  [/\bLagerstroemia\b/g, 'Lagerstreemia'],
+  [/\bSyzygium\b/g, 'Sizigium'],
+  [/\bAegle\b/g, 'Eegle'],
+  [/\bChrysopogon\b/g, 'Krysopogon'],
+  [/\bDichanthium\b/g, 'Dykanthium'],
+  [/\bAnogeissus\b/g, 'Anogysus'],
+  [/\bPhyllanthus\b/g, 'Filanthus'],
+  [/\bRauvolfia\b/g, 'Rauwolfia'],
+  [/\bCyperus\b/g, 'Syperus'],
+  [/\bZiziphus\b/g, 'Zizifus'],
+  [/\bThemeda\b/g, 'Thimida'],
+  [/\bButea\b/g, 'Byutea'],
+  [/\bDiospyros\b/g, 'Dyospyros'],
+  [/\bMitragyna\b/g, 'Mytragyna'],
+  [/\bGmelina\b/g, 'Melina'],
+  [/\bEuphorbia\b/g, 'Yuforbia'],
+  [/\bCynodon\b/g, 'Synodon'],
+  [/\bAilanthus\b/g, 'Aylanthus'],
+  [/\bSoymida\b/g, 'Soymida'],
+  [/\bCelastrus\b/g, 'Selastrus'],
+  [/\bCissus\b/g, 'Sisus'],
+  [/\bEulaliopsis\b/g, 'Yulaliopsis'],
+  [/\bOphiuros\b/g, 'Ofiyuros'],
+  [/\bSchima\b/g, 'Skyma'],
+  [/\bPhyla\b/g, 'Fyla'],
+  [/\bPennisetum\b/g, 'Penisitum'],
+  [/\bPaspalidium\b/g, 'Paspalidium'],
+  [/\bEchinochloa\b/g, 'Ekynokloa']
 ];
+
+/**
+ * Curated Pench botanical genera and species epithets in smooth Devanagari phonetics.
+ * Used ONLY inside Marathi (`mr`) and Hindi (`hi`) TTS speech buffers so `mr-IN`/`hi-IN`
+ * neural voices never script-switch to Latin mid-sentence (eliminating clicks & misspellings).
+ */
+const BOTANICAL_DEVANAGARI_MAP: Record<string, string> = {
+  // Major Pench Trees & Woody Genera
+  madhuca: 'मधुका',
+  tectona: 'टेक्टोना',
+  terminalia: 'टर्मिनालिया',
+  anogeissus: 'अ‍ॅनोगीसस',
+  butea: 'ब्युटिया',
+  diospyros: 'डायोस्पायरोस',
+  lagerstroemia: 'लॅगरस्ट्रोमिया',
+  pterocarpus: 'टेरोकार्पस',
+  buchanania: 'बुकानॅनिया',
+  boswellia: 'बॉस्वेलिया',
+  chloroxylon: 'क्लोरोझायलॉन',
+  cleistanthus: 'क्लाइस्टँथस',
+  schleichera: 'श्लॅकेरा',
+  mitragyna: 'मायट्रॅगायना',
+  wrightia: 'राइटिया',
+  holarrhena: 'होलॅरीना',
+  aegle: 'ईग्ल',
+  syzygium: 'सिझिगियम',
+  phyllanthus: 'फिलँथस',
+  ziziphus: 'झिझिफस',
+  gmelina: 'मेलिना',
+  bombax: 'बॉम्बॅक्स',
+  pongamia: 'पॉन्गॅमिया',
+  millettia: 'मिलेटिया',
+  bauhinia: 'बौहिनिया',
+  acacia: 'अकॅशिया',
+  senegalia: 'सेनेगॅलिया',
+  vachellia: 'वॅचेलिया',
+  albizia: 'अल्बिझिया',
+  cassia: 'कॅशिया',
+  senna: 'सेना',
+  dalbergia: 'डालबर्जिया',
+  azadirachta: 'अझाडिरॅक्टा',
+  ficus: 'फायकस',
+  mangifera: 'मँजिफेरा',
+  tamarindus: 'टॅमॅरिंडस',
+  dendrocalamus: 'डेंड्रोकॅलॅमस',
+  bambusa: 'बँबुसा',
+  sterculia: 'स्टर्क्युलिया',
+  lannea: 'लॅनिया',
+  garuga: 'गरुगा',
+  soymida: 'सोयमिडा',
+  ailanthus: 'आयलँथस',
+  haldina: 'हॅल्डिना',
+  careya: 'कॅरिया',
+  bridelia: 'ब्रिडेलिया',
+  casearia: 'कॅसेरिया',
+  flueggea: 'फ्लुजिया',
+  gardenia: 'गार्डेनिया',
+  grewia: 'ग्रुविया',
+  helicteres: 'हेलिक्टेरेस',
+  ixora: 'इक्सोरा',
+  kydia: 'किडिया',
+  mallotus: 'मॅलोटस',
+  morinda: 'मोरिंडा',
+  nyctanthes: 'निक्टँथेस',
+  oroxylum: 'ओरोझायलम',
+  semecarpus: 'सेमेकार्पस',
+  strychnos: 'स्ट्रिक्नॉस',
+  woodfordia: 'वुडफोर्डिया',
+  // Major Pench Grasses, Sedges & Legumes
+  dichanthium: 'डायकँथियम',
+  heteropogon: 'हेटेरोपोगॉन',
+  themeda: 'थिमेडा',
+  cymbopogon: 'सिंबोपोगॉन',
+  chrysopogon: 'क्रायसोपोगॉन',
+  cynodon: 'सायनोडॉन',
+  cyperus: 'सायपेरस',
+  ischaemum: 'इस्कीमम',
+  iseilema: 'आयसायलेमा',
+  apocopis: 'अ‍ॅपोकॉपिस',
+  aristida: 'अ‍ॅरिस्टिडा',
+  bothriochloa: 'बॉथ्रिओक्लोआ',
+  brachiaria: 'ब्रॅकियारिया',
+  chloris: 'क्लोरिस',
+  dactyloctenium: 'डॅक्टिलोक्टेनियम',
+  desmostachya: 'डेस्मोस्टॅकिया',
+  digitaria: 'डिजिटॅरिया',
+  echinochloa: 'एकिनोक्लोआ',
+  eleusine: 'इल्युसिन',
+  eragrostis: 'इरागॉस्टिस',
+  eulaliopsis: 'युलॅलिऑप्सिस',
+  imperata: 'इम्पेराटा',
+  ophiuros: 'ओफियुरॉस',
+  panicum: 'पॅनिकम',
+  paspalidium: 'पॅस्पॅलिडियम',
+  paspalum: 'पॅस्पॅलम',
+  pennisetum: 'पेनिसेटम',
+  saccharum: 'सॅकरम',
+  sehima: 'सेहिमा',
+  setaria: 'सेटॅरिया',
+  sorghum: 'सॉर्गम',
+  sporobolus: 'स्पोरोबोलस',
+  vetiveria: 'व्हेटिव्हेरिया',
+  stylosanthes: 'स्टायलोसँथेस',
+  desmodium: 'डेस्मोडियम',
+  crotalaria: 'क्रोटॅलॅरिया',
+  indigofera: 'इंडिगोफेरा',
+  tephrosia: 'टेफ्रोसिया',
+  alysicarpus: 'अ‍ॅलिसिकार्पस',
+  // Herbs, Climbers, Weeds & Medicinal Genera
+  lantana: 'लँटाना',
+  parthenium: 'पार्थेनियम',
+  chromolaena: 'क्रोमोलेना',
+  euphorbia: 'युफोर्बिया',
+  andrographis: 'अँड्रोग्राफिस',
+  withania: 'विथॅनिया',
+  asparagus: 'अ‍ॅस्पॅरॅगस',
+  tinospora: 'टिनोस्पोरा',
+  ocimum: 'ऑसिमम',
+  rauvolfia: 'रौवोल्फिया',
+  gloriosa: 'ग्लोरिओसा',
+  mucuna: 'म्युसुना',
+  abrus: 'अ‍ॅब्रस',
+  celastrus: 'सेलॅस्ट्रस',
+  cissus: 'सिसस',
+  phyla: 'फायला',
+  mimosa: 'मिमोसा',
+  calotropis: 'कॅलोट्रॉपिस',
+  datura: 'धतुरा',
+  argemone: 'आर्जेमोन',
+  achyranthes: 'अ‍ॅकिरँथेस',
+  boerhavia: 'बोअरहॅव्हिया',
+  tribulus: 'ट्रिब्युलस',
+  solanum: 'सोलॅनम',
+  sida: 'सायडा',
+  abutilon: 'अ‍ॅब्युटिलॉन',
+  hyptis: 'हिप्टिस',
+  xanthium: 'झँथियम',
+  // Frequent Botanical Epithets
+  longifolia: 'लाँगिफोलिया',
+  grandis: 'ग्रँडिस',
+  annulatum: 'अ‍ॅन्युलॅटम',
+  contortus: 'कॉन्टॉर्टस',
+  monosperma: 'मोनोस्पर्मा',
+  melanoxylon: 'मेलॅनोझायलॉन',
+  parviflora: 'पार्विफ्लोरा',
+  latifolia: 'लॅटिफोलिया',
+  tomentosa: 'टोमेंटोसा',
+  elliptica: 'एलिप्टिका',
+  arjuna: 'अर्जुना',
+  bellirica: 'बेलिरिका',
+  chebula: 'चेबुला',
+  marsupium: 'मार्सुपियम',
+  cochinchinensis: 'कोचिनचायनेन्सिस',
+  serrata: 'सेराटा',
+  swietenia: 'स्वीटेनिया',
+  collinus: 'कॉलिनस',
+  oleosa: 'ओलिओसा',
+  tinctoria: 'टिंक्टोरिया',
+  pubescens: 'प्युबेसेन्स',
+  marmelos: 'मार्मेलॉस',
+  cumini: 'क्युमिनी',
+  emblica: 'एम्बलिका',
+  mauritiana: 'मॉरिशियाना',
+  arborea: 'आर्बोरिया',
+  ceiba: 'सीबा',
+  pinnata: 'पिनॅटा',
+  racemosa: 'रेसेमोसा',
+  catechu: 'कॅटेचू',
+  nilotica: 'निलोटिका',
+  fistula: 'फिस्टुला',
+  tora: 'टोरा',
+  indica: 'इंडिका',
+  indicus: 'इंडिकस',
+  indicum: 'इंडिकम',
+  strictus: 'स्ट्रिक्टस',
+  urens: 'युरेन्स',
+  coromandelica: 'कोरोमंडेलिका',
+  camara: 'कमारा',
+  hysterophorus: 'हिस्टेरोफोरस',
+  odorata: 'ओडोराटा',
+  martinii: 'मार्टिनी',
+  fulvus: 'फल्वस',
+  dactylon: 'डॅक्टिलॉन',
+  triandra: 'ट्रायअँड्रा',
+  quadrivalvis: 'क्वाड्रिव्हॅल्व्हिस',
+  paniculata: 'पॅनिक्युलॅटा',
+  somnifera: 'सोम्निफेरा',
+  cordifolia: 'कॉर्डिफोलिया',
+  serpentina: 'सर्पेंटिना',
+  superba: 'सुपर्बा',
+  pruriens: 'प्रुरियेन्स',
+  rotundus: 'रोटुंडस',
+  cylindrica: 'सिलिंड्रिका',
+  spontaneum: 'स्पॉन्टेनियम',
+  bengalensis: 'बेंगॉलेन्सिस',
+  religiosa: 'रिलिजिओसा',
+  benghalensis: 'बेंगॉलेन्सिस',
+  nervosum: 'नर्व्होसम',
+  nervosus: 'नर्व्होसस',
+  pilosa: 'पायलोसा',
+  pilosum: 'पायलोसम',
+  officinalis: 'ऑफिसिनॅलिस',
+  sativa: 'सॅटायव्हा',
+  arvensis: 'आर्व्हेन्सिस',
+  procumbens: 'प्रोकम्बेन्स',
+  prostrata: 'प्रोस्ट्राटा',
+  trifolia: 'ट्रायफोलिया',
+  angustifolia: 'अँगुस्टिफोलिया',
+  acuminata: 'अ‍ॅक्युमिनाटा',
+  glabra: 'ग्लॅब्रा',
+  hirsuta: 'हिर्सुटा',
+  villosa: 'व्हिलोसा',
+  spinosus: 'स्पायनोसस',
+  spinosa: 'स्पायनोसा',
+  tenuifolia: 'टेन्युइफोलिया',
+  asiatica: 'एशियाटिका',
+  orientalis: 'ओरिएंटॅलिस',
+  malabarica: 'मलबारिका',
+  zeylanica: 'झेलॅनिका',
+  roxburghii: 'रॉक्सबर्गी',
+  wallichii: 'वॉलिची',
+  wightii: 'वायटी'
+};
+
+/**
+ * Clean algorithmic Latin-to-Devanagari phonetic transliterator for botanical words
+ * not yet listed in BOTANICAL_DEVANAGARI_MAP. Produces smooth, pronounceable Devanagari
+ * with zero Latin script switching.
+ */
+function transliterateLatinBotanicalWordToDevanagari(rawWord: string): string {
+  const clean = rawWord.replace(/[^a-zA-Z-]/g, '');
+  if (!clean) return rawWord;
+  const lower = clean.toLowerCase();
+  if (BOTANICAL_DEVANAGARI_MAP[lower]) {
+    return BOTANICAL_DEVANAGARI_MAP[lower];
+  }
+  if (lower.includes('-')) {
+    return lower
+      .split('-')
+      .filter(Boolean)
+      .map((part) => transliterateLatinBotanicalWordToDevanagari(part))
+      .join(' ');
+  }
+
+  // Normalize classic botanical Greek/Latin silent-letter & digraph spellings
+  let s = lower
+    .replace(/^pt/, 't')
+    .replace(/^ps/, 's')
+    .replace(/^wr/, 'r')
+    .replace(/^gn/, 'n')
+    .replace(/^gm/, 'm')
+    .replace(/^kn/, 'n')
+    .replace(/^ae/, 'ee')
+    .replace(/^oe/, 'ee')
+    .replace(/^eu/, 'yu')
+    .replace(/^x/, 'z')
+    .replace(/ph/g, 'f')
+    .replace(/ch/g, 'k')
+    .replace(/sch/g, 'sh')
+    .replace(/ck/g, 'k')
+    .replace(/qu/g, 'kw')
+    .replace(/ae/g, 'e')
+    .replace(/oe/g, 'e')
+    .replace(/rh/g, 'r')
+    .replace(/ce/g, 'se')
+    .replace(/ci/g, 'si')
+    .replace(/cy/g, 'sy');
+
+  const vowelsInit: Record<string, string> = {
+    aa: 'आ',
+    ee: 'ई',
+    ii: 'ई',
+    oo: 'ऊ',
+    uu: 'ऊ',
+    ai: 'ऐ',
+    au: 'औ',
+    ou: 'औ',
+    a: 'अ',
+    e: 'ए',
+    i: 'इ',
+    o: 'ओ',
+    u: 'उ',
+    y: 'य'
+  };
+  const vowelMatra: Record<string, string> = {
+    aa: 'ा',
+    ee: 'ी',
+    ii: 'ी',
+    oo: 'ू',
+    uu: 'ू',
+    ai: 'ै',
+    au: 'ौ',
+    ou: 'ौ',
+    a: 'ा',
+    e: 'े',
+    i: 'ि',
+    o: 'ो',
+    u: 'ु',
+    y: 'ि'
+  };
+  const consonants: Record<string, string> = {
+    sh: 'श',
+    th: 'थ',
+    dh: 'ध',
+    bh: 'भ',
+    kh: 'ख',
+    gh: 'घ',
+    jh: 'झ',
+    ng: 'ंग',
+    k: 'क',
+    c: 'क',
+    q: 'क',
+    g: 'ग',
+    j: 'ज',
+    t: 'ट',
+    d: 'ड',
+    n: 'न',
+    p: 'प',
+    f: 'फ',
+    b: 'ब',
+    m: 'म',
+    r: 'र',
+    l: 'ल',
+    v: 'व्ह',
+    w: 'व',
+    s: 'स',
+    z: 'झ',
+    h: 'ह',
+    x: 'क्स'
+  };
+
+  const isVowelChar = (ch: string) => /[aeiou]/.test(ch);
+  let out = '';
+  let i = 0;
+  let lastWasConsonant = false;
+
+  while (i < s.length) {
+    const two = s.slice(i, i + 2);
+    const one = s[i];
+
+    // Check 2-char vowels first
+    if (
+      two === 'aa' ||
+      two === 'ee' ||
+      two === 'ii' ||
+      two === 'oo' ||
+      two === 'uu' ||
+      two === 'ai' ||
+      two === 'au' ||
+      two === 'ou'
+    ) {
+      out += lastWasConsonant ? vowelMatra[two] : vowelsInit[two];
+      lastWasConsonant = false;
+      i += 2;
+      continue;
+    }
+
+    // Check 1-char vowels (treat 'y' as vowel when after consonant)
+    if (isVowelChar(one) || (one === 'y' && lastWasConsonant)) {
+      if (lastWasConsonant) {
+        if (one === 'a') {
+          // Inherent 'a' unless at word end where botanical Latin -a is long 'आ' (e.g. Madhuca -> मधुका)
+          if (i === s.length - 1) out += 'ा';
+        } else {
+          out += vowelMatra[one] || '';
+        }
+      } else {
+        out += vowelsInit[one] || '';
+      }
+      lastWasConsonant = false;
+      i += 1;
+      continue;
+    }
+
+    // Double identical consonant -> emit once cleanly
+    if (i + 1 < s.length && s[i] === s[i + 1] && !isVowelChar(one)) {
+      i += 1;
+      continue;
+    }
+
+    // Check 2-char consonants
+    const cons2 = consonants[two];
+    if (cons2) {
+      if (lastWasConsonant && two !== 'ng') {
+        out += '्';
+      }
+      out += cons2;
+      lastWasConsonant = two !== 'ng';
+      i += 2;
+      continue;
+    }
+
+    // Check 1-char consonant (including word-initial 'y')
+    const cons1 = one === 'y' ? 'य' : consonants[one];
+    if (cons1) {
+      if (lastWasConsonant) {
+        // Use natural halant for crisp consonant clusters, except before 'h'
+        out += '्';
+      }
+      out += cons1;
+      lastWasConsonant = true;
+      i += 1;
+      continue;
+    }
+
+    i += 1;
+  }
+
+  return out || clean;
+}
 
 /**
  * Common capitalized English sentence starters that must NOT be mistaken for Latin genera
@@ -148,89 +559,118 @@ const NON_EPITHET_ENGLISH_WORDS = new Set([
 export function applyBotanicalPronunciationOverrides(text: string): string {
   let out = String(text || '');
   if (!out || !/[A-Z]/.test(out)) return out;
-  for (const [rx, replacement] of BOTANICAL_PRONUNCIATION_OVERRIDES) {
+  for (const [rx, replacement] of BOTANICAL_ENGLISH_OVERRIDES) {
     out = out.replace(rx, replacement);
   }
   return out;
 }
 
 /**
- * Formats an isolated Latin botanical / scientific name for poised, unhurried,
- * crystal-clear pronunciation (e.g. "Madhuca longifolia (J.Konig) J.F.Macbr." -> "Madhuca, longifolia.").
+ * Strips taxonomic author citations & infraspecific punctuation from a Latin scientific name.
+ */
+function stripBotanicalAuthorities(raw: string): string {
+  let clean = String(raw || '').trim();
+  if (!clean) return '';
+  clean = clean.replace(/\([^)]*\)/g, ' ');
+  clean = clean
+    .replace(/\bvar\.\s*/gi, ' variety ')
+    .replace(/\b(?:subsp|ssp)\.\s*/gi, ' subspecies ')
+    .replace(/\bf\.\s*/gi, ' forma ')
+    .replace(/\bspp?\.\s*/gi, ' species ')
+    .replace(/\s*[×x]\s+(?=[a-z])/g, ' hybrid ');
+
+  clean = clean.replace(
+    /\s+(?:ex\s+)?(?:[A-Z][a-z]{0,5}\.|[A-Z]\.|Linn\.?|Roxb\.?|DC\.?|Willd\.?|Retz\.?|Pers\.?|Benth\.?|Hook\.?f\.?|Kuntze|Stapf|Wall\.?|Wight|Arn\.?|Lam\.?|Desf\.?|P\.Beauv\.?|J\.F\.Macbr\.?)(?:\s+.*)?$/,
+    ''
+  );
+  return clean.replace(/[*_`~[\]{}<>]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Formats an isolated Latin botanical / scientific name for smooth, natural,
+ * crystal-clear pronunciation (NO hyphens, NO forced mid-binomial comma glitches).
  */
 export function formatBotanicalNameForNarration(
   scientificName: string,
   applyOfflinePhonetics = true
 ): string {
-  let clean = String(scientificName || '').trim();
-  if (!clean) return '';
-
-  // Remove parenthetical author citations like "(L.) Pers." or "(J.Konig)"
-  clean = clean.replace(/\([^)]*\)/g, ' ');
-
-  // Normalize infraspecific abbreviations into spoken words
-  clean = clean
-    .replace(/\bvar\.\s*/gi, ', variety ')
-    .replace(/\b(?:subsp|ssp)\.\s*/gi, ', subspecies ')
-    .replace(/\bf\.\s*/gi, ', forma ')
-    .replace(/\bspp?\.\s*/gi, ', species ')
-    .replace(/\s*[×x]\s+(?=[a-z])/g, ' hybrid ');
-
-  // Strip trailing taxonomic authority abbreviations (e.g. "L.", "Roxb.", "DC.", "ex Benth.")
-  clean = clean.replace(
-    /\s+(?:ex\s+)?(?:[A-Z][a-z]{0,5}\.|[A-Z]\.|Linn\.?|Roxb\.?|DC\.?|Willd\.?|Retz\.?|Pers\.?|Benth\.?|Hook\.?f\.?|Kuntze|Stapf|Wall\.?|Wight|Arn\.?|Lam\.?|Desf\.?|P\.Beauv\.?|J\.F\.Macbr\.?)(?:\s+.*)?$/,
-    ''
-  );
-
-  clean = clean.replace(/[*_`~[\]{}<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  let clean = stripBotanicalAuthorities(scientificName);
   if (!clean) return String(scientificName || '').trim();
 
   if (applyOfflinePhonetics) {
     clean = applyBotanicalPronunciationOverrides(clean);
   }
 
-  // Add a subtle, poised breath comma between Genus and species epithet
-  const words = clean.split(' ').filter(Boolean);
-  if (words.length >= 2 && !words[0].endsWith(',')) {
-    const genus = words[0];
-    const rest = words.slice(1).join(' ');
-    return `${genus}, ${rest}.`;
-  }
-
   return clean.endsWith('.') ? clean : `${clean}.`;
 }
 
 /**
- * Smoothly wraps embedded Latin binomial names inside flowing prose with subtle comma
- * pauses (e.g. `Madhuca longifolia` -> `Madhuca, longifolia`) so TTS articulates them
- * gracefully instead of rushing or spelling them out.
+ * Smoothly formats embedded Latin binomial names inside flowing prose:
+ *  - For Marathi (`mr`) and Hindi (`hi`) speech buffers (`applyOfflinePhonetics = true`),
+ *    converts Latin scientific names into smooth Devanagari phonetics so `mr-IN`/`hi-IN`
+ *    neural TTS never script-switches mid-sentence (zero clicks, zero letter-spelling).
+ *  - For English (`en`), applies clean unhyphenated silent-letter fixes with NO forced mid-binomial commas.
  */
 function formatEmbeddedBinomialsForSpeech(
   text: string,
+  lang: Language,
   applyOfflinePhonetics: boolean
 ): string {
   let out = text;
 
+  const isDevanagariSpeech = applyOfflinePhonetics && (lang === 'mr' || lang === 'hi');
+
+  // Strip trailing taxonomic authorities immediately after binomials (e.g. "Tectona grandis L.f.")
+  out = out.replace(
+    /\b([A-Z][a-z]{3,})\s+([a-z][a-z-]{3,})\s+(?:L\.f\.|Linn\.?|Roxb\.?|DC\.?|Willd\.?|Retz\.?|Pers\.?|Benth\.?|Hook\.?f\.?|Wall\.?|Lam\.?|Desf\.?|Stapf)\b/g,
+    '$1 $2'
+  );
+
   // Match Latin binomials: Capitalized Genus (4+ letters) + lowercase Latin epithet (4+ letters)
   // with optional infraspecific rank (var. / subsp. / ssp.).
   out = out.replace(
-    /\b([A-Z][a-z]{3,})\s+([a-z][a-z-]{3,})(?:\s+(var\.|subsp\.|ssp\.)\s+([a-z][a-z-]{2,}))?\b/g,
+    /\b([A-Z][a-z]{3,})\s+([a-z][a-z-]{3,})(?:\s+(var\.|subsp\.|ssp\.|variety|subspecies)\s+([a-z][a-z-]{2,}))?\b/g,
     (full, genus: string, epithet: string, rank?: string, infra?: string) => {
       if (NON_GENUS_ENGLISH_WORDS.has(genus) || NON_EPITHET_ENGLISH_WORDS.has(epithet)) {
         return full;
       }
+      if (isDevanagariSpeech) {
+        const gDev = transliterateLatinBotanicalWordToDevanagari(genus);
+        const eDev = transliterateLatinBotanicalWordToDevanagari(epithet);
+        if (rank && infra) {
+          const rankWord = /var/i.test(rank)
+            ? lang === 'mr'
+              ? 'प्रकार'
+              : 'किस्म'
+            : 'उपप्रजाति';
+          const iDev = transliterateLatinBotanicalWordToDevanagari(infra);
+          return `${gDev} ${eDev} ${rankWord} ${iDev}`;
+        }
+        return `${gDev} ${eDev}`;
+      }
+
       const spokenGenus = applyOfflinePhonetics
         ? applyBotanicalPronunciationOverrides(genus)
         : genus;
       if (rank && infra) {
         const spokenRank = /var/i.test(rank) ? 'variety' : 'subspecies';
-        return `${spokenGenus}, ${epithet}, ${spokenRank} ${infra}`;
+        return `${spokenGenus} ${epithet} ${spokenRank} ${infra}`;
       }
-      return `${spokenGenus}, ${epithet}`;
+      return `${spokenGenus} ${epithet}`;
     }
   );
 
-  if (applyOfflinePhonetics) {
+  // In Marathi/Hindi speech buffers, also convert any remaining isolated Latin botanical genera
+  // (e.g., "Dichanthium" or "Madhuca" mentioned solo) into smooth Devanagari phonetics.
+  if (isDevanagariSpeech) {
+    out = out.replace(/\b([A-Z][a-z]{3,})\b/g, (word) => {
+      const lower = word.toLowerCase();
+      if (BOTANICAL_DEVANAGARI_MAP[lower]) {
+        return BOTANICAL_DEVANAGARI_MAP[lower];
+      }
+      return word;
+    });
+  } else if (applyOfflinePhonetics) {
     out = applyBotanicalPronunciationOverrides(out);
   }
 
@@ -564,6 +1004,12 @@ function formatSingleParagraphForNarration(
 
   if (!text) return '';
 
+  // Strip botanical taxonomic author citations right after binomials (e.g. "Madhuca longifolia (J.Konig) J.F.Macbr." -> "Madhuca longifolia")
+  text = text.replace(
+    /\b([A-Z][a-z]{3,}\s+[a-z][a-z-]{3,})(?:\s*\([A-Za-z.\s&'-]{1,24}\))?(?:\s+(?:ex\s+)?(?:(?:[A-Z]\.){1,3}\s*[A-Z][a-z]{1,12}\.?|[A-Z][a-z]{0,5}\.|Linn\.?|Roxb\.?|DC\.?|Willd\.?|Retz\.?|Pers\.?|Benth\.?|Hook\.?f\.?|Wall\.?|Lam\.?|Desf\.?|Stapf|Kuntze))+/g,
+    '$1'
+  );
+
   // Remove dangling empty parentheses and smooth informative parentheticals into comma pauses
   text = text
     .replace(/\(\s*\)/g, ' ')
@@ -590,11 +1036,9 @@ function formatSingleParagraphForNarration(
     .replace(/\s{2,}/g, ' ')
     .trim();
 
-  // Format embedded Latin scientific binomials smoothly with subtle comma pauses when preparing TTS buffers
-  if (insertBinomialPause) {
-    text = formatEmbeddedBinomialsForSpeech(text, applyOfflinePhonetics);
-  } else if (applyOfflinePhonetics) {
-    text = applyBotanicalPronunciationOverrides(text);
+  // Format embedded Latin scientific binomials smoothly (Devanagari phonetics for mr/hi TTS, clean Latin for en)
+  if (insertBinomialPause || applyOfflinePhonetics) {
+    text = formatEmbeddedBinomialsForSpeech(text, lang, applyOfflinePhonetics);
   }
 
   // Hindi Poorna Viram normalization so hi-IN TTS applies natural falling intonation

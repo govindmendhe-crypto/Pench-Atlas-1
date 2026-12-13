@@ -13,6 +13,7 @@ import {
   Play,
   Plus,
   RefreshCw,
+  ShieldCheck,
   Smartphone,
   Square,
   Sun,
@@ -57,6 +58,7 @@ interface SettingsViewProps {
   onOpenGlossary: () => void;
   onOpenMonitor: () => void;
   onOpenAbout?: () => void;
+  onOpenAppInfoPrivacy?: () => void;
   monitorState?: MonitorHealthState;
   globalCorrections?: BotanicalCorrection[];
   onOpenDownloadModal?: () => void;
@@ -87,6 +89,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onOpenGlossary,
   onOpenAbout,
+  onOpenAppInfoPrivacy,
   onPhotosUpdated,
   onOpenTranslator,
   forestSoundEnabled = false,
@@ -781,6 +784,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   : currentLang === 'hi'
                   ? 'अनुवाद'
                   : 'Translator'}
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-emerald-200/55 shrink-0" />
+          </button>
+        )}
+
+        {onOpenAppInfoPrivacy && (
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(8);
+              onOpenAppInfoPrivacy();
+            }}
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.06] transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-emerald-500/18 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </span>
+              <span className="text-sm font-semibold text-white truncate">
+                {currentLang === 'mr'
+                  ? 'अ‍ॅप माहिती व गोपनीयता'
+                  : currentLang === 'hi'
+                  ? 'ऐप जानकारी व गोपनीयता'
+                  : 'App Info & Privacy'}
               </span>
             </span>
             <ChevronRight className="w-4 h-4 text-emerald-200/55 shrink-0" />

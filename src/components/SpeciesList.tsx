@@ -256,6 +256,17 @@ interface SpeciesTileCardProps {
   onToggleFavorite: (speciesId: string, e?: React.MouseEvent) => void;
 }
 
+function upgradeTilePhotoUrl(url?: string): string {
+  if (!url) return '';
+  if (
+    url.includes('inaturalist-open-data.s3.amazonaws.com/photos/') ||
+    url.includes('static.inaturalist.org/photos/')
+  ) {
+    return url.replace(/\/(?:square|small)\.(jpe?g|png|webp)(\?.*)?$/i, '/medium.$1$2');
+  }
+  return url;
+}
+
 const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
   ({ sp, meta, speciesCachedPhotos, currentLang, isFav, onSelect, onCompare, onToggleFavorite }) => {
     const isTree = meta.category === 'tree';
@@ -271,14 +282,18 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
       const cardCandidates: Array<{ src: string; score: number }> = [];
       if (speciesCachedPhotos && speciesCachedPhotos.length > 0) {
         for (const p of speciesCachedPhotos) {
-          cardCandidates.push({
-            src: p.thumbnailUrl || p.url,
-            score: getBotanicalPhotoPriorityScore(p)
-          });
+          const score = getBotanicalPhotoPriorityScore(p);
+          if (score < 0) continue;
+          const preferredSrc = upgradeTilePhotoUrl(p.url || p.thumbnailUrl);
+          if (preferredSrc) {
+            cardCandidates.push({ src: preferredSrc, score });
+          }
         }
       }
       for (const c of meta.curatedCandidates) {
-        cardCandidates.push(c);
+        if (c.score >= 0) {
+          cardCandidates.push(c);
+        }
       }
       if (cardCandidates.length > 1) {
         cardCandidates.sort((a, b) => b.score - a.score);
@@ -293,8 +308,8 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
 
     const localizedPalatability =
       palatabilityTranslations[sp.palatability]?.[currentLang] || sp.palatability;
-    const heightPill = formatBotanicalHeight(sp.heightRange, currentLang);
-    const wildlifeOrForagePill = isTree
+    const heightLabel = formatBotanicalHeight(sp.heightRange, currentLang);
+    const wildlifeOrForageLabel = isTree
       ? (currentLang === 'en'
           ? [...(sp.treeWildlife?.animalsEn || []), ...(sp.treeWildlife?.birdsEn || [])].slice(0, 2).join(', ') || 'Wildlife Host'
           : [...(sp.treeWildlife?.animalsMr || []), ...(sp.treeWildlife?.birdsMr || [])].slice(0, 2).join(', ') || 'वन्यजीव आधार')
@@ -312,8 +327,21 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
         : 'Invasive'
       : localizedPalatability;
 
-    const seasonPill =
+    const seasonLabel =
       getSeedHarvestMonths(sp, currentLang) || localizeSeason(sp.floweringSeason, currentLang);
+
+    const regionLabel = meta.isKeystone
+      ? currentLang === 'mr' ? 'पेंच प्रमुख' : 'Keystone'
+      : meta.isPenchLocal
+      ? currentLang === 'mr' ? 'पेंच स्थानिक' : 'Pench'
+      : currentLang === 'mr' ? 'महाराष्ट्र' : 'MH';
+
+    const statusAccentClass =
+      sp.palatability === 'Toxic' || isWeed
+        ? 'text-rose-300'
+        : sp.palatability === 'High'
+        ? 'text-emerald-300'
+        : 'text-amber-300';
 
     return (
       <div
@@ -327,12 +355,12 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
             onSelect(sp);
           }
         }}
-        className="species-tile-glass rounded-[22px] p-3 sm:p-3.5 cursor-pointer flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-3.5 select-none group text-white"
+        className="species-tile-glass rounded-[20px] p-2.5 sm:p-3 cursor-pointer flex flex-row items-stretch gap-3 sm:gap-3.5 select-none group text-white"
       >
-        {/* Rectangular Full-Bleed Mobile Photo Banner (16:10) & Full-Height Desktop Thumbnail */}
+        {/* Uncropped Natural-Fit Rectangular Species Photo Frame */}
         <div
           data-photo-overlay="true"
-          className="relative w-full aspect-[16/10] sm:w-36 sm:aspect-auto sm:min-h-[116px] sm:self-stretch rounded-2xl overflow-hidden shrink-0 bg-[#0A2618]/80 border border-white/15 shadow-sm"
+          className="relative w-[112px] sm:w-[140px] self-center rounded-[14px] overflow-hidden shrink-0 bg-[#0A2618]/85 border border-white/15 shadow-sm flex items-center justify-center"
         >
           <CachedImg
             src={cardPhotoUrl}
@@ -343,50 +371,27 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-auto max-h-[150px] sm:max-h-[180px] object-contain object-center block"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/75 to-transparent" />
-          <span className="pointer-events-none absolute bottom-1 left-1.5 right-1.5 text-[10px] font-bold text-white/95 truncate flex items-center gap-1">
-            {isTree ? (
-              <TreePine className="w-2.5 h-2.5 text-amber-300 shrink-0" />
-            ) : isMed ? (
-              <HeartPulse className="w-2.5 h-2.5 text-teal-300 shrink-0" />
-            ) : isClimber ? (
-              <Flower2 className="w-2.5 h-2.5 text-fuchsia-300 shrink-0" />
-            ) : isFungi ? (
-              <Sparkles className="w-2.5 h-2.5 text-cyan-300 shrink-0" />
-            ) : isWeed ? (
-              <AlertTriangle className="w-2.5 h-2.5 text-rose-300 shrink-0" />
-            ) : (
-              <Sprout className="w-2.5 h-2.5 text-emerald-300 shrink-0" />
-            )}
-            <span className="truncate">
-              {meta.isKeystone
-                ? currentLang === 'mr' ? 'पेंच प्रमुख' : 'Keystone'
-                : meta.isPenchLocal
-                ? currentLang === 'mr' ? 'पेंच स्थानिक' : 'Pench'
-                : currentLang === 'mr' ? 'महाराष्ट्र' : 'MH'}
-            </span>
-          </span>
         </div>
 
         {/* Right Scannable Transparent Tile Content */}
-        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
+        <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5 py-0.5">
+          <div className="flex items-start justify-between gap-1.5">
+            <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <h3 className="font-display-atlas font-bold text-base sm:text-[17px] text-white break-words whitespace-normal group-hover:text-emerald-300 leading-snug">
+                <h3 className="font-display-atlas font-bold text-[15px] sm:text-[17px] text-white break-words whitespace-normal line-clamp-2 group-hover:text-emerald-300 leading-snug">
                   {localizedName}
                 </h3>
                 <SpeciesSafetyChip species={sp} currentLang={currentLang} />
               </div>
 
               <p
-                className="text-xs sm:text-[13px] text-emerald-100/75 break-words whitespace-normal leading-snug"
+                className="text-[11.5px] sm:text-[13px] text-emerald-100/75 truncate leading-snug"
                 data-no-dom-translate="true"
               >
                 <span className="italic font-medium text-emerald-300">{sp.scientificName}</span>
-                <span className="mx-1.5 text-white/30" aria-hidden="true">·</span>
+                <span className="mx-1 text-white/30" aria-hidden="true">·</span>
                 <span>
                   {isTree || isMed || isWeed || isClimber || isFungi
                     ? sp.family
@@ -434,32 +439,50 @@ const SpeciesTileCard = React.memo<SpeciesTileCardProps>(
             </div>
           </div>
 
-          {/* Up to 3 Clean Translucent Metadata Pills */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {heightPill && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/10 border border-white/12 text-emerald-50 text-[11px] font-semibold tabular-nums max-w-full truncate">
-                {heightPill}
-              </span>
+          {/* Clean Unboxed Botanical Metadata Line */}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs leading-snug">
+            <span className="inline-flex items-center gap-1 font-semibold text-white/90 shrink-0">
+              {isTree ? (
+                <TreePine className="w-3 h-3 text-amber-300 shrink-0" />
+              ) : isMed ? (
+                <HeartPulse className="w-3 h-3 text-teal-300 shrink-0" />
+              ) : isClimber ? (
+                <Flower2 className="w-3 h-3 text-fuchsia-300 shrink-0" />
+              ) : isFungi ? (
+                <Sparkles className="w-3 h-3 text-cyan-300 shrink-0" />
+              ) : isWeed ? (
+                <AlertTriangle className="w-3 h-3 text-rose-300 shrink-0" />
+              ) : (
+                <Sprout className="w-3 h-3 text-emerald-300 shrink-0" />
+              )}
+              <span>{regionLabel}</span>
+            </span>
+
+            {wildlifeOrForageLabel && (
+              <>
+                <span className="text-white/30" aria-hidden="true">·</span>
+                <span className={`font-semibold truncate max-w-[130px] sm:max-w-[165px] ${statusAccentClass}`}>
+                  {wildlifeOrForageLabel}
+                </span>
+              </>
             )}
 
-            {wildlifeOrForagePill && (
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold max-w-[165px] truncate border ${
-                  sp.palatability === 'Toxic' || isWeed
-                    ? 'bg-rose-500/20 text-rose-200 border-rose-400/30'
-                    : sp.palatability === 'High'
-                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
-                    : 'bg-amber-400/20 text-amber-200 border-amber-300/30'
-                }`}
-              >
-                {wildlifeOrForagePill}
-              </span>
+            {heightLabel && (
+              <>
+                <span className="text-white/30" aria-hidden="true">·</span>
+                <span className="text-emerald-50/90 font-medium tabular-nums truncate max-w-[95px]">
+                  {heightLabel}
+                </span>
+              </>
             )}
 
-            {seasonPill && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/8 border border-white/12 text-emerald-100/85 text-[11px] font-medium max-w-[155px] truncate">
-                {seasonPill}
-              </span>
+            {seasonLabel && (
+              <>
+                <span className="text-white/30 hidden sm:inline" aria-hidden="true">·</span>
+                <span className="hidden sm:inline text-emerald-100/75 font-medium truncate max-w-[140px]">
+                  {seasonLabel}
+                </span>
+              </>
             )}
           </div>
         </div>
@@ -667,11 +690,12 @@ export const SpeciesList: React.FC<SpeciesListProps> = ({
         !dbService.isBadOrBrokenImageUrl(curatedRaw.photoUrl, sp.id) &&
         !dbService.isBadOrBrokenImageUrl(curatedRaw.thumbnailUrl, sp.id)
       ) {
+        const primaryTileUrl = upgradeTilePhotoUrl(curatedRaw.thumbnailUrl || curatedRaw.photoUrl);
         curatedCandidates.push({
-          src: curatedRaw.thumbnailUrl || curatedRaw.photoUrl,
+          src: primaryTileUrl,
           score: getBotanicalPhotoPriorityScore(curatedRaw)
         });
-        if (curatedRaw.photoUrl && curatedRaw.photoUrl !== curatedRaw.thumbnailUrl) {
+        if (curatedRaw.photoUrl && curatedRaw.photoUrl !== primaryTileUrl) {
           curatedCandidates.push({
             src: curatedRaw.photoUrl,
             score: getBotanicalPhotoPriorityScore(curatedRaw) - 1
@@ -684,7 +708,7 @@ export const SpeciesList: React.FC<SpeciesListProps> = ({
         if (galleryAdded >= 3) break;
         if (g.photoUrl && !dbService.isBadOrBrokenImageUrl(g.photoUrl, sp.id)) {
           curatedCandidates.push({
-            src: g.thumbnailUrl || g.photoUrl,
+            src: upgradeTilePhotoUrl(g.thumbnailUrl || g.photoUrl),
             score: getBotanicalPhotoPriorityScore(g) - 2
           });
           galleryAdded += 1;
@@ -692,7 +716,7 @@ export const SpeciesList: React.FC<SpeciesListProps> = ({
       }
       if (sp.defaultPhotoUrl && !dbService.isBadOrBrokenImageUrl(sp.defaultPhotoUrl, sp.id)) {
         curatedCandidates.push({
-          src: sp.defaultPhotoUrl,
+          src: upgradeTilePhotoUrl(sp.defaultPhotoUrl),
           score: getBotanicalPhotoPriorityScore({ url: sp.defaultPhotoUrl, attribution: sp.photoAttribution })
         });
       }
@@ -1730,7 +1754,7 @@ export const SpeciesList: React.FC<SpeciesListProps> = ({
                     onClick={() => onSelectSpecies(sp)}
                     className="shrink-0 w-36 sm:w-40 bg-white/8 hover:bg-white/14 rounded-xl border border-white/14 overflow-hidden shadow-sm hover:border-emerald-400/50 cursor-pointer group transition-all flex flex-col"
                   >
-                    <div className="h-20 bg-[#0A2618] overflow-hidden relative shrink-0">
+                    <div className="h-24 bg-[#0A2618] overflow-hidden relative shrink-0 flex items-center justify-center">
                       <CachedImg
                         src={photoSrc}
                         fallbackSrcs={monthFallbacks}
@@ -1738,7 +1762,7 @@ export const SpeciesList: React.FC<SpeciesListProps> = ({
                         lowBandwidthMode="thumbnail"
                         alt={sp.marathiName}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                        className="w-full h-full object-contain object-center"
                       />
                       <span className="absolute bottom-1 right-1 bg-black/70 text-emerald-300 w-5 h-5 rounded-md flex items-center justify-center">
                         {isTreeSpecies(sp) ? <TreePine className="w-3 h-3 text-amber-300" /> : isMedicinalSpecies(sp) ? <HeartPulse className="w-3 h-3 text-teal-300" /> : isFungiAlgaeLichenSpecies(sp) ? <Sparkles className="w-3 h-3 text-cyan-300" /> : isWeedSpecies(sp) ? <AlertTriangle className="w-3 h-3 text-rose-300" /> : <Sprout className="w-3 h-3" />}

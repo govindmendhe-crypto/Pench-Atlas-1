@@ -711,7 +711,7 @@ export const VIDARBHA_NEW_GRASSES: GrassSpecies[] = RAW_NEW_GRASSES.map((g) => {
       : {
           photographer: 'Botanical Vector Illustration',
           license: 'CC0',
-          source: 'Field Herbarium Schematic'
+          source: 'Pench Field Survey'
         }
   };
 });

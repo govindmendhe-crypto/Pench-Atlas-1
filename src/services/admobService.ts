@@ -21,6 +21,7 @@ import {
   type AdMobBannerSize
 } from '@capacitor-community/admob';
 import { viewportLayoutService } from './viewportLayoutService';
+import { setAdBannerHeight } from './deviceAndLayoutService';
 
 export const DEFAULT_ANDROID_BANNER_HEIGHT_PX = 60;
 const FALLBACK_ADMOB_BANNER_ID = 'ca-app-pub-1956942894913079/6255553514';
@@ -45,12 +46,11 @@ export function setDocumentAdHeight(heightPx: number): void {
   if (typeof document === 'undefined') return;
   try {
     const safeHeight = Math.max(0, Math.ceil(heightPx));
-    const root = document.documentElement;
-    root.style.setProperty('--banner-height', `${safeHeight}px`);
-    root.style.setProperty('--ad-height', `${safeHeight}px`);
-    root.style.setProperty('--android-ad-offset', `${safeHeight}px`);
-    root.setAttribute('data-banner-active', safeHeight > 0 ? 'true' : 'false');
-    viewportLayoutService.notifyBannerHeightChanged(safeHeight);
+    if (typeof window !== 'undefined' && typeof window.setAdBannerHeight === 'function') {
+      window.setAdBannerHeight(safeHeight);
+    } else {
+      setAdBannerHeight(safeHeight);
+    }
   } catch {}
 }
 
@@ -231,11 +231,16 @@ export function initAndroidAdaptiveBanner(
 
       if (disposed) return;
 
+      const navBarBottomDp = Math.max(
+        0,
+        Math.round(viewportLayoutService.getSnapshot().safeBottom || 0)
+      );
+
       await AdMob.showBanner({
         adId: resolveAdMobBannerId(),
         adSize: BannerAdSize.ADAPTIVE_BANNER,
         position: BannerAdPosition.BOTTOM_CENTER,
-        margin: 0,
+        margin: navBarBottomDp,
         isTesting: false
       });
       bannerActive = true;
@@ -332,7 +337,7 @@ export function initAndroidAdaptiveBanner(
           void AdMob.hideBanner().catch(() => {});
           applyAdHeight(0);
         } else {
-          // Guarantee `--ad-height` is immediately set when the banner finishes loading
+          // Guarantee `--admob-banner-height` is immediately set when the banner finishes loading
           void syncLiveHeight(true);
         }
       });
@@ -347,6 +352,30 @@ export function initAndroidAdaptiveBanner(
         applyAdHeight(0);
       });
       listenerHandles.push(failedHandle);
+
+      const closedHandle = await AdMob.addListener(BannerAdPluginEvents.Closed, () => {
+        if (disposed) return;
+        if (bannerHiddenCount > 0 || !bannerActive) {
+          applyAdHeight(0);
+        }
+      });
+      listenerHandles.push(closedHandle);
+
+      // Register BannerAdPluginEvents.Hidden if exposed by the runtime plugin version
+      const hiddenEventName = (BannerAdPluginEvents as unknown as Record<string, string>).Hidden;
+      if (hiddenEventName) {
+        const admobRaw = AdMob as unknown as {
+          addListener: (
+            eventName: string,
+            cb: () => void
+          ) => Promise<{ remove: () => Promise<void> }>;
+        };
+        const hiddenHandle = await admobRaw.addListener(hiddenEventName, () => {
+          if (disposed) return;
+          applyAdHeight(0);
+        });
+        listenerHandles.push(hiddenHandle);
+      }
     } catch {
       // Proceed gracefully even if listener registration is unavailable
     }

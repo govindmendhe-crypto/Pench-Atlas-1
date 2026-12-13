@@ -239,18 +239,9 @@ const OFFLINE_PROXY_ALLOWED_HOSTS = [
   'upload.wikimedia.org',
   'thumb.wikimedia.org',
   'commons.wikimedia.org',
-  'object.jacq.org',
   's3.amazonaws.com',
   'indiabiodiversity.org',
   'bs.plantnet.org',
-  'collections.nmnh.si.edu',
-  'd2jcv3kl45hlgi.cloudfront.net',
-  'data.nhm.ac.uk',
-  'huh.harvard.edu',
-  'iiif.rbge.org.uk',
-  'images.mobot.org',
-  'ngcpr.org',
-  'openherbarium.org',
   'api.gbif.org',
   'live.staticflickr.com'
 ];
@@ -1704,17 +1695,11 @@ function toCompactMobileFetchUrl(rawUrl: string, role: 'hero' | 'gallery' | 'see
     const px = role === 'gallery' ? '400px-' : '640px-';
     return url.replace(/\/\d+px-([^/]+)$/, `/${px}$1`);
   }
-  if (url.includes('iiif.rbge.org.uk/herb/iiif/')) {
-    return url.replace(/\/full\/\d+,\/0\//, '/full/500,/0/');
-  }
-  if (url.includes('collections.nmnh.si.edu/media/')) {
-    return url.replace(/([?&]h=)\d+/i, '$1600');
-  }
   return url;
 }
 
-function isKnownUnresizedHugeHost(url: string): boolean {
-  return url.includes('d2jcv3kl45hlgi.cloudfront.net');
+function isKnownUnresizedHugeHost(_url: string): boolean {
+  return false;
 }
 
 function extractSpeciesCatalogSummary(): any[] {
@@ -5356,10 +5341,10 @@ function extractInlineAudioBase64(responseOrChunk: any): string | undefined {
 
 const ORIGINAL_MADHUCA_STYLE_PROMPT = (lang: string): string =>
   lang === 'mr'
-    ? 'Warm, calm senior Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Marathi—unhurried storyteller cadence, crisp rural-friendly clarity, expressive warmth, and gentle natural half-second breaths between paragraphs'
+    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Marathi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
     : lang === 'hi'
-    ? 'Warm, calm senior Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Hindi—unhurried storyteller cadence, crisp rural-friendly clarity, expressive warmth, and gentle natural half-second breaths between paragraphs'
-    : 'Warm, calm senior wildlife naturalist guiding a visitor along a Pench forest trail in clear, engaging documentary English—unhurried storyteller pacing with gentle natural half-second breaths between paragraphs';
+    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Hindi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
+    : 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in clear, engaging documentary English—smooth, natural conversational pacing (neither slow nor rushed) with crisp pronunciation and brief natural breaths between paragraphs';
 
 app.post('/api/encyclopedia/speak', async (req, res) => {
   try {
@@ -5372,7 +5357,7 @@ app.post('/api/encyclopedia/speak', async (req, res) => {
         : simplifyEnglishBotanicalJargon(rawClean);
     const cleanText = truncateNarrationSafely(
       formatTextForNarration(sanitized, ttsLang, {
-        applyOfflinePhonetics: false,
+        applyOfflinePhonetics: true,
         stripGreeting: true
       }),
       2550
@@ -5529,7 +5514,7 @@ app.post('/api/encyclopedia/speak-stream', async (req, res) => {
         : simplifyEnglishBotanicalJargon(rawClean);
     const cleanText = truncateNarrationSafely(
       formatTextForNarration(sanitized, ttsLang, {
-        applyOfflinePhonetics: false,
+        applyOfflinePhonetics: true,
         stripGreeting: true
       }),
       2550

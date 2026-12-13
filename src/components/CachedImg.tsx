@@ -376,7 +376,6 @@ export const CachedImg = React.forwardRef<HTMLImageElement, CachedImgProps>(({
             'upload.wikimedia.org',
             'thumb.wikimedia.org',
             'commons.wikimedia.org',
-            'object.jacq.org',
             's3.amazonaws.com',
             'indiabiodiversity.org'
           ];

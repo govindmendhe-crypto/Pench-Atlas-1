@@ -12,7 +12,9 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import JSZip from 'jszip';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { coreGrassSpecies } from '../src/data/grasses';
@@ -46,10 +48,57 @@ const SCRIPT_POLISH_MODEL = 'gemini-4-hydrogen' as const;
 
 const ORIGINAL_MADHUCA_STYLE_PROMPT = (lang: Language): string =>
   lang === 'mr'
-    ? 'Warm, calm senior Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Marathi—unhurried storyteller cadence, crisp rural-friendly clarity, expressive warmth, and gentle natural half-second breaths between paragraphs'
+    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Marathi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
     : lang === 'hi'
-    ? 'Warm, calm senior Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Hindi—unhurried storyteller cadence, crisp rural-friendly clarity, expressive warmth, and gentle natural half-second breaths between paragraphs'
-    : 'Warm, calm senior wildlife naturalist guiding a visitor along a Pench forest trail in clear, engaging documentary English—unhurried storyteller pacing with gentle natural half-second breaths between paragraphs';
+    ? 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in 100% pure, natural Hindi—smooth, fluent conversational pace (neither too slow nor too fast), crisp rural-friendly clarity, engaging documentary warmth, and brief natural breaths between paragraphs'
+    : 'Warm, expressive Indian wildlife naturalist guiding a visitor along a Pench forest trail in clear, engaging documentary English—smooth, natural conversational pacing (neither slow nor rushed) with crisp pronunciation and brief natural breaths between paragraphs';
+
+let ffmpegChecked = false;
+let ffmpegAvailable = false;
+
+function isFfmpegAvailable(): boolean {
+  if (ffmpegChecked) return ffmpegAvailable;
+  ffmpegChecked = true;
+  try {
+    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    ffmpegAvailable = true;
+  } catch {
+    ffmpegAvailable = false;
+  }
+  return ffmpegAvailable;
+}
+
+/**
+ * Compresses a 24kHz mono WAV clip into compact 24 kbps mono MP3 (~16x smaller) using ffmpeg
+ * when installed (standard on GitHub Actions ubuntu-latest), falling back cleanly to WAV.
+ */
+function compressWavToCompactMp3(wavBytes: Uint8Array, safeId: string): { bytes: Uint8Array; ext: 'mp3' | 'wav' } {
+  if (!isFfmpegAvailable()) {
+    return { bytes: wavBytes, ext: 'wav' };
+  }
+  const tmpDir = os.tmpdir();
+  const stamp = `${process.pid}_${Date.now()}_${safeId.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const inWav = path.join(tmpDir, `pench_in_${stamp}.wav`);
+  const outMp3 = path.join(tmpDir, `pench_out_${stamp}.mp3`);
+  try {
+    fs.writeFileSync(inWav, wavBytes);
+    execFileSync(
+      'ffmpeg',
+      ['-y', '-loglevel', 'error', '-i', inWav, '-ac', '1', '-ar', '24000', '-b:a', '24k', outMp3],
+      { stdio: 'ignore', timeout: 25_000 }
+    );
+    const mp3Buf = fs.readFileSync(outMp3);
+    if (mp3Buf.byteLength > 512) {
+      return { bytes: new Uint8Array(mp3Buf), ext: 'mp3' };
+    }
+  } catch {
+    // Fall back gracefully to WAV
+  } finally {
+    try { if (fs.existsSync(inWav)) fs.unlinkSync(inWav); } catch {}
+    try { if (fs.existsSync(outMp3)) fs.unlinkSync(outMp3); } catch {}
+  }
+  return { bytes: wavBytes, ext: 'wav' };
+}
 
 function parseCliArgs(argv: string[]) {
   let outFile = 'grass-ai-audio-pack.zip';
@@ -445,7 +494,7 @@ async function main() {
           `[VoicePack] Loading existing ${AUDIO_PACK_VERSION} release ZIP for incremental merge: ${mergeExisting}`
         );
         for (const entry of Object.values(existingZip.files)) {
-          if (entry.dir || !/\.(wav|mp3)$/i.test(entry.name)) continue;
+          if (entry.dir || !/\.(wav|mp3|m4a)$/i.test(entry.name)) continue;
           const leaf = entry.name.split('/').pop() || entry.name;
           const bytes = await entry.async('uint8array');
           if (/\.wav$/i.test(leaf) && !isHealthyKoreWav(bytes)) {
@@ -461,14 +510,14 @@ async function main() {
             existingKeys.add(key);
             manifestByKey.set(key, mf);
           } else {
-            const stem = leaf.replace(/\.(wav|mp3)$/i, '').toLowerCase();
+            const stem = leaf.replace(/\.(wav|mp3|m4a)$/i, '').toLowerCase();
             const lang: Language = stem.endsWith('_en') ? 'en' : stem.endsWith('_hi') ? 'hi' : 'mr';
             const spId = stem.replace(/_(mr|hi|en)$/i, '');
             const key = `${spId}::${lang}`;
             existingKeys.add(key);
           }
         }
-        console.log(`[VoicePack] Preserved ${existingKeys.size} valid v2 Kore audio clip(s).`);
+        console.log(`[VoicePack] Preserved ${existingKeys.size} valid ${AUDIO_PACK_VERSION} audio clip(s).`);
       }
     }
   } else if (fresh) {
@@ -584,7 +633,7 @@ async function main() {
         ? sanitizePureDevanagariVoice(rawScript, lang)
         : simplifyEnglishBotanicalJargon(rawScript);
     const baselineClean = formatTextForNarration(sanitized, lang, {
-      applyOfflinePhonetics: false,
+      applyOfflinePhonetics: true,
       stripGreeting: true
     }).trim();
     if (!baselineClean) {
@@ -602,24 +651,29 @@ async function main() {
         polishCooldownRef
       );
       if (polished && polished !== baselineClean) {
-        cleanText = polished;
+        cleanText = formatTextForNarration(polished, lang, {
+          applyOfflinePhonetics: true,
+          stripGreeting: true
+        }).trim() || polished;
         polishedNow += 1;
       }
     }
 
     const res = await synthesizeKoreWav(ai, cleanText, lang, modelCooldownUntil);
     if (res.wavBytes && isHealthyKoreWav(res.wavBytes)) {
-      zip.file(fileName, res.wavBytes);
+      const packed = compressWavToCompactMp3(res.wavBytes, `${safeId}_${lang}`);
+      const packedFileName = lang === 'mr' ? `${safeId}.${packed.ext}` : `${safeId}_${lang}.${packed.ext}`;
+      zip.file(packedFileName, packed.bytes);
       manifestByKey.set(key, {
         speciesId: sp.id,
         scientificName: sp.scientificName,
         marathiName: sp.marathiName,
         englishName: sp.englishName,
         lang,
-        fileName,
+        fileName: packedFileName,
         voicePersona: FAVOURITE_VOICE,
         sampleRate: 24000,
-        bytes: res.wavBytes.byteLength
+        bytes: packed.bytes.byteLength
       });
       generatedNow += 1;
       consecutiveQuotaStops = 0;

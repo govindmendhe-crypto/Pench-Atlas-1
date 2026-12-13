@@ -45,7 +45,7 @@ const baseGrassSpecies: GrassSpecies[] = [
     seedCharacteristics: 'Seeds gently twist into soil crevices with morning dew; best collected November–January when spikes turn golden-straw.',
     defaultPhotoUrl: generateBotanicalSvg('digitate_spikes', 'मारवेल', 'Dichanthium annulatum', '#166534'),
     photoAttribution: {
-      photographer: 'Botanical Herbarium / Field Officer Record',
+      photographer: 'Pench Field Officer Record',
       license: 'CC BY-SA 4.0',
       source: 'Maharashtra Forest Survey'
     }
@@ -109,7 +109,7 @@ const baseGrassSpecies: GrassSpecies[] = [
     seedCharacteristics: 'The twisted tail spins with morning humidity, literally drilling the seed into hard forest soil; handle carefully in October–December.',
     defaultPhotoUrl: generateBotanicalSvg('single_spike', 'कुसळी', 'Heteropogon contortus', '#78350f'),
     photoAttribution: {
-      photographer: 'Forest Herbarium Survey',
+      photographer: 'Pench Forest Field Survey',
       license: 'CC BY 4.0',
       source: 'Central India Range Botany'
     }
@@ -335,7 +335,7 @@ const baseGrassSpecies: GrassSpecies[] = [
     photoAttribution: {
       photographer: 'Maharashtra Forest Dept',
       license: 'Public domain',
-      source: 'Forest Herbarium'
+      source: 'Pench Field Survey'
     }
   },
   {
@@ -429,7 +429,7 @@ const baseGrassSpecies: GrassSpecies[] = [
     seedCharacteristics: 'Cross-wrinkles trap air, making seed burs float on water surfaces.',
     defaultPhotoUrl: generateBotanicalSvg('single_spike', 'मोठा कुंदा', 'Ischaemum rugosum', '#047857'),
     photoAttribution: {
-      photographer: 'Maharashtra Forest Herbarium',
+      photographer: 'Maharashtra Forest Field Survey',
       license: 'Public domain',
       source: 'Forest Survey'
     }
@@ -719,7 +719,7 @@ const baseGrassSpecies: GrassSpecies[] = [
     photoAttribution: {
       photographer: 'Maharashtra Forest Survey',
       license: 'Public domain',
-      source: 'Forest Herbarium'
+      source: 'Pench Field Survey'
     }
   },
   {

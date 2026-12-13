@@ -103,7 +103,7 @@ export const bookletGrassSpecies: GrassSpecies[] = [
     seedCharacteristics: 'बी संकलन काळ: नोव्हेंबर ते डिसेंबर (Nov-Dec); harvest mature panicles before awns detach.',
     defaultPhotoUrl: generateBotanicalSvg('panicle_open', 'डोंगरी गवत', 'Chrysopogon polyphyllus', '#166534'),
     photoAttribution: {
-      photographer: 'Botanical Herbarium',
+      photographer: 'Pench Field Survey',
       license: 'CC BY 4.0',
       source: 'Central India Grassland Survey'
     },
@@ -309,7 +309,7 @@ export const bookletGrassSpecies: GrassSpecies[] = [
     photoAttribution: {
       photographer: 'Plateau Flora Project',
       license: 'CC BY-SA 4.0',
-      source: 'Maharashtra Forest Herbarium'
+      source: 'Maharashtra Forest Field Survey'
     },
     isLocalMaharashtra: true,
     priority: 1
@@ -511,7 +511,7 @@ export const bookletGrassSpecies: GrassSpecies[] = [
     seedCharacteristics: 'बी संकलन काळ: नोव्हेंबर ते डिसेंबर (Nov-Dec); collect dry brown pods.',
     defaultPhotoUrl: generateBotanicalSvg('raceme', 'रान बरबटी', 'Vigna unguiculata', '#166534'),
     photoAttribution: {
-      photographer: 'Forest Herbarium Record',
+      photographer: 'Pench Field Record',
       license: 'CC BY-SA 4.0',
       source: 'Maharashtra Forest Department'
     },

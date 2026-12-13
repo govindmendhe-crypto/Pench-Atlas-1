@@ -151,12 +151,6 @@ function toCompactMobileFetchUrl(rawUrl: string, role: 'hero' | 'gallery' | 'see
     const px = role === 'hero' || role === 'tree' ? '960px-' : '640px-';
     return url.replace(/\/\d+px-([^/]+)$/, `/${px}$1`);
   }
-  if (url.includes('iiif.rbge.org.uk/herb/iiif/')) {
-    return url.replace(/\/full\/\d+,\/0\//, '/full/800,/0/');
-  }
-  if (url.includes('collections.nmnh.si.edu/media/')) {
-    return url.replace(/([?&]h=)\d+/i, '$1800');
-  }
   return url;
 }
 

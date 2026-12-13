@@ -16,8 +16,44 @@ declare global {
       getTtsEngineInfo: () => string;
       openGoogleTtsPlayStore: () => boolean;
       openAndroidTtsSettings: () => boolean;
+      synthesizeToLocalAudio?: (
+        requestId: string,
+        text: string,
+        localeTag: string,
+        rate: number,
+        outputRelBasePath: string
+      ) => void;
+      packExportedAudioZip?: (
+        requestId: string,
+        sourceDirRelPath: string,
+        manifestJson: string,
+        outputZipRelPath: string
+      ) => void;
+      saveExportedZipToDownloads?: (
+        requestId: string,
+        zipRelPath: string,
+        displayName: string
+      ) => void;
+      uploadLocalZipToGitHubRelease?: (
+        requestId: string,
+        zipRelPath: string,
+        repo: string,
+        tag: string,
+        assetName: string,
+        releaseTitle: string,
+        releaseNotes: string,
+        githubPat: string
+      ) => void;
+      downloadAndExtractZipNative?: (
+        requestId: string,
+        zipUrl: string,
+        targetSubDir: string,
+        kind: string
+      ) => void;
     };
     __onPenchAndroidResume?: () => void;
+    __onPenchNativeBridgeResult?: (requestId: string, jsonPayload: string) => void;
+    __onPenchNativeBridgeProgress?: (requestId: string, percent: number, detail: string) => void;
   }
 }
 

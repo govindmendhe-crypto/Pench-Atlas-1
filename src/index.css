@@ -43,9 +43,11 @@
   --sal: var(--safe-left);
   --sar: var(--safe-right);
   --app-nav-height: 60px;
-  --banner-height: 0px; /* 0px when offline/idle; live AdMob height when visible */
-  --ad-height: var(--banner-height);
-  --android-ad-offset: var(--banner-height);
+  --admob-banner-height: 0px; /* 0px when offline/failed/hidden; live AdMob height when visible */
+  --banner-height: var(--admob-banner-height);
+  --ad-height: var(--admob-banner-height);
+  --android-ad-offset: var(--admob-banner-height);
+  --bottom-stack-padding: calc(var(--safe-bottom) + var(--admob-banner-height));
   --app-viewport-height: 100dvh;
 
   /* Legacy alias sync for modals and overlays */
@@ -53,7 +55,7 @@
   --app-safe-bottom: var(--safe-bottom);
   --app-safe-left: var(--safe-left);
   --app-safe-right: var(--safe-right);
-  --app-bottom-chrome-offset: calc(var(--app-nav-height) + var(--ad-height) + var(--safe-bottom));
+  --app-bottom-chrome-offset: calc(var(--app-nav-height) + var(--safe-bottom) + var(--admob-banner-height));
 }
 
 /* Collapse bottom safe-area floor while soft keyboard is open so no dead strip floats above keys */
@@ -143,7 +145,7 @@ body,
   overscroll-behavior-x: none;
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-  padding-bottom: calc(var(--app-nav-height) + var(--ad-height) + var(--safe-bottom) + 12px);
+  padding-bottom: calc(var(--app-nav-height) + var(--safe-bottom) + var(--admob-banner-height) + 12px);
 }
 
 /* Unified Bottom Stack: sits flush above Android 3-button / gesture nav bar with 0px gap */
@@ -186,11 +188,11 @@ body,
   padding-right: max(0.5rem, var(--safe-right));
 }
 
-/* Dynamic AdMob Banner Container (0px when offline/hidden; exact rendered banner height when active) */
+/* Dynamic AdMob Banner Container (0px when offline/failed/hidden; exact rendered banner height when active) */
 .ad-slot {
   width: 100%;
   max-width: 100%;
-  height: var(--ad-height);
+  height: var(--admob-banner-height);
   flex-shrink: 0;
   overflow: hidden;
   background-color: #061810;

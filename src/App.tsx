@@ -75,9 +75,15 @@ import {
   getAppViewportScrollTop,
   scrollAppViewportTo
 } from './utils/appScroll';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { initFontScaleListener } from './utils/fontScale';
 import { initSunlightMode } from './utils/sunlightMode';
 import { viewportLayoutService } from './services/viewportLayoutService';
+import { initDeviceAndLayoutService } from './services/deviceAndLayoutService';
+import { ensurePhoneAppFolders } from './services/phoneStorageService';
+import { AppInfoPrivacyModal } from './components/AppInfoPrivacyModal';
+import { PermissionRationaleModal } from './components/PermissionRationaleModal';
 
 type TabType = 'species' | 'identify' | 'settings';
 
@@ -133,11 +139,15 @@ export default function App() {
   const [monitorState, setMonitorState] = useState<MonitorHealthState>(healthMonitor.getHealthState());
   const [showSplash, setShowSplash] = useState(true);
   const [showAboutModal, setShowAboutModal] = useState(false);
+  const [showAppInfoPrivacyModal, setShowAppInfoPrivacyModal] = useState(false);
   const [showMonitorModal, setShowMonitorModal] = useState(false);
   const [showOfflineDownloadModal, setShowOfflineDownloadModal] = useState(false);
   const [isFirstTimeOfflinePrompt, setIsFirstTimeOfflinePrompt] = useState(false);
   const [showTranslatorModal, setShowTranslatorModal] = useState(false);
   const [showTtsGuideModal, setShowTtsGuideModal] = useState(false);
+  const [showExitBackToast, setShowExitBackToast] = useState(false);
+  const lastHomeBackPressRef = React.useRef<number>(0);
+  const exitBackToastTimerRef = React.useRef<number | null>(null);
   const [isDownloadingOffline, setIsDownloadingOffline] = useState(false);
   const [offlineProgress, setOfflineProgress] = useState(0);
   const [dataUpdatedAt, setDataUpdatedAt] = useState<number>(() => offlineCacheService.getLastUpdatedAtSync());
@@ -191,11 +201,16 @@ export default function App() {
   useEffect(() => {
     const cleanupFontScale = initFontScaleListener();
     const cleanupViewportLayout = viewportLayoutService.init();
+    const cleanupDeviceLayout = initDeviceAndLayoutService();
     initSunlightMode();
     return () => {
       cleanupFontScale();
+      cleanupDeviceLayout();
       cleanupViewportLayout();
       forestSoundscape.stop();
+      if (exitBackToastTimerRef.current !== null) {
+        window.clearTimeout(exitBackToastTimerRef.current);
+      }
     };
   }, []);
 
@@ -251,7 +266,7 @@ export default function App() {
     }
   }, [allSpecies]);
 
-  // Android Hardware Back Button Support (closes overlays/modals -> detail -> category -> tab -> exits on Home)
+  // Android Hardware Back Button Support (closes overlays/modals -> detail -> category -> tab -> double-back exit toast on Home)
   const navStateRef = React.useRef({
     inspectedSpecies: null as GrassSpecies | null,
     speciesViewMode: 'home' as 'home' | 'category',
@@ -260,6 +275,8 @@ export default function App() {
     showOfflineDownloadModal: false,
     showMonitorModal: false,
     showAboutModal: false,
+    showAppInfoPrivacyModal: false,
+    showTtsGuideModal: false,
     hasComparingPair: false
   });
   const isHandlingPopStateRef = React.useRef(false);
@@ -273,6 +290,8 @@ export default function App() {
       showOfflineDownloadModal,
       showMonitorModal,
       showAboutModal,
+      showAppInfoPrivacyModal,
+      showTtsGuideModal,
       hasComparingPair: Boolean(comparingPair)
     };
     if (isHandlingPopStateRef.current) {
@@ -287,6 +306,8 @@ export default function App() {
       showOfflineDownloadModal ||
       showMonitorModal ||
       showAboutModal ||
+      showAppInfoPrivacyModal ||
+      showTtsGuideModal ||
       Boolean(comparingPair);
     if (isSubView) {
       try {
@@ -301,12 +322,14 @@ export default function App() {
     showOfflineDownloadModal,
     showMonitorModal,
     showAboutModal,
+    showAppInfoPrivacyModal,
+    showTtsGuideModal,
     comparingPair
   ]);
 
   useEffect(() => {
-    const handleBackNavigation = (): boolean => {
-      // 1. Let active child overlays (e.g. fullscreen photo lightbox, image report modal) intercept back first
+    const handleBackNavigation = (allowDoubleBackExitToast: boolean): boolean => {
+      // 1. Let active child overlays (e.g. fullscreen photo lightbox, PermissionRationaleModal) intercept back first
       try {
         const backEvent = new CustomEvent('pench:back-request', { cancelable: true });
         if (!window.dispatchEvent(backEvent)) {
@@ -318,6 +341,18 @@ export default function App() {
       const current = navStateRef.current;
 
       // 2. Close top-level modals cleanly before navigating screens
+      if (current.showAppInfoPrivacyModal) {
+        isHandlingPopStateRef.current = true;
+        setShowAppInfoPrivacyModal(false);
+        triggerHaptic(8);
+        return true;
+      }
+      if (current.showTtsGuideModal) {
+        isHandlingPopStateRef.current = true;
+        setShowTtsGuideModal(false);
+        triggerHaptic(8);
+        return true;
+      }
       if (current.showTranslatorModal) {
         aiVoicePlayer.stop();
         isHandlingPopStateRef.current = true;
@@ -381,53 +416,62 @@ export default function App() {
         return true;
       }
 
-      // 6. On Home Hub with no open overlays -> let Android cleanly exit / minimize
+      // 6. On Home Hub with no open overlays -> "Press back again to exit" confirmation
+      if (allowDoubleBackExitToast) {
+        const now = Date.now();
+        if (now - lastHomeBackPressRef.current < 2000) {
+          lastHomeBackPressRef.current = 0;
+          setShowExitBackToast(false);
+          return false;
+        }
+        lastHomeBackPressRef.current = now;
+        setShowExitBackToast(true);
+        triggerHaptic(10);
+        if (exitBackToastTimerRef.current !== null) {
+          window.clearTimeout(exitBackToastTimerRef.current);
+        }
+        exitBackToastTimerRef.current = window.setTimeout(() => {
+          setShowExitBackToast(false);
+          exitBackToastTimerRef.current = null;
+        }, 2000);
+        return true;
+      }
+
       return false;
     };
 
     const handlePopState = () => {
-      handleBackNavigation();
+      handleBackNavigation(false);
+    };
+
+    const handleNativeHardwareBack = (): boolean => {
+      return handleBackNavigation(true);
     };
 
     // Bridge called directly by MainActivity.java OnBackPressedCallback
     const win = window as unknown as {
       __onAndroidHardwareBack?: () => boolean;
-      Capacitor?: {
-        Plugins?: {
-          App?: {
-            addListener?: (
-              event: string,
-              cb: () => void
-            ) => Promise<{ remove: () => Promise<void> }>;
-            exitApp?: () => Promise<void>;
-          };
-        };
-      };
     };
-    win.__onAndroidHardwareBack = handleBackNavigation;
+    win.__onAndroidHardwareBack = handleNativeHardwareBack;
 
     let capBackHandle: { remove: () => Promise<void> } | null = null;
-    try {
-      const capApp = win.Capacitor?.Plugins?.App;
-      if (capApp?.addListener) {
-        void capApp
-          .addListener('backButton', () => {
-            const handled = handleBackNavigation();
-            if (!handled && capApp.exitApp) {
-              void capApp.exitApp();
-            }
-          })
-          .then((h) => {
-            capBackHandle = h;
-          })
-          .catch(() => {});
-      }
-    } catch {}
+    if (Capacitor.isNativePlatform()) {
+      void CapacitorApp.addListener('backButton', () => {
+        const handled = handleNativeHardwareBack();
+        if (!handled) {
+          void CapacitorApp.exitApp().catch(() => {});
+        }
+      })
+        .then((handle) => {
+          capBackHandle = handle;
+        })
+        .catch(() => {});
+    }
 
     window.addEventListener('popstate', handlePopState);
     return () => {
       window.removeEventListener('popstate', handlePopState);
-      if (win.__onAndroidHardwareBack === handleBackNavigation) {
+      if (win.__onAndroidHardwareBack === handleNativeHardwareBack) {
         delete win.__onAndroidHardwareBack;
       }
       if (capBackHandle) {
@@ -451,9 +495,10 @@ export default function App() {
       try {
         const standaloneApk = isStandaloneApkMode();
 
-        // Step 1: Silently initialize native Android GrassFieldNotebook/ folders & persistent workspace storage
+        // Step 1: Silently initialize native Android folders, Scoped Documents folders & persistent workspace storage
         await Promise.all([
           initializeNativeFolders().catch(() => {}),
+          ensurePhoneAppFolders().catch(() => {}),
           initializeAppWorkspace(coreGrassSpecies.length).catch(() => {})
         ]);
 
@@ -1056,6 +1101,10 @@ export default function App() {
                   aiVoicePlayer.stop();
                   setShowAboutModal(true);
                 }}
+                onOpenAppInfoPrivacy={() => {
+                  aiVoicePlayer.stop();
+                  setShowAppInfoPrivacyModal(true);
+                }}
                 onOpenGlossary={() => {
                   aiVoicePlayer.stop();
                   setIdentifyInitialSubTab('glossary');
@@ -1169,6 +1218,33 @@ export default function App() {
           currentLang={settings.language}
           onClose={() => setShowTtsGuideModal(false)}
         />
+      )}
+
+      {/* App Info, Offline Folder & Google Play Data Safety Modal */}
+      {showAppInfoPrivacyModal && (
+        <AppInfoPrivacyModal
+          currentLang={settings.language}
+          speciesCount={allSpecies.length}
+          onClose={() => setShowAppInfoPrivacyModal(false)}
+        />
+      )}
+
+      {/* Smart Runtime Pre-Permission Rationale & Settings Fallback Modal */}
+      <PermissionRationaleModal currentLang={settings.language} />
+
+      {/* Android Hardware Back Double-Press Exit Toast */}
+      {showExitBackToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 -translate-x-1/2 bottom-[calc(var(--app-nav-height)+var(--safe-bottom)+var(--admob-banner-height)+14px)] z-[60] px-4 py-2.5 rounded-2xl bg-[#0A2619]/95 border border-emerald-400/40 text-xs font-semibold text-white shadow-2xl whitespace-nowrap pointer-events-none animate-in fade-in duration-150"
+        >
+          {settings.language === 'mr'
+            ? 'बाहेर पडण्यासाठी पुन्हा बॅक दाबा'
+            : settings.language === 'hi'
+            ? 'बाहर निकलने के लिए फिर से बैक दबाएँ'
+            : 'Press back again to exit'}
+        </div>
       )}
 
       {/* Fixed Bottom Stack above Android Gesture / 3-Button Navigation Bar (--sab) */}

@@ -87,14 +87,24 @@ function writeMainActivity() {
   const mainActivityJava = `package ${APP_ID};
 
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -111,19 +121,48 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.Deflater;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+
 /**
- * Edge-to-Edge WindowInsets Intelligence & 60 FPS WebView Host for Flora and Grassland (Pench).
- *
- * Bridges live Android system bar, display cutout, 3-button/gesture navigation mode, and IME
- * metrics directly into the WebView via window.__updateNativeInsets(...), delegates the
- * Android hardware Back button through window.__onAndroidHardwareBack(), and exposes
- * window.PenchAndroidTts for Google Speech Services detection & direct Play Store launch.
+ * Edge-to-Edge WindowInsets Intelligence, Native TTS/Audio Pack Engine, Streaming ZIP
+ * Installer, and 60 FPS WebView Host for Flora and Grassland (Pench).
  */
 public class MainActivity extends BridgeActivity {
 
     private static final String GOOGLE_TTS_PACKAGE = "com.google.android.tts";
+    private static final String APP_DATA_ROOT_NAME = "GrassFieldNotebook";
     private String lastInsetsJs = null;
     private boolean hasResumedOnce = false;
+
+    private final ExecutorService nativeBridgeExecutor = Executors.newSingleThreadExecutor();
+    private final Object synthTtsLock = new Object();
+    private TextToSpeech synthTts = null;
+    private boolean synthTtsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -148,6 +187,22 @@ public class MainActivity extends BridgeActivity {
             notifyWebViewResume();
         }
         hasResumedOnce = true;
+    }
+
+    @Override
+    public void onDestroy() {
+        try {
+            synchronized (synthTtsLock) {
+                if (synthTts != null) {
+                    try { synthTts.stop(); } catch (Throwable ignored) {}
+                    try { synthTts.shutdown(); } catch (Throwable ignored) {}
+                    synthTts = null;
+                    synthTtsReady = false;
+                }
+            }
+            nativeBridgeExecutor.shutdownNow();
+        } catch (Throwable ignored) {}
+        super.onDestroy();
     }
 
     @Override
@@ -188,14 +243,11 @@ public class MainActivity extends BridgeActivity {
                 WindowInsetsControllerCompat controller =
                     WindowCompat.getInsetsController(window, decorView);
                 if (controller != null) {
-                    // Dark forest #061810 background -> crisp light system icons
                     controller.setAppearanceLightStatusBars(false);
                     controller.setAppearanceLightNavigationBars(false);
                 }
             }
-        } catch (Throwable ignored) {
-            // Keep activity launch resilient on customized OEM Android ROMs
-        }
+        } catch (Throwable ignored) {}
     }
 
     private void configureWebViewPerformance() {
@@ -213,9 +265,7 @@ public class MainActivity extends BridgeActivity {
                 settings.setDatabaseEnabled(true);
                 settings.setMediaPlaybackRequiresUserGesture(false);
             }
-        } catch (Throwable ignored) {
-            // Safe fallback if WebView settings cannot be customized on older ROMs
-        }
+        } catch (Throwable ignored) {}
     }
 
     private void attachAndroidTtsBridge() {
@@ -224,9 +274,7 @@ public class MainActivity extends BridgeActivity {
             WebView webView = getBridge().getWebView();
             if (webView == null) return;
             webView.addJavascriptInterface(new AndroidTtsBridge(), "PenchAndroidTts");
-        } catch (Throwable ignored) {
-            // Safe fallback if JavascriptInterface cannot be attached
-        }
+        } catch (Throwable ignored) {}
     }
 
     private void notifyWebViewResume() {
@@ -243,6 +291,276 @@ public class MainActivity extends BridgeActivity {
                 } catch (Throwable ignored) {}
             }, 350L);
         } catch (Throwable ignored) {}
+    }
+
+    private void dispatchBridgeResult(final String requestId, final JSONObject payload) {
+        try {
+            if (getBridge() == null) return;
+            final WebView webView = getBridge().getWebView();
+            if (webView == null) return;
+            final String idLiteral = JSONObject.quote(requestId == null ? "" : requestId);
+            final String jsonLiteral = JSONObject.quote(payload.toString());
+            final String script = "(function(){try{if(typeof window.__onPenchNativeBridgeResult==='function'){window.__onPenchNativeBridgeResult("
+                + idLiteral + "," + jsonLiteral + ");}}catch(e){}})();";
+            webView.post(() -> {
+                try {
+                    webView.evaluateJavascript(script, null);
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private void dispatchBridgeProgress(final String requestId, final int percent, final String detail) {
+        try {
+            if (getBridge() == null) return;
+            final WebView webView = getBridge().getWebView();
+            if (webView == null) return;
+            final String idLiteral = JSONObject.quote(requestId == null ? "" : requestId);
+            final String detailLiteral = JSONObject.quote(detail == null ? "" : detail);
+            final String script = "(function(){try{if(typeof window.__onPenchNativeBridgeProgress==='function'){window.__onPenchNativeBridgeProgress("
+                + idLiteral + "," + percent + "," + detailLiteral + ");}}catch(e){}})();";
+            webView.post(() -> {
+                try {
+                    webView.evaluateJavascript(script, null);
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private File resolveConfinedAppDataFile(String relativePath) throws Exception {
+        File appRoot = new File(getFilesDir(), APP_DATA_ROOT_NAME);
+        if (!appRoot.exists()) appRoot.mkdirs();
+        String cleanRel = (relativePath == null ? "" : relativePath).replace("\\\\", "/").replaceAll("^/+", "");
+        if (cleanRel.isEmpty() || cleanRel.contains("..")) {
+            throw new SecurityException("Invalid relative path");
+        }
+        File target = new File(appRoot, cleanRel);
+        String rootCanon = appRoot.getCanonicalPath();
+        String targetCanon = target.getCanonicalPath();
+        if (!targetCanon.equals(rootCanon) && !targetCanon.startsWith(rootCanon + File.separator)) {
+            throw new SecurityException("Path escapes app data boundary");
+        }
+        return target;
+    }
+
+    private boolean ensureSynthTtsReady() {
+        synchronized (synthTtsLock) {
+            if (synthTts != null && synthTtsReady) return true;
+        }
+        final CountDownLatch initLatch = new CountDownLatch(1);
+        final boolean[] ok = new boolean[] { false };
+        try {
+            TextToSpeech tts = new TextToSpeech(getApplicationContext(), status -> {
+                ok[0] = (status == TextToSpeech.SUCCESS);
+                initLatch.countDown();
+            }, GOOGLE_TTS_PACKAGE);
+            initLatch.await(10, TimeUnit.SECONDS);
+            if (!ok[0]) {
+                try { tts.shutdown(); } catch (Throwable ignored) {}
+                // Fallback to system default engine if Google package init failed
+                final CountDownLatch fallbackLatch = new CountDownLatch(1);
+                tts = new TextToSpeech(getApplicationContext(), status -> {
+                    ok[0] = (status == TextToSpeech.SUCCESS);
+                    fallbackLatch.countDown();
+                });
+                fallbackLatch.await(10, TimeUnit.SECONDS);
+            }
+            if (ok[0]) {
+                synchronized (synthTtsLock) {
+                    synthTts = tts;
+                    synthTtsReady = true;
+                }
+                return true;
+            } else {
+                try { tts.shutdown(); } catch (Throwable ignored) {}
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private void selectBestLocalVoice(TextToSpeech tts, String localeTag) {
+        Locale targetLocale = Locale.forLanguageTag(localeTag != null && !localeTag.isEmpty() ? localeTag : "mr-IN");
+        try {
+            tts.setLanguage(targetLocale);
+        } catch (Throwable ignored) {}
+        try {
+            Set<Voice> voices = tts.getVoices();
+            if (voices == null || voices.isEmpty()) return;
+            String wantLang = targetLocale.getLanguage().toLowerCase(Locale.US);
+            String wantCountry = targetLocale.getCountry().toLowerCase(Locale.US);
+            Voice best = null;
+            int bestScore = Integer.MIN_VALUE;
+            for (Voice v : voices) {
+                if (v == null || v.getLocale() == null) continue;
+                String vLang = v.getLocale().getLanguage().toLowerCase(Locale.US);
+                if (!vLang.equals(wantLang)) continue;
+                int score = 0;
+                if (!v.isNetworkConnectionRequired()) score += 120;
+                String vCountry = v.getLocale().getCountry().toLowerCase(Locale.US);
+                if (!wantCountry.isEmpty() && vCountry.equals(wantCountry)) score += 60;
+                if (v.getQuality() >= Voice.QUALITY_HIGH) score += 80;
+                else if (v.getQuality() >= Voice.QUALITY_NORMAL) score += 40;
+                String nameLower = v.getName() != null ? v.getName().toLowerCase(Locale.US) : "";
+                if (nameLower.contains("local") || nameLower.contains("language")) score += 35;
+                if (nameLower.contains("espeak") || nameLower.contains("pico")) score -= 300;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = v;
+                }
+            }
+            if (best != null) {
+                tts.setVoice(best);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Transcodes a 16-bit PCM WAV file into compact 24 kbps mono AAC (.m4a) using Android's
+     * hardware/software MediaCodec + MediaMuxer (no external libraries required).
+     */
+    private boolean encodeWavToM4a(File wavFile, File m4aFile) {
+        MediaCodec codec = null;
+        MediaMuxer muxer = null;
+        FileInputStream fis = null;
+        try {
+            fis = new FileInputStream(wavFile);
+            byte[] header = new byte[44];
+            if (fis.read(header) < 44) return false;
+
+            int channels = ((header[22] & 0xFF) | ((header[23] & 0xFF) << 8));
+            int sampleRate = ((header[24] & 0xFF)
+                | ((header[25] & 0xFF) << 8)
+                | ((header[26] & 0xFF) << 16)
+                | ((header[27] & 0xFF) << 24));
+            int bitsPerSample = ((header[34] & 0xFF) | ((header[35] & 0xFF) << 8));
+            if (channels < 1 || channels > 2 || sampleRate < 8000 || sampleRate > 48000 || bitsPerSample != 16) {
+                return false;
+            }
+
+            // Seek to actual "data" chunk in case WAV contains extra subchunks before data
+            fis.close();
+            fis = new FileInputStream(wavFile);
+            byte[] probe = new byte[12];
+            if (fis.read(probe) < 12) return false;
+            boolean foundData = false;
+            byte[] chunkHdr = new byte[8];
+            while (fis.read(chunkHdr) == 8) {
+                String tag = new String(chunkHdr, 0, 4, StandardCharsets.US_ASCII);
+                long chunkLen = ((long)(chunkHdr[4] & 0xFF))
+                    | (((long)(chunkHdr[5] & 0xFF)) << 8)
+                    | (((long)(chunkHdr[6] & 0xFF)) << 16)
+                    | (((long)(chunkHdr[7] & 0xFF)) << 24);
+                if ("data".equals(tag)) {
+                    foundData = true;
+                    break;
+                }
+                if (chunkLen < 0 || chunkLen > wavFile.length()) break;
+                long remaining = chunkLen;
+                while (remaining > 0) {
+                    long skipped = fis.skip(remaining);
+                    if (skipped <= 0) break;
+                    remaining -= skipped;
+                }
+            }
+            if (!foundData) return false;
+
+            MediaFormat format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sampleRate, channels);
+            format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+            format.setInteger(MediaFormat.KEY_BIT_RATE, 24000);
+            format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16384);
+
+            codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
+            codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            codec.start();
+
+            if (m4aFile.exists()) m4aFile.delete();
+            muxer = new MediaMuxer(m4aFile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            int muxerTrack = -1;
+            boolean muxerStarted = false;
+
+            MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
+            byte[] pcmBuf = new byte[4096];
+            boolean inputDone = false;
+            boolean outputDone = false;
+            long totalSamplesRead = 0L;
+            int bytesPerFrame = channels * 2;
+
+            while (!outputDone) {
+                if (!inputDone) {
+                    int inIndex = codec.dequeueInputBuffer(10000);
+                    if (inIndex >= 0) {
+                        ByteBuffer inBuf = codec.getInputBuffer(inIndex);
+                        if (inBuf != null) {
+                            inBuf.clear();
+                            int maxRead = Math.min(pcmBuf.length, inBuf.remaining());
+                            int read = fis.read(pcmBuf, 0, maxRead);
+                            if (read <= 0) {
+                                codec.queueInputBuffer(inIndex, 0, 0,
+                                    (totalSamplesRead * 1_000_000L) / sampleRate,
+                                    MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                                inputDone = true;
+                            } else {
+                                inBuf.put(pcmBuf, 0, read);
+                                long ptsUs = (totalSamplesRead * 1_000_000L) / sampleRate;
+                                totalSamplesRead += (read / bytesPerFrame);
+                                codec.queueInputBuffer(inIndex, 0, read, ptsUs, 0);
+                            }
+                        }
+                    }
+                }
+
+                int outIndex = codec.dequeueOutputBuffer(bufferInfo, 10000);
+                if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    if (!muxerStarted) {
+                        muxerTrack = muxer.addTrack(codec.getOutputFormat());
+                        muxer.start();
+                        muxerStarted = true;
+                    }
+                } else if (outIndex >= 0) {
+                    ByteBuffer outBuf = codec.getOutputBuffer(outIndex);
+                    if (outBuf != null && bufferInfo.size > 0
+                        && (bufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                        && muxerStarted) {
+                        outBuf.position(bufferInfo.offset);
+                        outBuf.limit(bufferInfo.offset + bufferInfo.size);
+                        muxer.writeSampleData(muxerTrack, outBuf, bufferInfo);
+                    }
+                    codec.releaseOutputBuffer(outIndex, false);
+                    if ((bufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        outputDone = true;
+                    }
+                }
+            }
+
+            if (muxerStarted) {
+                try { muxer.stop(); } catch (Throwable ignored) {}
+            }
+            return m4aFile.exists() && m4aFile.length() > 256;
+        } catch (Throwable ignored) {
+            try { if (m4aFile.exists()) m4aFile.delete(); } catch (Throwable ignored2) {}
+            return false;
+        } finally {
+            try { if (fis != null) fis.close(); } catch (Throwable ignored) {}
+            try { if (codec != null) { codec.stop(); codec.release(); } } catch (Throwable ignored) {}
+            try { if (muxer != null) muxer.release(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private String readHttpResponseString(HttpURLConnection conn) {
+        try {
+            InputStream is = conn.getResponseCode() >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            if (is == null) return "";
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = is.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+            }
+            is.close();
+            return bos.toString("UTF-8");
+        } catch (Throwable ignored) {
+            return "";
+        }
     }
 
     private final class AndroidTtsBridge {
@@ -278,7 +596,7 @@ public class MainActivity extends BridgeActivity {
 
             String safeDefault = defaultEngine.replace("\\\\", "\\\\\\\\").replace("\\"", "\\\\\\"");
             return String.format(
-                java.util.Locale.US,
+                Locale.US,
                 "{\\"googleTtsInstalled\\":%b,\\"googleTtsEnabled\\":%b,\\"googleTtsVersionCode\\":%d,\\"defaultEnginePackage\\":\\"%s\\",\\"androidSdkInt\\":%d}",
                 googleInstalled,
                 googleEnabled,
@@ -290,7 +608,6 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean openGoogleTtsPlayStore() {
-            final boolean[] launched = new boolean[] { false };
             runOnUiThread(() -> {
                 try {
                     Intent playIntent = new Intent(
@@ -300,7 +617,6 @@ public class MainActivity extends BridgeActivity {
                     playIntent.setPackage("com.android.vending");
                     playIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(playIntent);
-                    launched[0] = true;
                 } catch (ActivityNotFoundException ignored) {
                     try {
                         Intent marketIntent = new Intent(
@@ -309,7 +625,6 @@ public class MainActivity extends BridgeActivity {
                         );
                         marketIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(marketIntent);
-                        launched[0] = true;
                     } catch (Throwable ignored2) {
                         try {
                             Intent webIntent = new Intent(
@@ -318,7 +633,6 @@ public class MainActivity extends BridgeActivity {
                             );
                             webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             startActivity(webIntent);
-                            launched[0] = true;
                         } catch (Throwable ignored3) {}
                     }
                 } catch (Throwable ignored) {}
@@ -342,6 +656,698 @@ public class MainActivity extends BridgeActivity {
                 }
             });
             return true;
+        }
+
+        /**
+         * Synthesizes narration text offline using the phone's Google TTS neural voice (0 AI tokens)
+         * and compresses it to compact 24 kbps mono AAC (.m4a) inside GrassFieldNotebook/<outputRelBasePath>.m4a
+         * (or falls back cleanly to .wav if MediaCodec is unavailable).
+         */
+        @JavascriptInterface
+        public void synthesizeToLocalAudio(
+            final String requestId,
+            final String text,
+            final String localeTag,
+            final float rate,
+            final String outputRelBasePath
+        ) {
+            nativeBridgeExecutor.execute(() -> {
+                JSONObject res = new JSONObject();
+                File tempWav = null;
+                try {
+                    if (text == null || text.trim().isEmpty()) {
+                        throw new IllegalArgumentException("Empty narration text");
+                    }
+                    if (!ensureSynthTtsReady()) {
+                        throw new IllegalStateException("Android TextToSpeech engine unavailable");
+                    }
+                    final TextToSpeech tts;
+                    synchronized (synthTtsLock) {
+                        tts = synthTts;
+                    }
+                    if (tts == null) {
+                        throw new IllegalStateException("TextToSpeech not initialized");
+                    }
+
+                    selectBestLocalVoice(tts, localeTag);
+                    float safeRate = Math.max(0.75f, Math.min(1.35f, rate > 0f ? rate : 1.0f));
+                    tts.setSpeechRate(safeRate);
+                    tts.setPitch(1.0f);
+
+                    String cleanBase = outputRelBasePath.replaceAll("\\\\.(m4a|wav|mp3)$", "");
+                    File targetM4a = resolveConfinedAppDataFile(cleanBase + ".m4a");
+                    File targetWav = resolveConfinedAppDataFile(cleanBase + ".wav");
+                    File parentDir = targetM4a.getParentFile();
+                    if (parentDir != null && !parentDir.exists()) parentDir.mkdirs();
+
+                    tempWav = new File(getCacheDir(), "tts_synth_" + System.currentTimeMillis() + ".wav");
+                    final CountDownLatch doneLatch = new CountDownLatch(1);
+                    final boolean[] synthOk = new boolean[] { false };
+                    final String[] synthErr = new String[] { "" };
+                    final String uttId = "pench_synth_" + System.nanoTime();
+
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override
+                        public void onStart(String utteranceId) {}
+                        @Override
+                        public void onDone(String utteranceId) {
+                            if (uttId.equals(utteranceId)) {
+                                synthOk[0] = true;
+                                doneLatch.countDown();
+                            }
+                        }
+                        @Override
+                        public void onError(String utteranceId) {
+                            if (uttId.equals(utteranceId)) {
+                                synthErr[0] = "TTS synthesis error";
+                                doneLatch.countDown();
+                            }
+                        }
+                        @Override
+                        public void onError(String utteranceId, int errorCode) {
+                            if (uttId.equals(utteranceId)) {
+                                synthErr[0] = "TTS error code " + errorCode;
+                                doneLatch.countDown();
+                            }
+                        }
+                    });
+
+                    Bundle params = new Bundle();
+                    int queued = tts.synthesizeToFile(text.trim(), params, tempWav, uttId);
+                    if (queued != TextToSpeech.SUCCESS) {
+                        throw new IllegalStateException("TTS synthesizeToFile rejected");
+                    }
+
+                    boolean finished = doneLatch.await(45, TimeUnit.SECONDS);
+                    if (!finished || !synthOk[0] || !tempWav.exists() || tempWav.length() < 512) {
+                        throw new IllegalStateException(
+                            synthErr[0].isEmpty() ? "TTS synthesis timed out or returned empty audio" : synthErr[0]
+                        );
+                    }
+
+                    boolean encoded = encodeWavToM4a(tempWav, targetM4a);
+                    File finalFile;
+                    String finalExt;
+                    if (encoded) {
+                        if (targetWav.exists()) targetWav.delete();
+                        finalFile = targetM4a;
+                        finalExt = "m4a";
+                    } else {
+                        if (targetM4a.exists()) targetM4a.delete();
+                        try (InputStream in = new FileInputStream(tempWav);
+                             OutputStream out = new FileOutputStream(targetWav)) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        }
+                        finalFile = targetWav;
+                        finalExt = "wav";
+                    }
+
+                    res.put("ok", true);
+                    res.put("relPath", cleanBase + "." + finalExt);
+                    res.put("fileName", finalFile.getName());
+                    res.put("ext", finalExt);
+                    res.put("sizeBytes", finalFile.length());
+                } catch (Throwable err) {
+                    try {
+                        res.put("ok", false);
+                        res.put("error", err.getMessage() != null ? err.getMessage() : "Synthesis failed");
+                    } catch (Throwable ignored) {}
+                } finally {
+                    if (tempWav != null && tempWav.exists()) {
+                        try { tempWav.delete(); } catch (Throwable ignored) {}
+                    }
+                    dispatchBridgeResult(requestId, res);
+                }
+            });
+        }
+
+        /**
+         * Streams all audio files in GrassFieldNotebook/<sourceDirRelPath> + voice-manifest.json
+         * into a single ZIP file at GrassFieldNotebook/<outputZipRelPath> with 0 JS RAM spike.
+         */
+        @JavascriptInterface
+        public void packExportedAudioZip(
+            final String requestId,
+            final String sourceDirRelPath,
+            final String manifestJson,
+            final String outputZipRelPath
+        ) {
+            nativeBridgeExecutor.execute(() -> {
+                JSONObject res = new JSONObject();
+                try {
+                    File srcDir = resolveConfinedAppDataFile(sourceDirRelPath);
+                    File outZip = resolveConfinedAppDataFile(outputZipRelPath);
+                    if (!srcDir.exists() || !srcDir.isDirectory()) {
+                        throw new IllegalStateException("No generated audio clips found to pack");
+                    }
+                    File outParent = outZip.getParentFile();
+                    if (outParent != null && !outParent.exists()) outParent.mkdirs();
+                    if (outZip.exists()) outZip.delete();
+
+                    File[] files = srcDir.listFiles();
+                    int packedCount = 0;
+                    try (ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(outZip)))) {
+                        zos.setLevel(Deflater.BEST_SPEED);
+                        byte[] buf = new byte[16384];
+
+                        if (manifestJson != null && !manifestJson.isEmpty()) {
+                            zos.putNextEntry(new ZipEntry("voice-manifest.json"));
+                            zos.write(manifestJson.getBytes(StandardCharsets.UTF_8));
+                            zos.closeEntry();
+                        }
+
+                        if (files != null) {
+                            for (File f : files) {
+                                if (f == null || !f.isFile() || f.length() < 200) continue;
+                                String lower = f.getName().toLowerCase(Locale.US);
+                                if (!lower.endsWith(".m4a") && !lower.endsWith(".mp3") && !lower.endsWith(".wav")) continue;
+                                zos.putNextEntry(new ZipEntry("audio/" + f.getName()));
+                                try (InputStream in = new BufferedInputStream(new FileInputStream(f))) {
+                                    int n;
+                                    while ((n = in.read(buf)) > 0) {
+                                        zos.write(buf, 0, n);
+                                    }
+                                }
+                                zos.closeEntry();
+                                packedCount++;
+                            }
+                        }
+                    }
+
+                    if (packedCount == 0) {
+                        throw new IllegalStateException("No audio files were packed into ZIP");
+                    }
+
+                    res.put("ok", true);
+                    res.put("zipRelPath", outputZipRelPath);
+                    res.put("fileCount", packedCount);
+                    res.put("sizeBytes", outZip.length());
+                } catch (Throwable err) {
+                    try {
+                        res.put("ok", false);
+                        res.put("error", err.getMessage() != null ? err.getMessage() : "ZIP pack failed");
+                    } catch (Throwable ignored) {}
+                } finally {
+                    dispatchBridgeResult(requestId, res);
+                }
+            });
+        }
+
+        /**
+         * Copies an exported local ZIP from GrassFieldNotebook/<zipRelPath> into Android Downloads
+         * (MediaStore.Downloads on API 29+, app external Downloads on API 24-28; zero permissions needed).
+         */
+        @JavascriptInterface
+        public void saveExportedZipToDownloads(
+            final String requestId,
+            final String zipRelPath,
+            final String displayName
+        ) {
+            nativeBridgeExecutor.execute(() -> {
+                JSONObject res = new JSONObject();
+                try {
+                    File srcZip = resolveConfinedAppDataFile(zipRelPath);
+                    if (!srcZip.exists() || srcZip.length() < 100) {
+                        throw new IllegalStateException("Exported ZIP file not found");
+                    }
+                    String safeDisplay = (displayName == null ? "grass-ai-audio-pack.zip" : displayName)
+                        .replaceAll("[^a-zA-Z0-9._-]", "_");
+                    if (!safeDisplay.toLowerCase(Locale.US).endsWith(".zip")) {
+                        safeDisplay += ".zip";
+                    }
+
+                    String savedLocation;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, safeDisplay);
+                        values.put(MediaStore.Downloads.MIME_TYPE, "application/zip");
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/PenchAtlas");
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (uri == null) {
+                            throw new IllegalStateException("Could not create file in Downloads");
+                        }
+                        try (InputStream in = new BufferedInputStream(new FileInputStream(srcZip));
+                             OutputStream out = getContentResolver().openOutputStream(uri)) {
+                            if (out == null) throw new IllegalStateException("Could not open Downloads stream");
+                            byte[] buf = new byte[32768];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        }
+                        savedLocation = "Downloads/PenchAtlas/" + safeDisplay;
+                    } else {
+                        File extDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                        if (extDir == null) throw new IllegalStateException("External Downloads unavailable");
+                        if (!extDir.exists()) extDir.mkdirs();
+                        File dest = new File(extDir, safeDisplay);
+                        try (InputStream in = new BufferedInputStream(new FileInputStream(srcZip));
+                             OutputStream out = new BufferedOutputStream(new FileOutputStream(dest))) {
+                            byte[] buf = new byte[32768];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        }
+                        savedLocation = dest.getAbsolutePath();
+                    }
+
+                    res.put("ok", true);
+                    res.put("savedPath", savedLocation);
+                    res.put("sizeBytes", srcZip.length());
+                } catch (Throwable err) {
+                    try {
+                        res.put("ok", false);
+                        res.put("error", err.getMessage() != null ? err.getMessage() : "Could not save ZIP to Downloads");
+                    } catch (Throwable ignored) {}
+                } finally {
+                    dispatchBridgeResult(requestId, res);
+                }
+            });
+        }
+
+        /**
+         * Option 2 (Direct from APK): Streams a local ZIP file directly to GitHub Releases
+         * using an Admin-entered PAT (never hardcoded, never logged, strict host allowlist).
+         */
+        @JavascriptInterface
+        public void uploadLocalZipToGitHubRelease(
+            final String requestId,
+            final String zipRelPath,
+            final String repo,
+            final String tag,
+            final String assetName,
+            final String releaseTitle,
+            final String releaseNotes,
+            final String githubPat
+        ) {
+            nativeBridgeExecutor.execute(() -> {
+                JSONObject res = new JSONObject();
+                try {
+                    if (githubPat == null || githubPat.trim().length() < 10) {
+                        throw new IllegalArgumentException("Valid GitHub PAT is required");
+                    }
+                    String cleanRepo = repo == null ? "" : repo.trim();
+                    String cleanTag = tag == null ? "" : tag.trim();
+                    String cleanAsset = assetName == null ? "" : assetName.trim();
+                    if (!cleanRepo.matches("^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+$")) {
+                        throw new IllegalArgumentException("Invalid GitHub repository format");
+                    }
+                    if (!cleanTag.matches("^[a-zA-Z0-9._-]+$")) {
+                        throw new IllegalArgumentException("Invalid release tag format");
+                    }
+                    if (!cleanAsset.matches("^[a-zA-Z0-9._-]+\\\\.zip$")) {
+                        throw new IllegalArgumentException("Invalid ZIP asset filename");
+                    }
+
+                    File zipFile = resolveConfinedAppDataFile(zipRelPath);
+                    if (!zipFile.exists() || zipFile.length() < 100) {
+                        throw new IllegalStateException("Local ZIP file not found on device");
+                    }
+
+                    final String authHeader = "Bearer " + githubPat.trim();
+                    dispatchBridgeProgress(requestId, 5, "Checking GitHub release " + cleanTag + "...");
+
+                    // 1. Check if release tag exists
+                    URL tagUrl = new URL("https://api.github.com/repos/" + cleanRepo + "/releases/tags/" + cleanTag);
+                    if (!"api.github.com".equals(tagUrl.getHost())) {
+                        throw new SecurityException("Blocked non-GitHub API host");
+                    }
+                    HttpURLConnection tagConn = (HttpURLConnection) tagUrl.openConnection();
+                    tagConn.setRequestMethod("GET");
+                    tagConn.setConnectTimeout(15000);
+                    tagConn.setReadTimeout(20000);
+                    tagConn.setRequestProperty("Authorization", authHeader);
+                    tagConn.setRequestProperty("Accept", "application/vnd.github+json");
+                    tagConn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                    tagConn.setRequestProperty("User-Agent", "Pench-Atlas-Android");
+
+                    int tagStatus = tagConn.getResponseCode();
+                    String tagBody = readHttpResponseString(tagConn);
+                    tagConn.disconnect();
+
+                    JSONObject releaseJson;
+                    if (tagStatus == 200) {
+                        releaseJson = new JSONObject(tagBody);
+                    } else if (tagStatus == 404) {
+                        dispatchBridgeProgress(requestId, 10, "Creating release " + cleanTag + "...");
+                        URL createUrl = new URL("https://api.github.com/repos/" + cleanRepo + "/releases");
+                        HttpURLConnection createConn = (HttpURLConnection) createUrl.openConnection();
+                        createConn.setRequestMethod("POST");
+                        createConn.setDoOutput(true);
+                        createConn.setConnectTimeout(15000);
+                        createConn.setReadTimeout(20000);
+                        createConn.setRequestProperty("Authorization", authHeader);
+                        createConn.setRequestProperty("Accept", "application/vnd.github+json");
+                        createConn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                        createConn.setRequestProperty("Content-Type", "application/json");
+                        createConn.setRequestProperty("User-Agent", "Pench-Atlas-Android");
+
+                        JSONObject createPayload = new JSONObject();
+                        createPayload.put("tag_name", cleanTag);
+                        createPayload.put("name", releaseTitle != null && !releaseTitle.isEmpty() ? releaseTitle : cleanTag);
+                        createPayload.put("body", releaseNotes != null ? releaseNotes : "Published from Pench Atlas Admin.");
+                        createPayload.put("draft", false);
+                        createPayload.put("prerelease", false);
+
+                        byte[] bodyBytes = createPayload.toString().getBytes(StandardCharsets.UTF_8);
+                        try (OutputStream os = createConn.getOutputStream()) {
+                            os.write(bodyBytes);
+                        }
+                        int createStatus = createConn.getResponseCode();
+                        String createResp = readHttpResponseString(createConn);
+                        createConn.disconnect();
+                        if (createStatus < 200 || createStatus >= 300) {
+                            throw new IllegalStateException("GitHub release create failed (HTTP " + createStatus + ")");
+                        }
+                        releaseJson = new JSONObject(createResp);
+                    } else if (tagStatus == 401 || tagStatus == 403) {
+                        throw new IllegalStateException("GitHub token unauthorized (HTTP " + tagStatus + "). Ensure Contents: Read & Write permission.");
+                    } else {
+                        throw new IllegalStateException("GitHub release lookup failed (HTTP " + tagStatus + ")");
+                    }
+
+                    long releaseId = releaseJson.optLong("id", 0L);
+                    if (releaseId <= 0L) {
+                        throw new IllegalStateException("Invalid GitHub release ID returned");
+                    }
+
+                    // 2. Delete existing asset with identical name before replacing
+                    JSONArray assets = releaseJson.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            JSONObject a = assets.optJSONObject(i);
+                            if (a != null && cleanAsset.equals(a.optString("name", ""))) {
+                                long assetId = a.optLong("id", 0L);
+                                if (assetId > 0L) {
+                                    dispatchBridgeProgress(requestId, 15, "Replacing existing " + cleanAsset + "...");
+                                    URL delUrl = new URL("https://api.github.com/repos/" + cleanRepo + "/releases/assets/" + assetId);
+                                    HttpURLConnection delConn = (HttpURLConnection) delUrl.openConnection();
+                                    delConn.setRequestMethod("DELETE");
+                                    delConn.setConnectTimeout(15000);
+                                    delConn.setReadTimeout(20000);
+                                    delConn.setRequestProperty("Authorization", authHeader);
+                                    delConn.setRequestProperty("Accept", "application/vnd.github+json");
+                                    delConn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                                    delConn.setRequestProperty("User-Agent", "Pench-Atlas-Android");
+                                    delConn.getResponseCode();
+                                    delConn.disconnect();
+                                }
+                            }
+                        }
+                    }
+
+                    // 3. Stream local ZIP directly to uploads.github.com (0 RAM spike)
+                    String encodedName = URLEncoder.encode(cleanAsset, "UTF-8");
+                    URL uploadUrl = new URL(
+                        "https://uploads.github.com/repos/" + cleanRepo + "/releases/" + releaseId + "/assets?name=" + encodedName
+                    );
+                    if (!"uploads.github.com".equals(uploadUrl.getHost())) {
+                        throw new SecurityException("Blocked non-GitHub upload host");
+                    }
+
+                    long totalBytes = zipFile.length();
+                    HttpURLConnection upConn = (HttpURLConnection) uploadUrl.openConnection();
+                    upConn.setRequestMethod("POST");
+                    upConn.setDoOutput(true);
+                    upConn.setFixedLengthStreamingMode(totalBytes);
+                    upConn.setConnectTimeout(20000);
+                    upConn.setReadTimeout(180000);
+                    upConn.setRequestProperty("Authorization", authHeader);
+                    upConn.setRequestProperty("Accept", "application/vnd.github+json");
+                    upConn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                    upConn.setRequestProperty("Content-Type", "application/zip");
+                    upConn.setRequestProperty("User-Agent", "Pench-Atlas-Android");
+
+                    long sentBytes = 0L;
+                    int lastReportedPct = 18;
+                    dispatchBridgeProgress(requestId, 18, "Uploading " + cleanAsset + " to GitHub...");
+                    try (InputStream fis = new BufferedInputStream(new FileInputStream(zipFile));
+                         OutputStream os = upConn.getOutputStream()) {
+                        byte[] buf = new byte[32768];
+                        int n;
+                        while ((n = fis.read(buf)) > 0) {
+                            os.write(buf, 0, n);
+                            sentBytes += n;
+                            int pct = 18 + (int) Math.min(78L, (sentBytes * 78L) / Math.max(1L, totalBytes));
+                            if (pct >= lastReportedPct + 4) {
+                                lastReportedPct = pct;
+                                dispatchBridgeProgress(requestId, pct, "Uploading " + cleanAsset + " (" + pct + "%)...");
+                            }
+                        }
+                        os.flush();
+                    }
+
+                    int upStatus = upConn.getResponseCode();
+                    String upBody = readHttpResponseString(upConn);
+                    upConn.disconnect();
+
+                    if (upStatus < 200 || upStatus >= 300) {
+                        throw new IllegalStateException("GitHub asset upload failed (HTTP " + upStatus + ")");
+                    }
+
+                    String downloadUrl = "https://github.com/" + cleanRepo + "/releases/download/" + cleanTag + "/" + cleanAsset;
+                    try {
+                        JSONObject upJson = new JSONObject(upBody);
+                        String browserUrl = upJson.optString("browser_download_url", "");
+                        if (!browserUrl.isEmpty()) downloadUrl = browserUrl;
+                    } catch (Throwable ignored) {}
+
+                    dispatchBridgeProgress(requestId, 100, "Published live to GitHub!");
+                    res.put("ok", true);
+                    res.put("downloadUrl", downloadUrl);
+                    res.put("sizeBytes", totalBytes);
+                    res.put("tag", cleanTag);
+                    res.put("assetName", cleanAsset);
+                } catch (Throwable err) {
+                    try {
+                        res.put("ok", false);
+                        res.put("error", err.getMessage() != null ? err.getMessage() : "GitHub upload failed");
+                    } catch (Throwable ignored) {}
+                } finally {
+                    dispatchBridgeResult(requestId, res);
+                }
+            });
+        }
+
+        /**
+         * Streaming HTTPS Download + Native ZipInputStream extraction directly to
+         * GrassFieldNotebook/<targetSubDir> with strict Zip-Slip canonical path validation.
+         * Avoids loading 50–500 MB ZIPs into WebView JS RAM on budget Android phones!
+         */
+        @JavascriptInterface
+        public void downloadAndExtractZipNative(
+            final String requestId,
+            final String zipUrl,
+            final String targetSubDir,
+            final String kind
+        ) {
+            nativeBridgeExecutor.execute(() -> {
+                JSONObject res = new JSONObject();
+                File tempZip = null;
+                try {
+                    if (zipUrl == null || !zipUrl.startsWith("https://")) {
+                        throw new IllegalArgumentException("Only HTTPS pack URLs are permitted");
+                    }
+                    if (!"ai_audio".equals(targetSubDir) && !"species_images".equals(targetSubDir)) {
+                        throw new SecurityException("Invalid target folder");
+                    }
+
+                    File destRoot = resolveConfinedAppDataFile(targetSubDir);
+                    if (!destRoot.exists()) destRoot.mkdirs();
+                    String destRootCanon = destRoot.getCanonicalPath();
+
+                    tempZip = new File(getCacheDir(), "pack_dl_" + System.currentTimeMillis() + ".zip");
+                    dispatchBridgeProgress(requestId, 4, "Connecting to pack server...");
+
+                    // Follow up to 5 HTTPS redirects cleanly (GitHub Releases -> release-assets.githubusercontent.com)
+                    String currentUrl = zipUrl;
+                    HttpURLConnection conn = null;
+                    int status = 0;
+                    for (int hop = 0; hop < 6; hop++) {
+                        URL u = new URL(currentUrl);
+                        if (!"https".equalsIgnoreCase(u.getProtocol())) {
+                            throw new SecurityException("Blocked non-HTTPS redirect");
+                        }
+                        conn = (HttpURLConnection) u.openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(18000);
+                        conn.setReadTimeout(90000);
+                        conn.setRequestProperty("User-Agent", "Pench-Atlas-Android");
+                        status = conn.getResponseCode();
+                        if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+                            String loc = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (loc == null || loc.isEmpty()) break;
+                            currentUrl = loc;
+                            continue;
+                        }
+                        break;
+                    }
+
+                    if (conn == null || status < 200 || status >= 300) {
+                        if (conn != null) conn.disconnect();
+                        throw new IllegalStateException("HTTP " + status + " while downloading pack");
+                    }
+
+                    long contentLength = conn.getContentLengthLong();
+                    long downloaded = 0L;
+                    int lastDlPct = 4;
+                    try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                         OutputStream out = new BufferedOutputStream(new FileOutputStream(tempZip))) {
+                        byte[] buf = new byte[32768];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            downloaded += n;
+                            if (contentLength > 0) {
+                                int pct = 4 + (int) Math.min(46L, (downloaded * 46L) / contentLength);
+                                if (pct >= lastDlPct + 4) {
+                                    lastDlPct = pct;
+                                    dispatchBridgeProgress(requestId, pct, "Downloading pack (" + pct + "%)...");
+                                }
+                            }
+                        }
+                    } finally {
+                        conn.disconnect();
+                    }
+
+                    if (tempZip.length() < 22) {
+                        throw new IllegalStateException("Downloaded file is not a valid ZIP archive");
+                    }
+
+                    // Validate PK ZIP magic header
+                    try (FileInputStream checkFis = new FileInputStream(tempZip)) {
+                        byte[] sig = new byte[4];
+                        if (checkFis.read(sig) < 4 || sig[0] != 0x50 || sig[1] != 0x4B) {
+                            throw new IllegalStateException("Server did not return a valid ZIP file");
+                        }
+                    }
+
+                    dispatchBridgeProgress(requestId, 52, "Extracting files natively...");
+                    JSONArray extractedFiles = new JSONArray();
+                    String manifestText = "";
+                    long totalExtractedBytes = 0L;
+                    int fileCount = 0;
+
+                    try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(tempZip)))) {
+                        byte[] buf = new byte[32768];
+                        ZipEntry entry;
+                        while ((entry = zis.getNextEntry()) != null) {
+                            if (entry.isDirectory()) {
+                                zis.closeEntry();
+                                continue;
+                            }
+                            String rawEntryName = entry.getName();
+                            if (rawEntryName == null || rawEntryName.startsWith("__MACOSX/") || rawEntryName.contains("..")) {
+                                zis.closeEntry();
+                                continue;
+                            }
+
+                            String normName = rawEntryName.replace("\\\\", "/").replaceAll("^/+", "");
+                            String lower = normName.toLowerCase(Locale.US);
+
+                            if (lower.endsWith("voice-manifest.json") || lower.endsWith("photo-manifest.json")) {
+                                ByteArrayOutputStream mbos = new ByteArrayOutputStream();
+                                int n;
+                                while ((n = zis.read(buf)) > 0 && mbos.size() < 4 * 1024 * 1024) {
+                                    mbos.write(buf, 0, n);
+                                }
+                                manifestText = mbos.toString("UTF-8");
+                                zis.closeEntry();
+                                continue;
+                            }
+
+                            boolean keepAudio = "audio".equals(kind)
+                                && (lower.endsWith(".m4a") || lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg"));
+                            boolean keepPhoto = "photos".equals(kind)
+                                && (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp"));
+                            if (!keepAudio && !keepPhoto) {
+                                zis.closeEntry();
+                                continue;
+                            }
+
+                            // Determine confined output path inside destRoot
+                            String relOutPath;
+                            if (keepAudio) {
+                                String leaf = normName.contains("/") ? normName.substring(normName.lastIndexOf('/') + 1) : normName;
+                                relOutPath = leaf.replaceAll("[^a-zA-Z0-9._-]", "_");
+                            } else {
+                                // Preserve images/<species_id>/<index>.jpg -> <species_id>/<index>.jpg
+                                String trimmed = normName.replaceFirst("^(?i)(?:images|photos)/", "");
+                                String[] parts = trimmed.split("/");
+                                StringBuilder safePath = new StringBuilder();
+                                for (String p : parts) {
+                                    if (p == null || p.isEmpty() || ".".equals(p) || "..".equals(p)) continue;
+                                    if (safePath.length() > 0) safePath.append('/');
+                                    safePath.append(p.replaceAll("[^a-zA-Z0-9._-]", "_"));
+                                }
+                                relOutPath = safePath.toString();
+                            }
+
+                            if (relOutPath.isEmpty()) {
+                                zis.closeEntry();
+                                continue;
+                            }
+
+                            File outFile = new File(destRoot, relOutPath);
+                            String outCanon = outFile.getCanonicalPath();
+                            if (!outCanon.startsWith(destRootCanon + File.separator)) {
+                                zis.closeEntry();
+                                continue;
+                            }
+                            File parent = outFile.getParentFile();
+                            if (parent != null && !parent.exists()) parent.mkdirs();
+
+                            long entryBytes = 0L;
+                            try (OutputStream fos = new BufferedOutputStream(new FileOutputStream(outFile))) {
+                                int n;
+                                while ((n = zis.read(buf)) > 0) {
+                                    fos.write(buf, 0, n);
+                                    entryBytes += n;
+                                }
+                            }
+                            zis.closeEntry();
+
+                            if (entryBytes < 200) {
+                                outFile.delete();
+                                continue;
+                            }
+
+                            totalExtractedBytes += entryBytes;
+                            fileCount++;
+                            JSONObject item = new JSONObject();
+                            item.put("entryName", normName);
+                            item.put("relPath", targetSubDir + "/" + relOutPath);
+                            item.put("sizeBytes", entryBytes);
+                            extractedFiles.put(item);
+
+                            if (fileCount % 25 == 0) {
+                                int pct = Math.min(96, 52 + Math.min(44, fileCount / 10));
+                                dispatchBridgeProgress(requestId, pct, "Extracted " + fileCount + " files...");
+                            }
+                        }
+                    }
+
+                    if (fileCount == 0) {
+                        throw new IllegalStateException("No supported media files found inside ZIP archive");
+                    }
+
+                    res.put("ok", true);
+                    res.put("fileCount", fileCount);
+                    res.put("totalBytes", totalExtractedBytes);
+                    res.put("manifestText", manifestText);
+                    res.put("files", extractedFiles);
+                } catch (Throwable err) {
+                    try {
+                        res.put("ok", false);
+                        res.put("error", err.getMessage() != null ? err.getMessage() : "Native ZIP extract failed");
+                    } catch (Throwable ignored) {}
+                } finally {
+                    if (tempZip != null && tempZip.exists()) {
+                        try { tempZip.delete(); } catch (Throwable ignored) {}
+                    }
+                    dispatchBridgeResult(requestId, res);
+                }
+            });
         }
     }
 
@@ -386,7 +1392,7 @@ public class MainActivity extends BridgeActivity {
                         : "gesture";
 
                     String js = String.format(
-                        java.util.Locale.US,
+                        Locale.US,
                         "(function(){try{"
                             + "var p={statusBarTop:%d,navBarBottom:%d,leftInset:%d,rightInset:%d,imeBottom:%d,navMode:'%s'};"
                             + "window.__penchPendingNativeInsets=p;"
@@ -405,9 +1411,7 @@ public class MainActivity extends BridgeActivity {
 
                     lastInsetsJs = js;
                     dispatchCachedInsetsToWebView();
-                } catch (Throwable ignored) {
-                    // Never block system inset propagation
-                }
+                } catch (Throwable ignored) {}
                 return windowInsets;
             });
 
@@ -415,9 +1419,7 @@ public class MainActivity extends BridgeActivity {
             decorView.postDelayed(this::dispatchCachedInsetsToWebView, 350L);
             decorView.postDelayed(this::dispatchCachedInsetsToWebView, 1100L);
             decorView.postDelayed(this::dispatchCachedInsetsToWebView, 2200L);
-        } catch (Throwable ignored) {
-            // CSS env(safe-area-inset-*) fallback remains active
-        }
+        } catch (Throwable ignored) {}
     }
 
     private void dispatchCachedInsetsToWebView() {
@@ -448,7 +1450,6 @@ public class MainActivity extends BridgeActivity {
                                 if ("true".equals(result)) {
                                     return;
                                 }
-                                // On Home Hub with no open overlays -> cleanly delegate to Android
                                 runOnUiThread(() -> {
                                     setEnabled(false);
                                     getOnBackPressedDispatcher().onBackPressed();

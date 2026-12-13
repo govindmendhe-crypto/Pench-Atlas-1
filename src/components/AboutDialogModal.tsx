@@ -90,6 +90,18 @@ import {
   OfflineVoiceVaultStats
 } from '../services/offlineVoiceVault';
 import { extractAudioZipBuffer, extractPhotoZipBuffer } from '../services/nativeStorage';
+import {
+  ApkAudioPackProgress,
+  ApkGeneratedAudioZipInfo,
+  clearApkRecordedHistory,
+  DEFAULT_GITHUB_REPO,
+  generatePhoneAudioPackOnApk,
+  getApkRecordedSpeciesCount,
+  hasNativeApkAudioPackBridge,
+  publishLocalApkZipToGitHubDirect,
+  publishZipBlobToGitHubDirect,
+  saveApkZipToDownloads
+} from '../services/apkDirectPackPublisher';
 
 interface AboutDialogModalProps {
   allSpecies: GrassSpecies[];
@@ -224,6 +236,147 @@ export const AboutDialogModal: React.FC<AboutDialogModalProps> = ({
   >({});
 
   const canExportPacks = isAdminWebPreviewMode();
+
+  // Standalone APK Admin: Phone Zero-Token Voice Pack Generator + Option 2 Direct GitHub PAT (memory-only!)
+  const [apkAudioLang, setApkAudioLang] = useState<Language>('mr');
+  const [apkAudioScope, setApkAudioScope] = useState<'missing_or_new' | 'all'>('missing_or_new');
+  const [apkGenRunning, setApkGenRunning] = useState(false);
+  const [apkGenPaused, setApkGenPaused] = useState(false);
+  const apkGenCancelledRef = useRef(false);
+  const apkGenPausedRef = useRef(false);
+  const [apkGenProgress, setApkGenProgress] = useState<ApkAudioPackProgress | null>(null);
+  const [apkGeneratedZip, setApkGeneratedZip] = useState<ApkGeneratedAudioZipInfo | null>(null);
+  const [apkRecordedCount, setApkRecordedCount] = useState<number>(() => getApkRecordedSpeciesCount('mr'));
+  const [apkActionMsg, setApkActionMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [apkActionBusy, setApkActionBusy] = useState<'downloads' | 'github' | null>(null);
+  const [apkUploadPercent, setApkUploadPercent] = useState<number>(0);
+
+  // Security: Optional Admin-only GitHub PAT held strictly in React component state (never persisted, cleared on lock/unmount)
+  const [apkGithubPat, setApkGithubPat] = useState('');
+  const [showApkGithubPat, setShowApkGithubPat] = useState(false);
+
+  useEffect(() => {
+    setApkRecordedCount(getApkRecordedSpeciesCount(apkAudioLang));
+  }, [apkAudioLang]);
+
+  useEffect(() => {
+    if (stage !== 'admin') {
+      setApkGithubPat('');
+      setShowApkGithubPat(false);
+    }
+  }, [stage]);
+
+  useEffect(() => {
+    return () => {
+      apkGenCancelledRef.current = true;
+      setApkGithubPat('');
+    };
+  }, []);
+
+  const handleStartApkPhoneAudioPack = async () => {
+    if (apkGenRunning) return;
+    apkGenCancelledRef.current = false;
+    apkGenPausedRef.current = false;
+    setApkGenPaused(false);
+    setApkGenRunning(true);
+    setApkActionMsg(null);
+    try {
+      const info = await generatePhoneAudioPackOnApk({
+        speciesList: allSpecies,
+        lang: apkAudioLang,
+        scope: apkAudioScope,
+        isCancelled: () => apkGenCancelledRef.current,
+        isPaused: () => apkGenPausedRef.current,
+        onProgress: (p) => setApkGenProgress(p)
+      });
+      setApkRecordedCount(getApkRecordedSpeciesCount(apkAudioLang));
+      if (info) {
+        setApkGeneratedZip(info);
+        setApkActionMsg({
+          ok: true,
+          text: `Packed ${info.fileCount} clips (${formatMb(info.sizeBytes)}) into ${info.assetName}. Save to Downloads or Publish to GitHub below.`
+        });
+      }
+    } catch (err: any) {
+      setApkActionMsg({
+        ok: false,
+        text: err?.message || 'Could not generate phone audio pack.'
+      });
+    } finally {
+      setApkGenRunning(false);
+      setApkGenPaused(false);
+    }
+  };
+
+  const handleSaveApkZipToDownloads = async () => {
+    if (!apkGeneratedZip || apkActionBusy) return;
+    setApkActionBusy('downloads');
+    setApkActionMsg({ ok: true, text: 'Saving ZIP to Android Downloads/PenchAtlas...' });
+    try {
+      const res = await saveApkZipToDownloads(apkGeneratedZip.zipRelPath, apkGeneratedZip.assetName);
+      setApkActionMsg({
+        ok: true,
+        text: `Saved to ${res.savedPath} (${formatMb(res.sizeBytes)}).`
+      });
+    } catch (err: any) {
+      setApkActionMsg({
+        ok: false,
+        text: err?.message || 'Could not save ZIP to Downloads.'
+      });
+    } finally {
+      setApkActionBusy(null);
+    }
+  };
+
+  const handleDirectPublishApkZipToGitHub = async () => {
+    if (!apkGeneratedZip || apkActionBusy) return;
+    if (apkGithubPat.trim().length < 10) {
+      setApkActionMsg({
+        ok: false,
+        text: 'Enter your GitHub Personal Access Token (Contents: Read & Write) above first.'
+      });
+      return;
+    }
+    setApkActionBusy('github');
+    setApkUploadPercent(5);
+    setApkActionMsg({
+      ok: true,
+      text: `Publishing ${apkGeneratedZip.assetName} to ${DEFAULT_GITHUB_REPO} (${apkGeneratedZip.releaseTag})...`
+    });
+    try {
+      const langTitle =
+        apkGeneratedZip.lang === 'mr'
+          ? 'Marathi (MR)'
+          : apkGeneratedZip.lang === 'hi'
+          ? 'Hindi (HI)'
+          : 'English (EN)';
+      const res = await publishLocalApkZipToGitHubDirect({
+        zipRelPath: apkGeneratedZip.zipRelPath,
+        repo: DEFAULT_GITHUB_REPO,
+        tag: apkGeneratedZip.releaseTag,
+        assetName: apkGeneratedZip.assetName,
+        releaseTitle: `Pench Atlas Offline Voice Pack — ${langTitle}`,
+        releaseNotes: `Compact 24 kbps AAC offline voice pack (${apkGeneratedZip.fileCount} species clips) published directly from Pench Atlas Admin.`,
+        githubPat: apkGithubPat,
+        onProgress: (pct, detail) => {
+          setApkUploadPercent(pct);
+          setApkActionMsg({ ok: true, text: detail });
+        }
+      });
+      setApkUploadPercent(100);
+      setApkActionMsg({
+        ok: true,
+        text: `Published live! ${res.assetName} (${formatMb(res.sizeBytes)}) is now live on GitHub Release ${res.tag}.`
+      });
+    } catch (err: any) {
+      setApkActionMsg({
+        ok: false,
+        text: err?.message || 'Direct GitHub upload failed. Check token scope & network.'
+      });
+    } finally {
+      setApkActionBusy(null);
+    }
+  };
 
   const refreshSavedZips = async (tokenOverride?: string | null) => {
     const token = tokenOverride !== undefined ? tokenOverride : adminBearerTokenRef.current;
@@ -608,16 +761,38 @@ export const AboutDialogModal: React.FC<AboutDialogModalProps> = ({
 
   const handlePublishSavedZip = async (slot: ExportedZipSlot) => {
     if (activeZipAction) return;
-    if (!adminBearerToken) {
-      setSlotFeedback(slot, false, 'Lock and unlock again in desktop preview to publish.');
+    const hasMemoryPat = apkGithubPat.trim().length >= 10;
+    if (!adminBearerToken && !hasMemoryPat) {
+      setSlotFeedback(
+        slot,
+        false,
+        canExportPacks
+          ? 'Lock and unlock again in desktop preview to publish.'
+          : 'Enter your optional Admin GitHub PAT in the Audio tab first to publish directly from APK.'
+      );
       return;
     }
     setActiveZipAction({ slot, action: 'publish' });
-    setSlotFeedback(slot, true, 'Preparing chunked upload...');
+    setSlotFeedback(slot, true, 'Preparing upload...');
     try {
       const rec = await getSavedExportedZip(slot);
       if (!rec) {
         setSlotFeedback(slot, false, 'No saved ZIP in app yet. Export once first.');
+        return;
+      }
+
+      // Option 2 (Direct from APK via memory-only Admin GitHub PAT)
+      if (!adminBearerToken && hasMemoryPat) {
+        await publishZipBlobToGitHubDirect({
+          blob: rec.blob,
+          repo: DEFAULT_GITHUB_REPO,
+          tag: rec.releaseTag,
+          assetName: rec.filename,
+          releaseTitle: `Pench Atlas Pack (${rec.releaseTag})`,
+          githubPat: apkGithubPat,
+          onProgress: (msg) => setSlotFeedback(slot, true, msg)
+        });
+        setSlotFeedback(slot, true, `Published live to GitHub (${rec.releaseTag})!`);
         return;
       }
 
@@ -1234,9 +1409,232 @@ export const AboutDialogModal: React.FC<AboutDialogModalProps> = ({
                   </div>
 
                   {!canExportPacks ? (
-                    <p className="text-xs text-amber-200/85">
-                      Run exporter in desktop web preview to build full or partial Kore audio ZIPs.
-                    </p>
+                    <div className="space-y-3 text-xs">
+                      <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 space-y-1">
+                        <p className="font-bold text-emerald-200">
+                          Phone Zero-Token Voice Pack Builder (Android APK)
+                        </p>
+                        <p className="text-[11px] text-emerald-100/80 leading-relaxed">
+                          Records your phone&apos;s Google neural voice offline with 0 AI tokens, compresses each species to ~55 KB AAC (.m4a), and packs a standard offline ZIP (~22–28 MB total) that works on every user&apos;s mobile.
+                        </p>
+                      </div>
+
+                      {!hasNativeApkAudioPackBridge() && (
+                        <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl p-2.5">
+                          This installed APK is an older build. Rebuild via GitHub Actions to enable on-phone audio pack recording &amp; direct GitHub upload.
+                        </p>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-emerald-200/80">
+                            Voice Language
+                          </label>
+                          <select
+                            value={apkAudioLang}
+                            onChange={(e) => setApkAudioLang(e.target.value as Language)}
+                            disabled={apkGenRunning}
+                            className="w-full min-h-[36px] px-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          >
+                            <option value="mr" className="bg-[#081F15]">Marathi (MR · audio-mr-v1)</option>
+                            <option value="hi" className="bg-[#081F15]">Hindi (HI · audio-hi-v1)</option>
+                            <option value="en" className="bg-[#081F15]">English (EN · audio-en-v1)</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-emerald-200/80">
+                            Scope ({apkRecordedCount} saved)
+                          </label>
+                          <select
+                            value={apkAudioScope}
+                            onChange={(e) => setApkAudioScope(e.target.value as 'missing_or_new' | 'all')}
+                            disabled={apkGenRunning}
+                            className="w-full min-h-[36px] px-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          >
+                            <option value="missing_or_new" className="bg-[#081F15]">New / Remaining Only</option>
+                            <option value="all" className="bg-[#081F15]">Re-record All Species</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {apkGenProgress && (
+                        <div className="rounded-xl bg-black/35 border border-white/10 p-3 space-y-1.5">
+                          <div className="flex items-center justify-between font-semibold">
+                            <span className="tabular-nums">
+                              {apkGenProgress.processed} / {apkGenProgress.total} · {apkGenProgress.generatedCount} OK
+                              {apkGenProgress.failedCount > 0 ? ` · ${apkGenProgress.failedCount} skipped` : ''}
+                            </span>
+                            <span className="font-mono text-amber-300 tabular-nums">
+                              {apkGenProgress.percent}%
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-white/12 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-amber-400 rounded-full transition-all"
+                              style={{ width: `${Math.max(3, Math.min(100, apkGenProgress.percent))}%` }}
+                            />
+                          </div>
+                          <p className="text-[11px] text-emerald-100/80 truncate">
+                            {apkGenProgress.currentLabel}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2">
+                        {!apkGenRunning ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleStartApkPhoneAudioPack()}
+                              disabled={!hasNativeApkAudioPackBridge()}
+                              className="flex-1 min-h-[42px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-[#1A1202] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                              <span>Generate {apkAudioLang.toUpperCase()} Voice Pack (0 Tokens)</span>
+                            </button>
+                            {apkRecordedCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  clearApkRecordedHistory(apkAudioLang);
+                                  setApkRecordedCount(0);
+                                  setApkActionMsg({ ok: true, text: `Cleared ${apkAudioLang.toUpperCase()} recording history.` });
+                                }}
+                                title="Reset recorded progress for this language"
+                                className="min-h-[42px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-emerald-100 text-xs inline-flex items-center justify-center cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = !apkGenPausedRef.current;
+                                apkGenPausedRef.current = next;
+                                setApkGenPaused(next);
+                              }}
+                              className="flex-1 min-h-[40px] px-3 rounded-xl bg-white/12 hover:bg-white/20 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              {apkGenPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                              <span>{apkGenPaused ? 'Resume' : 'Pause'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                apkGenCancelledRef.current = true;
+                              }}
+                              className="min-h-[40px] px-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Stop</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Option 2 (Direct from APK): Optional Memory-Only Admin GitHub PAT */}
+                      <div className="pt-2.5 border-t border-white/10 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-amber-200 inline-flex items-center gap-1.5">
+                            <CloudUpload className="w-3.5 h-3.5" />
+                            <span>Direct GitHub Release Upload (Admin PAT)</span>
+                          </span>
+                          {apkGithubPat && (
+                            <button
+                              type="button"
+                              onClick={() => setApkGithubPat('')}
+                              className="text-[10px] font-semibold text-rose-300 hover:underline cursor-pointer"
+                            >
+                              Clear Token
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-emerald-100/70 leading-snug">
+                          Optional: paste a fine-grained GitHub PAT (Repository: <span className="font-mono text-emerald-200">{DEFAULT_GITHUB_REPO}</span>, Contents: Read &amp; Write). Kept in memory only—never saved or bundled in the APK.
+                        </p>
+                        <div className="relative">
+                          <input
+                            type={showApkGithubPat ? 'text' : 'password'}
+                            value={apkGithubPat}
+                            onChange={(e) => setApkGithubPat(e.target.value)}
+                            placeholder="github_pat_... (memory only)"
+                            autoComplete="off"
+                            spellCheck={false}
+                            className="w-full min-h-[38px] pl-3 pr-9 rounded-xl bg-black/45 border border-white/15 text-white text-xs font-mono placeholder:text-emerald-100/35 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowApkGithubPat((v) => !v)}
+                            aria-label="Toggle token visibility"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-200/70 hover:text-white cursor-pointer"
+                          >
+                            {showApkGithubPat ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+
+                        {apkGeneratedZip && (
+                          <div className="rounded-xl bg-black/35 border border-emerald-400/25 p-2.5 space-y-2">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="font-bold text-white truncate">{apkGeneratedZip.assetName}</span>
+                              <span className="font-mono text-emerald-300 shrink-0 tabular-nums">
+                                {apkGeneratedZip.fileCount} clips · {formatMb(apkGeneratedZip.sizeBytes)}
+                              </span>
+                            </div>
+                            {apkActionBusy === 'github' && apkUploadPercent > 0 && (
+                              <div className="w-full h-1.5 bg-white/12 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-emerald-400 rounded-full transition-all"
+                                  style={{ width: `${Math.min(100, Math.max(5, apkUploadPercent))}%` }}
+                                />
+                              </div>
+                            )}
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void handleSaveApkZipToDownloads()}
+                                disabled={Boolean(apkActionBusy)}
+                                className="flex-1 min-h-[36px] px-2.5 rounded-lg bg-white/10 hover:bg-white/18 disabled:opacity-45 text-white font-semibold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                {apkActionBusy === 'downloads' ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Download className="w-3.5 h-3.5 text-emerald-300" />
+                                )}
+                                <span>Save to Downloads</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDirectPublishApkZipToGitHub()}
+                                disabled={Boolean(apkActionBusy) || apkGithubPat.trim().length < 10}
+                                className="flex-1 min-h-[36px] px-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 disabled:opacity-45 text-[#041E11] font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                {apkActionBusy === 'github' ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <CloudUpload className="w-3.5 h-3.5" />
+                                )}
+                                <span>Publish to GitHub ({apkGeneratedZip.releaseTag})</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {apkActionMsg && (
+                          <p
+                            className={`text-[11px] leading-relaxed rounded-lg px-2.5 py-2 border ${
+                              apkActionMsg.ok
+                                ? 'bg-emerald-500/12 border-emerald-400/25 text-emerald-200'
+                                : 'bg-rose-500/12 border-rose-400/30 text-rose-200'
+                            }`}
+                          >
+                            {apkActionMsg.text}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   ) : (
                     <>
                       {/* Scope + Language + Batch controls */}

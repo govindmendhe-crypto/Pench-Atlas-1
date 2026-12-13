@@ -125,11 +125,11 @@ export function splitIntoFluentParagraphChunks(
   }
 
   // Keep sentence-boundary chunks comfortably under browser/Android TTS utterance ceilings
-  // so no engine ever truncates mid-word or replays the final buffer.
-  const maxChunkChars = mode === 'native_paragraph' ? 380 : 220;
-  const maxSingleSentenceChars = mode === 'native_paragraph' ? 360 : 220;
-  const interSentencePauseMs = mode === 'native_paragraph' ? 150 : 130;
-  const interParagraphPauseMs = mode === 'native_paragraph' ? 320 : 350;
+  // while letting full paragraphs flow smoothly without choppy pauses.
+  const maxChunkChars = mode === 'native_paragraph' ? 680 : 320;
+  const maxSingleSentenceChars = mode === 'native_paragraph' ? 640 : 300;
+  const interSentencePauseMs = mode === 'native_paragraph' ? 55 : 45;
+  const interParagraphPauseMs = mode === 'native_paragraph' ? 180 : 200;
 
   const paragraphs = clean
     .split(/\n\s*\n+/)
@@ -169,7 +169,7 @@ export function splitIntoFluentParagraphChunks(
 
     if (safeSentences.length === 0) continue;
 
-    // Group 1–2 short consecutive sentences inside the same paragraph cleanly,
+    // Group consecutive sentences inside the same paragraph cleanly so delivery flows smoothly,
     // without ever splitting inside a sentence or exceeding maxChunkChars.
     let buffer = '';
     let firstChunkOfPara = true;
@@ -186,7 +186,7 @@ export function splitIntoFluentParagraphChunks(
           pushChunk({
             text: buffer,
             pauseAfterMs: interSentencePauseMs,
-            prePauseMs: firstChunkOfPara && chunkAlert && chunks.length > 0 ? 240 : 0,
+            prePauseMs: firstChunkOfPara && chunkAlert && chunks.length > 0 ? 120 : 0,
             isSafetyAlert: chunkAlert,
             paragraphIndex: pIdx
           });
@@ -200,7 +200,7 @@ export function splitIntoFluentParagraphChunks(
         pushChunk({
           text: buffer,
           pauseAfterMs: isLastPara ? 0 : interParagraphPauseMs,
-          prePauseMs: firstChunkOfPara && chunkAlert && chunks.length > 0 ? 240 : 0,
+          prePauseMs: firstChunkOfPara && chunkAlert && chunks.length > 0 ? 120 : 0,
           isSafetyAlert: chunkAlert,
           paragraphIndex: pIdx
         });
